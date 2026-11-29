@@ -193,9 +193,32 @@ Informe: `plans/outputs/recompte_uc_annexos.md`. Canvia el quadre del Context:
   reinici. **Mai** durant un refresc (`curl localhost:8033/api/refresh-status`).
 - Comprovar a producció els mateixos casos del navegador.
 
+## Decisions preses
+
+- **2026-11-28, decisió 1 → (a) estricte.** Mesura del pas 1 (`plans/outputs/mesura_uc_relacion.md`):
+  l'apartat «Relación de unidades de competencia…» confirma 2.239 dels 2.328 parells i en queden 80
+  sense confirmar (43 d'annexos escanejats, 35 d'annexos amb glifs il·legibles, 2 que l'annex contradiu:
+  HOTA0108 `UC0707_1`, QUIE0108 `UC0048_3`). Aquests 80 no es mostren ni donen cap convalidació. **La
+  font de «quines UC té el certificat» és l'apartat**; la frase de cada mòdul només diu quina UC va
+  amb quin mòdul.
+- **2026-11-28, decisió 2 → contradiccions dins l'annex.** Quan la frase d'un mòdul dona un codi que
+  l'apartat del mateix annex no porta (21 certificats a la mesura), el mòdul es mostra **sense UC**, no
+  aporta cap UC a «Què em falta?» i el cas surt a `fonts.html#errors` com a discrepància de l'annex
+  (què diu la frase i què diu l'apartat). La UC al costat d'un mòdul només surt si la frase la dona
+  **i** l'apartat la porta.
+- **2026-11-28, decisió 3 → (a) UC llegida.** A «Què em falta?», un mòdul `MF…` solt aporta la UC que
+  la frase de l'annex li dona i l'apartat confirma; si els annexos en donen de diferents, o cap, no
+  n'aporta cap. Amb el lector actual, 407 dels 1.921 mòduls B no n'aportarien cap, de manera que **el
+  pas 1 ha de millorar també la lectura de la frase als annexos a dues columnes** (376 frases sense el
+  codi al costat) i tornar a mesurar quants mòduls B queden sense UC abans de desplegar.
+- **2026-11-28, decisió 4 → ajornada** fins a tenir les xifres finals del pas 1, abans de desplegar.
+- **2026-11-29, decisió 5 → títol.** `/grau/<ref>`: «Módulos formativos y unidades de competencia».
+  Comparador: «Mòduls formatius i unitats de competència» / «Módulos formativos y unidades de
+  competencia». Cada línia: `MF0491_3 Nom del mòdul · UC0491_3`, sense la UC si no s'ha llegit.
+
 ## Decisions obertes per al propietari
 
-1. **Els parells que quedin sense UC llegida.** Eren 535 (77 certificats sense cap) amb el lector
+1. ~~**Els parells que quedin sense UC llegida.**~~ Presa (vegeu més amunt). Eren 535 (77 certificats sense cap) amb el lector
    actual; el recompte del 2026-11-28 indica que, llegint l'apartat «Relación de unidades de
    competencia…», en poden quedar molt pocs (3 parells que no surten enlloc i 43 de 14 certificats
    il·legibles). Decidir-ho amb la xifra real del pas 1. Amb la regla estricta, els que quedin deixen de
@@ -204,14 +227,14 @@ Informe: `plans/outputs/recompte_uc_annexos.md`. Canvia el quadre del Context:
    taules dels decrets escriuen `UC…`, i casar-los és creuar prefixos, que el pla 106 només admet
    quan totes dues formes s'han vist escrites; (c) mantenir la deducció avisant-ho a la pantalla
    («deduït del codi del mòdul»), que contradiu la regla.
-2. **Els 28 mòduls on la UC escrita té un altre número que el MF.** Algunes són errades de l'annex
+2. ~~**Els 28 mòduls on la UC escrita té un altre número que el MF.**~~ Presa (vegeu més amunt). Algunes són errades de l'annex
    (`UC7033_1` al mòdul `MF1333_1`), però no «evidents» segons la decisió 3. Proposta: mostrar el que
    hi ha escrit, llistar-les a `fonts.html#errors` com a discrepàncies i no fer-les servir per
    convalidar. El pla 091 en va revisar 16 pel nom (13 errades de l'annex, 3 UC diferents de debò).
-3. **Mòduls `MF…` a «Què em falta?»**: UC llegida a l'annex (proposta del pas 5), o cap convalidació
+3. ~~**Mòduls `MF…` a «Què em falta?»**~~ Presa (vegeu més amunt): UC llegida a l'annex (proposta del pas 5), o cap convalidació
    a partir d'un mòdul solt.
 4. **Acceptar la baixada de convalidacions** que mostri l'informe del pas 0 abans de desplegar.
-5. **Com es titula la secció** de `/grau/<ref>` i del comparador quan barreja mòduls i UC.
+5. ~~**Com es titula la secció**~~ Presa (vegeu més amunt): de `/grau/<ref>` i del comparador quan barreja mòduls i UC.
 
 ## Relació amb el pla 106
 
