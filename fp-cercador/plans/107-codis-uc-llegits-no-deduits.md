@@ -212,6 +212,9 @@ Informe: `plans/outputs/recompte_uc_annexos.md`. Canvia el quadre del Context:
   pas 1 ha de millorar també la lectura de la frase als annexos a dues columnes** (376 frases sense el
   codi al costat) i tornar a mesurar quants mòduls B queden sense UC abans de desplegar.
 - **2026-11-28, decisió 4 → ajornada** fins a tenir les xifres finals del pas 1, abans de desplegar.
+- **2026-11-29, decisió 4 → acceptada** la baixada de 677 a 649 arestes C→D amb convalidació.
+- `uc_corr_overrides.json` **es conserva**: el generador el fa servir perquè MAPN0310 (annex amb MF0010,
+  que bc_loe.json no té) no perdi l'estructura. Se n'ha corregit la descripció.
 - **2026-11-29, decisió 5 → títol.** `/grau/<ref>`: «Módulos formativos y unidades de competencia».
   Comparador: «Mòduls formatius i unitats de competència» / «Módulos formativos y unidades de
   competencia». Cada línia: `MF0491_3 Nom del mòdul · UC0491_3`, sense la UC si no s'ha llegit.
@@ -256,7 +259,7 @@ Informe: `plans/outputs/recompte_uc_annexos.md`. Canvia el quadre del Context:
    convalidar. El pla 091 en va revisar 16 pel nom (13 errades de l'annex, 3 UC diferents de debò).
 3. ~~**Mòduls `MF…` a «Què em falta?»**~~ Presa (vegeu més amunt): UC llegida a l'annex (proposta del pas 5), o cap convalidació
    a partir d'un mòdul solt.
-4. **Acceptar la baixada de convalidacions** que mostri l'informe del pas 0 abans de desplegar.
+4. ~~**Acceptar la baixada de convalidacions**~~ Presa (vegeu més amunt): que mostri l'informe del pas 0 abans de desplegar.
 5. ~~**Com es titula la secció**~~ Presa (vegeu més amunt): de `/grau/<ref>` i del comparador quan barreja mòduls i UC.
 
 ## Relació amb el pla 106
