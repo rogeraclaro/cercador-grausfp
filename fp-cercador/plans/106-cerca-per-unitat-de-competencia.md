@@ -177,6 +177,39 @@ Executable per un agent sense context.
 - Els B del pla antic es llegeixen del camp `ecp` i no es dedueixen del codi `MF…`: en 172 de 1.938 el
   número és un altre.
 
+## Execució (2026-11-29, no desplegat)
+
+- **Pas 1.** `bc_lomloe_scraper.parse_ecp()` (reaprofita `parse_b_ficha`) i `build_bc_lomloe(ecp_out=…)`;
+  `pipeline.py` escriu `c_ecp.json` a la mateixa passada, dins el mateix `try` no fatal. `backend/data/`
+  ja és al `.gitignore`. Comprovat amb una fitxa real de todofp (6 estàndards).
+- **Pas 2.** `backend/uc_index.py` (funció pura) + `GET /api/uc-index` (cache per `mtime` de les sis
+  fonts). **Canvi respecte al text del pla:** els C del pla antic surten de `c_loe_ucs.json` (la relació
+  d'UC de l'annex, pla 107), no del camp `uc` de `c_loe_estructura.json`: és la funció de «UC llegides»
+  que el 107 va crear, i deixa fora les discrepàncies de mòdul. Les errades corregides (pla 107) es
+  desen sota el codi mostrat, amb la forma impresa a `font` (`c_loe_ucs.json` per als certificats,
+  `uc_errades_font.json` per als decrets dels cicles). Amb les dades locals: 4.192 codis (2.175 `UC`,
+  2.017 `ECP`), 329 KB sense comprimir; 1.892 números surten amb tots dos prefixos, 283 només com a
+  `UC` i 125 només com a `ECP` (sense `c_ecp.json`).
+- **Passos 3 i 4.** `GFPSearch.ucQuery` / `ucMatches` a `search-tools.js` (`?v=6`). La càrrega de
+  l'índex és mandrosa i la fa el mateix `filteredRecords`; mentre es carrega es diu «Carregant…» en
+  lloc de «Cap resultat»; sense resultat es diu «Cap grau porta el codi «X» escrit així a les fonts
+  oficials». La nota de la fila diu «(la font hi escriu UC736_2)» i «(taula de convalidació derogada)».
+- **Pas 5.** Línia d'ajuda sota el camp (el placeholder no hi cabia a 375 px), `feature-item` a
+  `per-que-grausfp.html` (bloc «Si ets orientador»), frase a `com-funciona.html#cerca`, fila nova a
+  `fonts.html` i fila 5 ampliada. `i18n.js?v=20261207`. **Norma:** la LO 3/2022 (disposició addicional
+  sisena) parla d'estàndards «declarats equivalents» a les UC del certificat, i el RD 659/2023
+  (disposició addicional setzena, ap. 4) diu que les referències a «unidades de competencia» s'entenen
+  fetes també a «estándares»; cap dels dos textos diu res dels codis. El text es queda descriptiu.
+- **Verificat al navegador** (ca i es, 1280 i 375 px): `UC0493_3`, `ecp0493_3` i `uc 0493` donen els
+  mateixos 6 resultats (`IFC_B_0376`, `IFC_B_0614`, `MF0493_3`, `IFCD0210` i els dos cicles D), cadascun
+  amb el prefix de la seva font; `UC2596_2` no dona res i `ECP2596_2` dona `AGA_B_1793`; `UC0736_2` i
+  `UC1517_3` amb l'anotació de l'errada; `UC0036_2` amb la nota de taula derogada. **Sense provar:** els
+  C del pla nou (no hi ha `c_ecp.json` en local: els `ficha_id` de l'`ofertes.json` local ja no són
+  vàlids).
+- Tests: 969 backend, 30 scrapers B/C, 28 `test_search_tools.js`.
+- **En desplegar:** reiniciar el servei (ruta nova; mirar abans `/api/refresh-status`). `c_ecp.json`
+  apareix al refresc setmanal següent o amb un refresc manual.
+
 ## Fora d'abast
 
 - Graus A (decisió del propietari).
