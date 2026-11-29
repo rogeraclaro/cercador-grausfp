@@ -77,6 +77,7 @@ import scheduler_service
 import sepe_entity_alerts_service
 import titols
 import uc_corr
+import uc_index
 from scrapers import buscador_scraper, pipeline, sepe_scraper
 from scrapers.centres_scraper import build_centres_data
 
@@ -112,6 +113,9 @@ D_UC_CORR_PATH = os.path.join(_DATA_DIR, "d_uc_corr.json")  # Pla 091: {ref_d: {
 # Pla 107: {codigo_c: {ucs, font}}, la relació d'UC de l'annex de cada certificat LOE (les UC llegides).
 C_LOE_UCS_PATH = os.path.join(_DATA_DIR, "c_loe_ucs.json")
 B_CONTINGUT_PATH = os.path.join(_DATA_DIR, "b_contingut.json")  # Pla 068: {codigo_b: {ecp, ra}}
+C_ECP_PATH = os.path.join(_DATA_DIR, "c_ecp.json")  # Pla 106: {codigo_c: [{codigo, text}]} (C del pla nou)
+# Pla 107: errades d'impremta de les fonts que el cercador mostra corregides (fitxer versionat)
+UC_ERRADES_PATH = os.path.join(os.path.dirname(__file__), "uc_errades_font.json")
 A_LOE_PARES_PATH = os.path.join(_DATA_DIR, "a_loe_pares.json")  # Pla 068: {codigo_uf: [codigo_mf]}
 CE_ACCES_PATH = os.path.join(_DATA_DIR, "ce_acces.json")  # Pla 074: {str(id_e): {d_ids, unmatched}}
 SOC_CURSOS_PATH = os.path.join(_DATA_DIR, "soc_cursos.json")    # Pla 059: cursos FPO (SOC)
@@ -517,6 +521,41 @@ def get_ofertes():
     except (OSError, json.JSONDecodeError) as exc:
         logger.error("ofertes.json unreadable: %s", exc)
         return jsonify({"error": "Data file is corrupt. Run /api/admin/refresh."}), 503
+
+
+_uc_index_cache = {"key": None, "body": None}
+
+
+def _uc_index_source(path: str):
+    """JSON d'una font de l'índex d'UC; None (amb avís) si falta o és invàlid."""
+    if not os.path.exists(path):
+        logger.warning("uc-index: %s no existeix, s'ignora", os.path.basename(path))
+        return None
+    return _load_json_dict(path)  # ja avisa si és invàlid
+
+
+@app.route("/api/uc-index")
+def get_uc_index():
+    """Pla 106: {codi UC/ECP tal com l'escriu la font: {refs, derogats, font?}} per a la cerca per UC.
+    Cache per mtime de totes les fonts, com /api/ofertes. Sense cap font, {}."""
+    paths = (DATA_PATH, C_LOE_UCS_PATH, B_CONTINGUT_PATH, C_ECP_PATH, D_UC_CORR_PATH, UC_ERRADES_PATH)
+    key = tuple(os.path.getmtime(p) if os.path.exists(p) else None for p in paths)
+    if _uc_index_cache["key"] != key or _uc_index_cache["body"] is None:
+        records = []
+        if os.path.exists(DATA_PATH):
+            try:
+                with open(DATA_PATH, encoding="utf-8") as f:
+                    records = json.load(f)
+            except (OSError, json.JSONDecodeError) as exc:
+                logger.warning("uc-index: ofertes.json illegible: %s", exc)
+        errades = (_uc_index_source(UC_ERRADES_PATH) or {}).get("errades")
+        index = uc_index.build(
+            records if isinstance(records, list) else [],
+            _uc_index_source(C_LOE_UCS_PATH), _uc_index_source(B_CONTINGUT_PATH),
+            _uc_index_source(C_ECP_PATH), _uc_index_source(D_UC_CORR_PATH),
+            errades if isinstance(errades, list) else [])
+        _uc_index_cache.update(key=key, body=json.dumps(index, ensure_ascii=False, separators=(",", ":")))
+    return app.response_class(_uc_index_cache["body"], mimetype="application/json")
 
 
 @app.route("/api/refresh-status")

@@ -1,5 +1,5 @@
 /* Eines pures del cercador per nom (Pla 087): l'estat de la cerca a l'adreça i els
-   suggeriments «Volies dir…». Sense DOM: index.html les fa servir i scripts/test_search_tools.js
+   suggeriments «Volies dir…»; pla 106, la cerca per codi d'unitat de competència. Sense DOM: index.html les fa servir i scripts/test_search_tools.js
    les prova amb Node. */
 (function (root) {
   var SORT_COLS = ['denominacion', 'codigo', 'familia', 'grado', 'nivel'];
@@ -150,8 +150,46 @@
     return '\uFEFF' + rows.map(function (row) { return row.map(cell).join(';'); }).join('\r\n');
   }
 
+  /* ── Pla 106: cerca per codi d'unitat (UC…) o estàndard (ECP…) de competència ── */
+
+  /* Cerca → {prefix: 'UC'|'ECP', num, level} si té forma de codi (uc0493, UC0493_3, ecp 0493_3), o null. */
+  function ucQuery(text) {
+    var m = /^(uc|ecp) ?(\d{4})(?:_(\d))?$/.exec(normalize(text).trim());
+    return m ? { prefix: m[1].toUpperCase(), num: m[2], level: m[3] || null } : null;
+  }
+
+  /* Map ref → {code, derogat, font} dels graus que porten el codi cercat, a partir de l'índex de
+     /api/uc-index ({codi tal com l'escriu la font: {refs, derogats, font?}}). Es busquen les claus
+     amb el prefix escrit; la mateixa clau amb l'altre prefix s'hi afegeix només si totes dues són a
+     l'índex (s'han vist escrites). Cap codi es construeix: `code` és sempre una clau de l'índex. */
+  function ucMatches(query, index) {
+    var out = new Map();
+    if (!query || !index) return out;
+    var other = query.prefix === 'UC' ? 'ECP' : 'UC';
+    var codes = [];
+    Object.keys(index).sort().forEach(function (key) {
+      var m = /^(UC|ECP)(\d{4})_(\d)$/.exec(key);
+      if (!m || m[1] !== query.prefix || m[2] !== query.num) return;
+      if (query.level && m[3] !== query.level) return;
+      codes.push(key);
+      var twin = other + m[2] + '_' + m[3];
+      if (Object.prototype.hasOwnProperty.call(index, twin)) codes.push(twin);
+    });
+    codes.forEach(function (code) {
+      var entry = index[code];
+      (entry.refs || []).forEach(function (ref) {
+        var derogat = (entry.derogats || []).indexOf(ref) >= 0;
+        var prev = out.get(ref);
+        if (prev && !(prev.derogat && !derogat)) return;   // es queda el primer, i el vigent abans que el derogat
+        out.set(ref, { code: code, derogat: derogat, font: (entry.font && entry.font[ref]) || null });
+      });
+    });
+    return out;
+  }
+
   var api = { PARAMS: PARAMS, SORT_COLS: SORT_COLS, stateFromParams: stateFromParams, paramsFromState: paramsFromState,
-              normalize: normalize, buildVocabulary: buildVocabulary, boundedDistance: boundedDistance, suggest: suggest, csvText: csvText };
+              normalize: normalize, buildVocabulary: buildVocabulary, boundedDistance: boundedDistance, suggest: suggest, csvText: csvText,
+              ucQuery: ucQuery, ucMatches: ucMatches };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.GFPSearch = api;
 })(typeof window !== 'undefined' ? window : this);

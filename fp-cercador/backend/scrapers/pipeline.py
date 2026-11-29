@@ -482,12 +482,15 @@ def run(on_progress=None) -> dict:
     # ofertes ja són fresques encara que això falli o s'aturi.
     _report('Relació B→C LOMLOE (fitxes todofp)')
     try:
-        from scrapers.bc_lomloe_scraper import build_bc_lomloe, write_bc_lomloe, write_c_modulos
+        from scrapers.bc_lomloe_scraper import (build_bc_lomloe, write_bc_lomloe, write_c_ecp,
+                                                write_c_modulos)
         c_modulos: dict = {}
+        c_ecp: dict = {}
         bc_lomloe = build_bc_lomloe(
             all_records,
             on_progress=lambda phase, i, n: _report(f'{phase} {i}/{n}'),
             modulos_out=c_modulos,
+            ecp_out=c_ecp,
         )
         bc_lomloe_path = os.path.join(os.path.dirname(DATA_PATH), 'bc_lomloe.json')
         write_bc_lomloe(bc_lomloe, bc_lomloe_path)
@@ -495,6 +498,9 @@ def run(on_progress=None) -> dict:
         # Pla 078: tots els mòduls de cada C (també els sense Grau B), mateixa passada.
         write_c_modulos(c_modulos, os.path.join(os.path.dirname(DATA_PATH), 'c_modulos.json'))
         logger.info("pipeline: c_modulos.json escrit (%d certificats C)", len(c_modulos))
+        # Pla 106: estàndards de competència de cada C (cerca per UC), mateixa passada.
+        write_c_ecp(c_ecp, os.path.join(os.path.dirname(DATA_PATH), 'c_ecp.json'))
+        logger.info("pipeline: c_ecp.json escrit (%d certificats C)", len(c_ecp))
     except Exception as exc:
         logger.warning("pipeline: build_bc_lomloe ha fallat (no fatal): %s", exc)
 

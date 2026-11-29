@@ -159,3 +159,67 @@ test('csvText: cometes quan el valor porta ; , " o salts de línia, i null/undef
 test('csvText: sense files només queda el BOM', () => {
   assert.strictEqual(csvText([]), '\uFEFF');
 });
+
+// Pla 106: cerca per codi d'unitat / estàndard de competència
+const { ucQuery, ucMatches } = require('../frontend/search-tools.js');
+
+test('ucQuery: reconeix els dos prefixos, amb i sense nivell, minúscules i espai', () => {
+  assert.deepStrictEqual(ucQuery('UC0493_3'), { prefix: 'UC', num: '0493', level: '3' });
+  assert.deepStrictEqual(ucQuery('ecp0493_3'), { prefix: 'ECP', num: '0493', level: '3' });
+  assert.deepStrictEqual(ucQuery('uc0493'), { prefix: 'UC', num: '0493', level: null });
+  assert.deepStrictEqual(ucQuery('  uc 0493 '), { prefix: 'UC', num: '0493', level: null });
+  assert.deepStrictEqual(ucQuery('ECP 2596_2'), { prefix: 'ECP', num: '2596', level: '2' });
+});
+
+test('ucQuery: no reconeix codis de certificat, de mòdul ni paraules', () => {
+  for (const q of ['IFCD0210', 'MF0493_3', 'UF0884', 'uc', 'ucs', 'educació', 'uc049', 'uc04933', 'uc0493_33',
+                   'uc0493 3', 'xuc0493_3', '', null]) {
+    assert.strictEqual(ucQuery(q), null, String(q));
+  }
+});
+
+const INDEX = {
+  UC0493_3: { refs: ['IFCD0210', 'ref-d'], derogats: [] },
+  ECP0493_3: { refs: ['MF0493_3', 'IFC_B_0376'], derogats: [] },
+  UC0493_2: { refs: ['ref-d2'], derogats: ['ref-d2'] },
+  ECP2596_2: { refs: ['AGA_B_1793'], derogats: [] },
+  UC0736_2: { refs: ['ref-mar'], derogats: [], font: { 'ref-mar': 'UC736_2' } },
+};
+const refsOf = m => [...m.keys()].sort();
+
+test('ucMatches: amb totes dues formes a l\'índex, qualsevol de les dues cerques torna la unió', () => {
+  const union = ['IFCD0210', 'IFC_B_0376', 'MF0493_3', 'ref-d'];
+  assert.deepStrictEqual(refsOf(ucMatches(ucQuery('UC0493_3'), INDEX)), union);
+  assert.deepStrictEqual(refsOf(ucMatches(ucQuery('ecp0493_3'), INDEX)), union);
+});
+
+test('ucMatches: cada ref porta el codi tal com l\'escriu la seva font', () => {
+  const m = ucMatches(ucQuery('UC0493_3'), INDEX);
+  assert.deepStrictEqual(m.get('MF0493_3'), { code: 'ECP0493_3', derogat: false, font: null });
+  assert.deepStrictEqual(m.get('IFCD0210'), { code: 'UC0493_3', derogat: false, font: null });
+});
+
+test('ucMatches: una forma no vista mai no torna res', () => {
+  assert.strictEqual(ucMatches(ucQuery('UC2596_2'), INDEX).size, 0);
+  assert.deepStrictEqual(refsOf(ucMatches(ucQuery('ECP2596_2'), INDEX)), ['AGA_B_1793']);
+});
+
+test('ucMatches: sense nivell casa qualsevol nivell d\'aquell prefix, amb la mateixa regla', () => {
+  assert.deepStrictEqual(refsOf(ucMatches(ucQuery('uc0493'), INDEX)),
+    ['IFCD0210', 'IFC_B_0376', 'MF0493_3', 'ref-d', 'ref-d2']);
+  // ECP0493_2 no existeix: UC0493_2 no s'hi afegeix en cercar ecp0493
+  assert.deepStrictEqual(refsOf(ucMatches(ucQuery('ecp0493'), INDEX)),
+    ['IFCD0210', 'IFC_B_0376', 'MF0493_3', 'ref-d']);
+});
+
+test('ucMatches: marca derogats i errades corregides', () => {
+  assert.deepStrictEqual(ucMatches(ucQuery('uc0493_2'), INDEX).get('ref-d2'),
+    { code: 'UC0493_2', derogat: true, font: null });
+  assert.deepStrictEqual(ucMatches(ucQuery('UC0736_2'), INDEX).get('ref-mar'),
+    { code: 'UC0736_2', derogat: false, font: 'UC736_2' });
+});
+
+test('ucMatches: sense consulta o sense índex, cap resultat', () => {
+  assert.strictEqual(ucMatches(null, INDEX).size, 0);
+  assert.strictEqual(ucMatches(ucQuery('UC0493_3'), null).size, 0);
+});

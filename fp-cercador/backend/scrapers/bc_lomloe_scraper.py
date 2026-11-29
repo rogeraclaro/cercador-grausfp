@@ -8,6 +8,9 @@ número de mòdul. La fitxa de cada C LOMLOE llista els seus mòduls com
 
 Genera backend/data/bc_lomloe.json: {codigo_c: [codigo_b, ...]}.
 
+Pla 106: de la mateixa fitxa es llegeix també la secció "Estándares de
+competencia" ("( ECPnnnn_n ) text", com a la fitxa d'un B) → c_ecp.json.
+
 Els ficha_id només són vàlids just després d'un refresc d'ofertes (canvien a
 cada refresc): per això build_bc_lomloe s'executa dins pipeline.run(). Cada
 fitxa es verifica comparant el "Código:" de la pàgina amb l'esperat.
@@ -24,6 +27,7 @@ import tempfile
 import time
 
 from scrapers import buscador_scraper
+from scrapers.b_contingut_scraper import parse_b_ficha
 
 logger = logging.getLogger(__name__)
 
@@ -54,6 +58,11 @@ def parse_modulos(html: str) -> list[tuple[str, str]]:
     return [(num, nom.strip()) for num, nom in _MODULO_RE.findall(section)]
 
 
+def parse_ecp(html: str) -> list[dict]:
+    """Pla 106: [{codigo, text}] de la secció 'Estándares de competencia', tal com els escriu la fitxa."""
+    return parse_b_ficha(html)['ecp']
+
+
 def _fetch_ficha_html(session, ficha_id: int, timeout: int = 30) -> str:
     resp = session.get(f'{buscador_scraper.BASE_URL}/ficha',
                        params={'grado': 'C', 'id': ficha_id}, timeout=timeout)
@@ -75,7 +84,8 @@ def _fetch_with_retry(session, ficha_id: int) -> str:
 
 
 def build_bc_lomloe(records: list[dict], session=None, on_progress=None,
-                    modulos_out: dict | None = None) -> dict[str, list[str]]:
+                    modulos_out: dict | None = None,
+                    ecp_out: dict | None = None) -> dict[str, list[str]]:
     """
     Retorna {codigo_c: [codigo_b, ...]} per als C LOMLOE amb ficha_id.
     Els mòduls sense B (transversals, ex. PRL) no hi surten. Una fitxa el
@@ -84,6 +94,9 @@ def build_bc_lomloe(records: list[dict], session=None, on_progress=None,
 
     Pla 078: si es passa modulos_out, s'hi afegeix {codigo_c: [{num, name}, ...]}
     amb TOTS els mòduls de la fitxa (també els sense B), en l'ordre de la fitxa.
+
+    Pla 106: si es passa ecp_out, s'hi afegeix {codigo_c: [{codigo, text}, ...]} amb els
+    estàndards de competència de la fitxa (llista buida si la fitxa no en porta).
     """
     c_lomloe = [r for r in records
                 if r.get('grado') == 'C' and not r.get('plan_antiguo') and r.get('ficha_id')]
@@ -119,6 +132,8 @@ def build_bc_lomloe(records: list[dict], session=None, on_progress=None,
         result[codigo] = sorted(set(b_codes))
         if modulos_out is not None:
             modulos_out[codigo] = [{'num': num, 'name': name} for num, name in modulos]
+        if ecp_out is not None:
+            ecp_out[codigo] = parse_ecp(html)
         time.sleep(RATE_LIMIT_SEC)
 
     if on_progress:
@@ -129,6 +144,11 @@ def build_bc_lomloe(records: list[dict], session=None, on_progress=None,
 
 def write_c_modulos(index: dict, output_path: str) -> None:
     """Pla 078: escriu c_modulos.json ({codigo_c: [{num, name}]}) de forma atòmica."""
+    write_bc_lomloe(index, output_path)
+
+
+def write_c_ecp(index: dict, output_path: str) -> None:
+    """Pla 106: escriu c_ecp.json ({codigo_c: [{codigo, text}]}) de forma atòmica."""
     write_bc_lomloe(index, output_path)
 
 

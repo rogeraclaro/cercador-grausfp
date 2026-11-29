@@ -203,7 +203,7 @@
     }
 
   </style>
-  <script src="i18n.js?v=20261206"></script>
+  <script src="i18n.js?v=20261207"></script>
   <script src="auth.js?v=20261117b"></script>
 </head>
 
@@ -272,7 +272,7 @@
         </tr>
         <tr>
           <td data-i18n="fonts.r5.font">Fitxes dels certificats de Grau C (pla actual)</td>
-          <td data-i18n="fonts.r5.detall">Llista de mòduls professionals de cada certificat de pla actual.</td>
+          <td data-i18n="fonts.r5.detall">Llista de mòduls professionals i estàndards de competència de cada certificat de pla actual.</td>
           <td data-i18n="fonts.r5.us">Relació entre mòduls (Grau B) i certificats (Grau C) de pla actual, i itinerari cap a Grau D.</td>
           <td data-i18n="fonts.r5.com"><span class="method-tag">Scraping HTML</span> Es visita la fitxa web de cada certificat i se'n llegeix la secció «Módulos Profesionales», a 1 petició per segon com a màxim, amb reintents (espera de 5, 15 i 45 s) i comprovació del «Código:» de la pàgina.</td>
         </tr>
@@ -293,6 +293,12 @@
           <td data-i18n="fonts.r17.detall">Resultats d'aprenentatge i estàndards de competència de cada Grau B i, per a cada Grau A de pla anterior, el Grau B o els Graus B que el contenen.</td>
           <td data-i18n="fonts.r17.us">Panell «En què consisteix» dels Graus A i relació de cada Grau A amb el seu Grau B.</td>
           <td data-i18n="fonts.r17.com"><span class="method-tag">Scraping HTML</span> Es visita la fitxa web de cada Grau B (unes 3.000) i de cada Grau A de pla anterior, i se'n llegeixen les llistes d'elements amb codi. Quatre fils en paral·lel (menys de ~2 peticions per segon), amb reintents i comprovació del «Código:» de la pàgina.</td>
+        </tr>
+        <tr>
+          <td data-i18n="fonts.r18.font">Codis d'unitat i d'estàndard de competència</td>
+          <td data-i18n="fonts.r18.detall">Els codis <code>UC…</code> de la relació d'unitats de competència dels annexos dels certificats de pla anterior (1.828 codis de 565 certificats) i de les taules de convalidació dels decrets dels cicles (1.488 codis de 185 cicles). Els codis <code>ECP…</code> de les fitxes de todofp dels Graus B (2.017 codis de 2.954 Graus B) i dels certificats de pla actual. Xifres de novembre del 2026.</td>
+          <td data-i18n="fonts.r18.us">Cerca per codi d'unitat de competència al cercador principal.</td>
+          <td data-i18n="fonts.r18.com"><span class="method-tag">PDF + HTML</span> Cada codi es desa tal com l'escriu la seva font, amb el seu prefix: no se'n construeix cap canviant <code>UC</code> per <code>ECP</code> ni a l'inrevés. Les errades d'impremta evidents es mostren corregides (vegeu la llista més avall). Avís: la fitxa d'un certificat de pla actual pot no coincidir amb el seu decret. En una mostra d'11 certificats, dos no hi coincidien: <code>HOT_C_001_4B</code> porta <code>ECP2816_2</code> on el decret diu <code>UC0261_2</code>, i a <code>AFD_C_006_4B</code> hi falta el número 1081_2.</td>
         </tr>
       </tbody>
     </table>

@@ -123,3 +123,59 @@ def test_fetch_reintenta_i_finalment_falla(monkeypatch):
 
     with pytest.raises(RuntimeError):
         bcs._fetch_with_retry(object(), 999)
+
+
+# Pla 106: estàndards de competència de la fitxa del C (mateix format que la fitxa d'un B).
+FICHA_ECP_HTML = FICHA_HTML.replace('<h2>Módulos Profesionales</h2>', """
+<h4>Estándares de competencia</h4>
+<ol class="list-group">
+  <li class="list-group-item mb-2">
+  (<span>ECP1068_3</span>)&nbsp<span>Supervisar los procesos del departamento de pisos</span></li>
+  <li class="list-group-item mb-2">
+  (<span>ECP9999_3</span>)&nbsp<span>Comunicarse en lengua inglesa (b1)</span></li>
+</ol>
+<h2>Módulos Profesionales</h2>""")
+
+
+def test_parse_ecp_llegeix_codis_i_textos():
+    assert bcs.parse_ecp(FICHA_ECP_HTML) == [
+        {'codigo': 'ECP1068_3', 'text': 'Supervisar los procesos del departamento de pisos'},
+        {'codigo': 'ECP9999_3', 'text': 'Comunicarse en lengua inglesa (b1)'},
+    ]
+    # els mòduls «( 0171 ) …» no són estàndards
+    assert bcs.parse_modulos(FICHA_ECP_HTML)[0][0] == '0171'
+
+
+def test_parse_ecp_fitxa_sense_seccio_dona_llista_buida():
+    assert bcs.parse_ecp(FICHA_HTML) == []
+
+
+def test_build_bc_lomloe_desa_estandards_a_ecp_out(monkeypatch):
+    monkeypatch.setattr(bcs, '_fetch_with_retry', lambda session, fid: FICHA_ECP_HTML)
+    monkeypatch.setattr(bcs.time, 'sleep', lambda s: None)
+    ecp = {}
+
+    bcs.build_bc_lomloe(RECORDS, session=object(), ecp_out=ecp)
+
+    assert [e['codigo'] for e in ecp['HOT_C_005_5B']] == ['ECP1068_3', 'ECP9999_3']
+
+
+def test_build_bc_lomloe_no_desa_estandards_de_fitxa_amb_codi_diferent(monkeypatch):
+    altra = FICHA_ECP_HTML.replace('HOT_C_005_5B', 'ADG_C_001_3B')
+    monkeypatch.setattr(bcs, '_fetch_with_retry', lambda session, fid: altra)
+    monkeypatch.setattr(bcs.time, 'sleep', lambda s: None)
+    ecp = {}
+
+    bcs.build_bc_lomloe(RECORDS, session=object(), ecp_out=ecp)
+
+    assert ecp == {}
+
+
+def test_write_c_ecp_es_atomic(tmp_path):
+    out = tmp_path / 'data' / 'c_ecp.json'
+    index = {'HOT_C_002_5B': [{'codigo': 'ECP1068_3', 'text': 'Supervisar'}]}
+
+    bcs.write_c_ecp(index, str(out))
+
+    assert json.loads(out.read_text(encoding='utf-8')) == index
+    assert [p.name for p in out.parent.iterdir()] == ['c_ecp.json']

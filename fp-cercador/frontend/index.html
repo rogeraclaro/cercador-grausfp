@@ -502,6 +502,20 @@
       outline-offset: 2px;
     }
 
+    /* Pla 106: ajuda de la cerca per UC i nota de per què surt un resultat */
+    .search-help {
+      margin: 6px 0 0;
+      font-size: var(--fs-small);
+      color: var(--warm);
+    }
+
+    .uc-match {
+      display: block;
+      margin-top: 2px;
+      font-size: var(--fs-small);
+      color: var(--warm);
+    }
+
     .start-hint {
       max-width: 640px;
       margin: 10px 0 0;
@@ -2510,11 +2524,11 @@
     }
   </style>
 
-  <script src="i18n.js?v=20261206"></script>
+  <script src="i18n.js?v=20261207"></script>
   <script src="auth.js?v=20261117b"></script>
   <script src="held.js?v=1"></script>
   <script src="ics.js?v=1"></script>
-  <script src="search-tools.js?v=5"></script>
+  <script src="search-tools.js?v=6"></script>
   <script>
     const API_BASE = window.location.hostname === 'localhost'
       ? 'http://localhost:5001'
@@ -2559,7 +2573,10 @@
     // Memòria de filteredRecords. Alpine no memoritza els getters i la taula el llegeix desenes de
     // vegades per render (paginació, recomptes...): sense això, cada canvi de pàgina refiltrava i
     // reordenava els ~13.000 registres moltes vegades. Fora d'Alpine perquè desar-la no dispari renders.
-    let filteredMemo = { inputs: null, result: null };
+    let filteredMemo = { inputs: null, result: null, ucNotes: new Map() };
+    // Pla 106: índex codi UC/ECP → graus (/api/uc-index), carregat el primer cop que es cerca un codi.
+    // Fora d'Alpine: té uns 4.000 codis i no cal que sigui reactiu (ucIndexState sí que ho és).
+    let ucIndexData = null;
     // Pla 087 — «Volies dir…»: vocabulari de les denominacions (es fa el primer cop que cal) i
     // l'últim suggeriment calculat. Fora d'Alpine pel mateix motiu que filteredMemo.
     let didYouMeanVocab = { records: null, vocab: null };
@@ -2570,6 +2587,7 @@
     document.addEventListener('alpine:init', () => {
       Alpine.data('cercador', () => ({
         state: 'loading',
+        ucIndexState: 'idle',   // Pla 106: 'idle' | 'loading' | 'ready' | 'error'
         allRecords: [],
         families: [],
 
@@ -2951,6 +2969,7 @@
         // té 4 lletres o més i no hi ha cap altre filtre (si n'hi ha, ja es proposa treure'ls).
         get didYouMean() {
           const q = this.search.trim();
+          if (GFPSearch.ucQuery(q)) return [];   // Pla 106: cap suggeriment per a un codi d'UC
           if (this.searchMode !== 'nom' || q.length < 4 || this.filteredCount !== 0 || this.filterGrado
               || this.filterFamilia || this.filterNivel || this.filterOld !== 'all' || this.filterFavs) return [];
           // Pla 097: només quan tampoc hi ha cap especialitat del SEPE; mentre es carreguen, encara no se sap
@@ -3152,11 +3171,17 @@
           }
           // Llegir totes les entrades cada cop fa que Alpine en continuï seguint els canvis.
           const inputs = [this.allRecords, this.search, this.filterOld, this.filterGrado, this.filterFamilia,
-            this.filterNivel, this.filterFavs, this.favorites, this.sortCol, this.sortDir, this.caEs];
+            this.filterNivel, this.filterFavs, this.favorites, this.sortCol, this.sortDir, this.caEs,
+            this.ucIndexState];
           if (filteredMemo.inputs && sameInputs(filteredMemo.inputs, inputs)) return filteredMemo.result;
           const q = this.search.normalize('NFD')
             .replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
           const groups = this.expandSearch(q);
+          // Pla 106: una cerca amb forma de codi d'UC també troba els graus que el porten a les seves fonts.
+          const ucq = GFPSearch.ucQuery(q);
+          if (ucq && this.ucIndexState === 'idle') queueMicrotask(() => this.loadUcIndex());
+          const ucHits = ucq && ucIndexData ? GFPSearch.ucMatches(ucq, ucIndexData) : null;
+          const ucNotes = new Map();
           const result = this.allRecords.filter(r => {
             if (this.filterOld === 'hide' && r.plan_antiguo) return false;
             if (this.filterOld === 'only' && !r.plan_antiguo) return false;
@@ -3168,7 +3193,11 @@
               const hitDen = groups
                 ? groups.every(g => g.some(v => r._normDen.includes(v)))
                 : r._normDen.includes(q);
-              if (!hitDen && !r._normCod.includes(q)) return false;
+              if (!hitDen && !r._normCod.includes(q)) {
+                const ucHit = ucHits && ucHits.get(r.ref);
+                if (!ucHit) return false;
+                ucNotes.set(r.ref, ucHit);
+              }
             }
             return true;
           });
@@ -3181,11 +3210,43 @@
               return va < vb ? -dir : va > vb ? dir : 0;
             });
           }
-          filteredMemo = { inputs, result };
+          filteredMemo = { inputs, result, ucNotes };
           return result;
         },
 
         get filteredCount() { return this.filteredRecords.length; },
+
+        // Pla 106: l'índex d'UC es demana una sola vegada; si falla, la cerca es comporta com abans.
+        async loadUcIndex() {
+          if (this.ucIndexState !== 'idle') return;
+          this.ucIndexState = 'loading';
+          try {
+            const resp = await fetch(API_BASE + '/api/uc-index');
+            if (!resp.ok) throw new Error('HTTP ' + resp.status);
+            ucIndexData = await resp.json();
+            this.ucIndexState = 'ready';
+          } catch (e) {
+            console.warn('uc-index:', e);
+            this.ucIndexState = 'error';
+          }
+        },
+
+        // Mentre l'índex es carrega no es pot dir «Cap resultat» per a un codi d'UC.
+        get ucLoading() {
+          return !!GFPSearch.ucQuery(this.search) && (this.ucIndexState === 'idle' || this.ucIndexState === 'loading');
+        },
+
+        // Per què surt un resultat trobat només pel codi d'UC: el codi tal com l'escriu la font d'aquell grau.
+        ucNote(row) {
+          if (this.searchMode !== 'nom') return '';
+          const hit = this.filteredRecords && filteredMemo.ucNotes.get(row.ref);
+          if (!hit) return '';
+          const text = t(hit.code.startsWith('ECP') ? 'index.uc.match_ecp' : 'index.uc.match', { code: hit.code });
+          const extra = [];
+          if (hit.font) extra.push(t('index.uc.font', { font: hit.font }));
+          if (hit.derogat) extra.push(t('index.uc.derogada'));
+          return extra.length ? text + ' (' + extra.join('; ') + ')' : text;
+        },
 
         async exportCSV() {
           if (!this.loggedIn) { this.showCentresModal(); return; }
@@ -4694,9 +4755,10 @@
           <label for="search" class="sr-only" data-i18n="index.search.label">Cerca</label>
           <input type="search" id="search" x-model.debounce.250ms="search" @input="resetPage()"
             data-i18n-placeholder="index.search.placeholder" placeholder="Cerca per denominació o codi..."
-            autocomplete="off">
+            autocomplete="off" aria-describedby="search-uc-hint">
         </div>
       </template>
+      <p class="search-help" id="search-uc-hint" x-show="searchMode === 'nom'" x-text="t('index.search.uc_hint')"></p>
       <p class="start-hint" x-show="startHint && searchMode === 'nom'" x-cloak x-text="t('start.titol.hint')"></p>
       <template x-if="searchMode === 'ocupacio'">
         <div class="search-wrap">
@@ -5012,7 +5074,7 @@
       </p>
 
       <p class="results-count" x-show="filterGrado !== 'SEPE'">
-        <span x-text="sepeOnly ? t('sepe.mainEmpty') : (filteredCount === 0 ? t('index.results.zero') : (filteredCount === 1 ? t('index.results.one') : t('index.results.many', {n: filteredCount})))"></span>
+        <span x-text="ucLoading && filteredCount === 0 ? t('index.uc.loading') : sepeOnly ? t('sepe.mainEmpty') : (filteredCount === 0 ? t('index.results.zero') : (filteredCount === 1 ? t('index.results.one') : t('index.results.many', {n: filteredCount})))"></span>
         <span x-show="dataUpdated" x-text="' · ' + t('index.data_updated', {date: dataUpdated})"></span>
       </p>
       <!-- Pla 097: hi ha graus i també especialitats del SEPE (bloc més avall) -->
@@ -5073,7 +5135,9 @@
             <template x-if="filteredCount === 0">
               <tr class="empty-row">
                 <td colspan="5">
-                  <span x-text="search.trim() ? t('index.table.empty.search', {q: search.trim()}) : t('index.table.empty')"></span>
+                  <span x-text="ucLoading ? t('index.uc.loading') : !search.trim() ? t('index.table.empty')
+                    : (ucIndexState === 'ready' && GFPSearch.ucQuery(search)) ? t('index.uc.empty', {q: search.trim()})
+                    : t('index.table.empty.search', {q: search.trim()})"></span>
                   <span class="did-you-mean" role="status" x-show="didYouMean.length">
                     <span x-text="t('index.didyoumean.lead')"></span>
                     <template x-for="s in didYouMean" :key="s">
@@ -5110,6 +5174,7 @@
                   </button>
                   <span x-text="row.denominacion"></span>
                   <span x-show="row.plan_antiguo" class="badge-old" x-text="t('index.badge.old')"></span>
+                  <span class="uc-match" x-show="ucNote(row)" x-text="ucNote(row)"></span>
                   <template
                     x-if="searchMode === 'ocupacio' && ocupMatchByRec[row.id] && ocupMatchByRec[row.id].length > 0">
                     <div class="ocup-tags" style="margin-top:4px;">
