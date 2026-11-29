@@ -5,9 +5,17 @@ Annexos PDF dels Certificats de Profesionalitat C LOE: per certificat, els MF am
 cada MF amb hores, el mòdul de pràctiques i el total oficial de la formació.
 
 Format: {codi_certificat: {"total_h": 920|None, "mf": [{"codigo": "MF0820_2", "h": 170,
-         "uc": "UC0820_2", "ufs": [{"codigo": "UF0884", "h": 60}]}], "mp": {"codigo": "MP0183", "h": 80}|None}}
+         "uc": "UC0820_2", "uc_font": "UC820_2", "ufs": [{"codigo": "UF0884", "h": 60}]}],
+         "mp": {"codigo": "MP0183", "h": 80}|None}}
 Només hi surt el que diu l'annex; si no dona una hora, el camp és None (no s'inventa).
 Els certificats sense cap MF a l'annex (escanejat) no hi són: l'endpoint cau a bc_loe.json.
+
+`uc` és la UC que l'annex escriu al mòdul («Asociado a la Unidad de Competencia»), tal com s'imprimeix;
+només una errada evident es corregeix, i llavors `uc_font` porta la forma impresa (pla 107).
+
+També escriu backend/data/c_loe_ucs.json (pla 107): {codi_certificat: {"ucs": ["UC0969_1", …],
+"font": {"UC1517_3": "UC1517-3"}}}, les UC de l'apartat «Relación de unidades de competencia que
+configuran el certificado de profesionalidad» de l'annex. És la font de quines UC té el certificat.
 
 Ús: python3 scripts/generate_c_loe_estructura.py [--dry-run N] [--cache DIR]
 Necessita `pdftotext` (poppler), xarxa i backend/data/a_loe_pares.json (del refresc); la caché de PDFs és la mateixa que la de generate_bc_loe.py.
@@ -36,18 +44,88 @@ DATA_PATH = os.path.join(_REPO_ROOT, 'backend', 'data', 'ofertes.json')
 BC_LOE_PATH = os.path.join(_REPO_ROOT, 'backend', 'data', 'bc_loe.json')
 A_LOE_PARES_PATH = os.path.join(_REPO_ROOT, 'backend', 'data', 'a_loe_pares.json')
 OUT_PATH = os.path.join(_REPO_ROOT, 'backend', 'data', 'c_loe_estructura.json')
+UCS_OUT_PATH = os.path.join(_REPO_ROOT, 'backend', 'data', 'c_loe_ucs.json')
+ERRADES_PATH = os.path.join(_REPO_ROOT, 'backend', 'uc_errades_font.json')
 
 # Alguns annexos escriuen «(390 horas)» o «.390 horas».
 _TOTAL_PAT = re.compile(r'Duración de la formación asociada:\s*[.(]?\s*(\d+)\s*horas', re.I)
 # «Código: X» obre un mòdul o una unitat; la primera «Duración: N horas» que el segueix és la seva.
 _TOKEN_PAT = re.compile(r'Código:?\s*(MF\s?\d{3,4}\s?[_-]\s?\d|UF\s?\d{3,4}|MP\s?\d{3,4})|Duración:\s*(\d+)\s*horas'
-                        r'|Asociado a la Unidad de Competencia:\s*(UC\d{3,4}_\d)', re.I)
+                        r'|(Asociado\s+a\s+la\s+Unidad\s+de\s+Competencia)', re.I)
+# Un codi d'UC tal com s'imprimeix, també amb errades (minúscules, espai, guionet, xifres de menys o de més).
+_UC_PRINTED = r'UC\s?\d{3,5}\s?[_-]?\s?\d'
+_UC_STRICT = re.compile(r'UC\d{4}_\d')
+# Títols que tanquen la cerca del codi d'un mòdul: ja és el bloc següent.
+_STOP = re.compile(r'Duración|Código|Denominación|Capacidades', re.I)
+_REL_HEAD = re.compile(r'Relaci[oó]n\s+de\s+unidades\s+de\s+competencia\s+que\s+configuran\s+el\s+certificado', re.I)
+_REL_END = re.compile(r'Competencia\s+general|Entorno\s+profesional', re.I)
 
 
 def _normalize(code: str) -> str:
     """Els annexos porten errades d'impremta (MF0121-2, MF 1323_1, «Código MF0881_1», UF425, MP093): es porten a MF0121_2, UF0425, MP0093."""
     num = re.search(r'\d+', code).group().zfill(4)
     return code[:2].upper() + num + ('_' + code.strip()[-1] if code.upper().startswith('MF') and re.search(r'[_-]\s*\d$', code) else '')
+
+
+def uc_form(printed: str, mf_code: str | None = None) -> tuple[str, str | None]:
+    """(codi que es desa, forma impresa o None). Errades evidents que es corregeixen: minúscules, espai,
+    guionet, i un zero que falta al davant quan el resultat és el número del mòdul (UC820_2 a MF0820_2).
+    Qualsevol altra forma es desa tal com s'imprimeix: afegir-hi un zero pot fabricar un codi que no
+    surt a l'annex (UC142_2 a MF1042_2 no és UC0142_2)."""
+    if _UC_STRICT.fullmatch(printed):
+        return printed, None
+    num, lvl = re.fullmatch(r'uc\s?(\d{3,5})\s?[_-]?\s?(\d)', printed, re.I).groups()
+    if len(num) == 4 or (len(num) == 3 and mf_code and mf_code[2:6] == num.zfill(4)):
+        return f'UC{num.zfill(4)}_{lvl}', printed
+    return printed, None
+
+
+def _uc_after(segment: str, phrase: re.Match) -> str | None:
+    """Codi d'UC que segueix la frase «Asociado a la Unidad de Competencia», tal com s'imprimeix.
+    El busca a la mateixa línia i, si no hi és, a les línies següents però només a la columna de la
+    frase: als annexos a dues columnes la mateixa línia porta text de l'altra columna, i un salt de
+    pàgina hi pot posar el peu i la capçalera pel mig."""
+    line_start = segment.rfind('\n', 0, phrase.start()) + 1
+    col = phrase.start() - line_start
+    line_end = segment.find('\n', phrase.end())
+    line_end = len(segment) if line_end == -1 else line_end
+    same = re.match(r':?\s{0,8}(' + _UC_PRINTED + r')', segment[phrase.end():line_end], re.I)
+    if same:
+        return same.group(1)
+    in_column = lambda m: col - 8 <= m.start() <= col + 3  # noqa: E731 (seag0210: 5 columnes a l'esquerra)
+    for line in segment[line_end + 1:].split('\n')[:25]:
+        if any(in_column(m) for m in _STOP.finditer(line)):
+            return None
+        below = next((m.group() for m in re.finditer(_UC_PRINTED, line, re.I) if in_column(m)), None)
+        if below:
+            return below
+    return None
+
+
+def parse_relacion(segment: str) -> dict | None:
+    """UC de l'apartat «Relación de unidades de competencia que configuran el certificado de
+    profesionalidad»: {'ucs': [codi], 'font': {codi corregit: forma impresa}}, o None si no s'hi troba.
+    L'apartat acaba a «Competencia general». Alguns PDF porten el títol amb glifs il·legibles: llavors es
+    llegeix la part I de l'annex fins a «Competencia general», on abans només hi ha denominació, codi,
+    família, àrea, nivell i qualificació de referència (cap altre codi d'UC)."""
+    head = _REL_HEAD.search(segment)
+    if head:
+        rest = segment[head.end():]
+        end = _REL_END.search(rest)
+        body = rest[:end.start()] if end else rest[:1500]
+    else:
+        end = _REL_END.search(segment[:6000])
+        if not end:
+            return None
+        body = segment[:end.start()]
+    ucs, font = [], {}
+    for m in re.finditer(r'\b' + _UC_PRINTED + r'\b', body, re.I):
+        code, printed = uc_form(m.group())
+        if code not in ucs:
+            ucs.append(code)
+        if printed:
+            font[code] = printed
+    return {'ucs': ucs, 'font': font}
 
 
 def parse_estructura(segment: str) -> dict:
@@ -57,11 +135,14 @@ def parse_estructura(segment: str) -> dict:
     mp = None
     current = None
     for m in _TOKEN_PAT.finditer(segment):
-        code, hours, uc = m.groups()
+        code, hours, phrase = m.groups()
         code = _normalize(code) if code else None
-        if uc:
-            if mfs and 'uc' not in mfs[-1]:  # alguns annexos escriuen UC820_2 sense el zero
-                mfs[-1]['uc'] = 'UC' + uc[2:].zfill(6)
+        if phrase:
+            printed = _uc_after(segment, m)
+            if printed and mfs and 'uc' not in mfs[-1]:
+                mfs[-1]['uc'], font = uc_form(printed, mfs[-1]['codigo'])
+                if font:
+                    mfs[-1]['uc_font'] = font
         elif code is None:
             if current is not None and current['h'] is None:
                 current['h'] = int(hours)
@@ -148,6 +229,14 @@ def blank_inconsistent_hours(info: dict) -> int:
     return blanked
 
 
+def unlisted_errata(result: dict, ucs_result: dict, registry: dict) -> list[str]:
+    """Codis corregits que no consten a uc_errades_font.json: cal afegir-los-hi (i a fonts.html#errors)."""
+    listed = {(e.get('certificat'), e.get('mf'), e['font']) for e in registry.get('errades', [])}
+    out = [f"{c} {m['codigo']} «{m['uc_font']}»" for c, v in result.items() for m in v['mf']
+           if m.get('uc_font') and (c, m['codigo'], m['uc_font']) not in listed]
+    return out + [f"{c} «{p}»" for c, v in ucs_result.items() for p in v['font'].values() if (c, None, p) not in listed]
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument('--dry-run', type=int, metavar='N')
@@ -173,10 +262,14 @@ def main() -> None:
     if not pares:
         logger.warning("Sense a_loe_pares.json: les UF es queden on les posa l'annex")
     result: dict[str, dict] = {}
+    ucs_result: dict[str, dict] = {}
     blanked = moved = 0
     with ThreadPoolExecutor(max_workers=3) as pool:  # 3 baixades alhora, cadascuna amb 1 s de pausa
         for i, (codigo, segment) in enumerate(pool.map(load, c_loe), 1):
             info = parse_estructura(segment or '')
+            relacion = parse_relacion(segment) if segment else None
+            if relacion and relacion['ucs']:
+                ucs_result[codigo] = relacion
             moved += apply_uf_parents(info, pares)
             blanked += blank_inconsistent_hours(info)
             if info['mf'] and not _contradicts_bc_loe(codigo, info, bc_loe):
@@ -190,15 +283,20 @@ def main() -> None:
     logger.info("MF amb la llista d'UF corregida amb a_loe_pares.json: %d", moved)
     logger.info("MF amb hores buidades per incoherents: %d", blanked)
     logger.info("Certificats amb estructura: %d de %d; amb alguna hora absent: %d", len(result), len(c_loe), len(no_hours))
+    logger.info("Mòduls amb UC llegida: %d; certificats amb la relació d'UC de l'annex: %d de %d",
+                sum(1 for v in result.values() for m in v['mf'] if m.get('uc')), len(ucs_result), len(c_loe))
+    for item in unlisted_errata(result, ucs_result, _read_json(ERRADES_PATH)):
+        logger.warning("Codi d'UC corregit que no és a uc_errades_font.json: %s", item)
     if args.dry_run:
         logger.info("DRY-RUN: no s'escriu res.")
         return
     if len(result) < 0.8 * len(c_loe):
         logger.error("COBERTURA INSUFICIENT: no s'escriu el fitxer.")
         sys.exit(1)
-    with open(OUT_PATH, 'w', encoding='utf-8') as f:
-        json.dump(result, f, ensure_ascii=False, separators=(',', ':'))
-    logger.info("Escrit %s", OUT_PATH)
+    for path, data in ((OUT_PATH, result), (UCS_OUT_PATH, ucs_result)):
+        with open(path, 'w', encoding='utf-8') as f:
+            json.dump(data, f, ensure_ascii=False, separators=(',', ':'))
+        logger.info("Escrit %s", path)
 
 
 if __name__ == '__main__':

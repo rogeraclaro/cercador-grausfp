@@ -18,7 +18,7 @@ import json
 from urllib.parse import quote
 
 # Versions dels recursos compartits: les mateixes que a les subpàgines (fonts.html).
-I18N_VERSION = '20261205'
+I18N_VERSION = '20261206'
 SITE_CSS_VERSION = '6'
 FOOTER_VERSION = '4'
 FEEDBACK_VERSION = '7'
@@ -363,6 +363,21 @@ def _correspondencia_html(corr: dict) -> str:
             f'administración educativa.</p><ul class="list">{lis}</ul>')
 
 
+def _moduls_loe_html(moduls: list[dict]) -> str:
+    """Pla 107: mòduls formatius d'un certificat del pla antic, amb la UC només si s'ha llegit a l'annex."""
+    lis = ''
+    for m in moduls:
+        uc = ''
+        if m.get('uc'):
+            nota = f' (en el anexo: {_e(m["uc_font"])})' if m.get('uc_font') else ''
+            uc = f' · <span class="code">{_e(m["uc"])}</span>{nota}'
+        lis += f'<li><span class="code">{_e(m["mf"])}</span>{_e(m.get("nombre") or "")}{uc}</li>'
+    return ('<h2>Módulos formativos y unidades de competencia</h2>'
+            '<p>La unidad de competencia de cada módulo aparece solo cuando el anexo del certificado la '
+            'escribe en el módulo y en su relación de unidades de competencia.</p>'
+            f'<ul class="list">{lis}</ul>')
+
+
 def _contingut_html(rec: dict, contingut: dict) -> str:
     grado = rec.get('grado')
     out = []
@@ -373,10 +388,8 @@ def _contingut_html(rec: dict, contingut: dict) -> str:
         intro = ('<p>Estándares de competencia del Grado B del que forma parte:</p>'
                  if grado == 'A' else '')
         out.append(f'<h2>Competencias que acredita</h2>{intro}{_coded_list(contingut["ecp"])}')
-    if contingut.get('uc'):
-        lis = ''.join(f'<li><span class="code">{_e(u.get("codigo"))}</span>{_e(u.get("nombre") or "")}</li>'
-                      for u in contingut['uc'])
-        out.append(f'<h2>Unidades de competencia</h2><ul class="list">{lis}</ul>')
+    if contingut.get('moduls_loe'):
+        out.append(_moduls_loe_html(contingut['moduls_loe']))
     if contingut.get('modulos'):
         lis = ''.join(f'<li>{_e(m)}</li>' for m in contingut['modulos'])
         out.append(f'<h2>Módulos profesionales</h2><ul class="list">{lis}</ul>')

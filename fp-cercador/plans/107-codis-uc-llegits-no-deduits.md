@@ -216,6 +216,29 @@ Informe: `plans/outputs/recompte_uc_annexos.md`. Canvia el quadre del Context:
   Comparador: «Mòduls formatius i unitats de competència» / «Módulos formativos y unidades de
   competencia». Cada línia: `MF0491_3 Nom del mòdul · UC0491_3`, sense la UC si no s'ha llegit.
 
+## Execució (2026-11-29, no desplegat)
+
+- **Pas 1.** `generate_c_loe_estructura.py` llegeix l'apartat «Relación de unidades de competencia…»
+  i l'escriu a `backend/data/c_loe_ucs.json` (565 certificats, 2.242 codis). La frase de cada mòdul es
+  busca també a la línia de sota, a la mateixa columna (annexos a dues columnes i salts de pàgina): de
+  1.822 a 2.176 mòduls amb UC, dels quals 2.130 els confirma l'apartat. Els codis es desen tal com
+  s'imprimeixen; només es corregeix una errada evident, amb `uc_font`. HOTU0109 i ARTG0512 ja no es
+  desen amb el zero inventat. Fora de `uc`/`uc_font`, `c_loe_estructura.json` no canvia (comprovat
+  contra `*.bak-pre107`).
+- **Pas 2.** `backend/uc_errades_font.json`: 15 errades (4 del BOE i 11 dels annexos) i 46
+  discrepàncies; llistades a `fonts.html#errors` (`tests/test_uc_errades_font.py`). El generador
+  avisa si fa una correcció que no és al registre.
+- **Passos 3–5.** `_get_loe_ucs()` llegeix `c_loe_ucs.json`; `_get_loe_modules()` i
+  `uc_corr.loe_modules()` donen `{mf, uc, uc_font}`; `uc_corr.module_ucs()` dona la UC llegida de cada
+  mòdul B per a «Què em falta?». `uc_corr_overrides.json` ja no es fa servir (l'apartat en reprodueix
+  les 3 entrades exactament). `/api/correspondencia?cp=` d'un certificat sense UC llegides torna
+  `uc: []` i cap cicle (abans, 404).
+- **Xifres finals (decisió 4):** arestes C→D amb algun mòdul convalidat 677 → 649 (en desapareixen 28,
+  10 en perden algun, cap en guanya); mòduls convalidats 1.341 → 1.281; mòduls B que aporten UC a
+  «Què em falta?» 1.742 de 1.921; certificats sense cap UC llegida: 15 (14 il·legibles i QUIE0208).
+- **En desplegar:** copiar `backend/data/c_loe_estructura.json` **i** `backend/data/c_loe_ucs.json`
+  (nou) al VPS.
+
 ## Decisions obertes per al propietari
 
 1. ~~**Els parells que quedin sense UC llegida.**~~ Presa (vegeu més amunt). Eren 535 (77 certificats sense cap) amb el lector

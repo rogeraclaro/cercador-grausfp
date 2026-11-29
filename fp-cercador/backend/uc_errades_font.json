@@ -1,0 +1,600 @@
+{
+ "_doc": "Pla 107: codis d'UC de les fonts oficials que el cercador mostra corregits (errades d'impremta evidents: un zero que falta, un espai o un guionet, minúscules) i discrepàncies dels annexos dels certificats (la UC que l'annex escriu en un mòdul no és a la relació d'UC del mateix annex: el mòdul es mostra sense UC). `errades`: decrets dels cicles (document = BOE) i annexos dels certificats (certificat, i mf si és la frase d'un mòdul; sense mf, la relació d'UC). fonts.html#errors en porta la llista (tests/test_uc_errades_font.py).",
+ "errades": [
+  {
+   "mostrat": "UC0736_2",
+   "font": "UC736_2",
+   "document": "BOE-A-2012-11209"
+  },
+  {
+   "mostrat": "UC0738_2",
+   "font": "UC738_2",
+   "document": "BOE-A-2012-11209"
+  },
+  {
+   "mostrat": "UC0783_3",
+   "font": "UC783_3",
+   "document": "BOE-A-2011-12723"
+  },
+  {
+   "mostrat": "UC1441_3",
+   "font": "UC 1441_3",
+   "document": "BOE-A-2014-10871"
+  },
+  {
+   "mostrat": "UC1723_2",
+   "font": "UC1723_ 2",
+   "certificat": "AGAN0111",
+   "mf": "MF1723_2"
+  },
+  {
+   "mostrat": "UC0820_2",
+   "font": "UC820_2",
+   "certificat": "ELEE0109",
+   "mf": "MF0820_2"
+  },
+  {
+   "mostrat": "UC0091_2",
+   "font": "UC 0091_2",
+   "certificat": "FMEH0109",
+   "mf": "MF0091_2"
+  },
+  {
+   "mostrat": "UC0094_2",
+   "font": "UC0094 2",
+   "certificat": "FMEH0409",
+   "mf": "MF0094_2"
+  },
+  {
+   "mostrat": "UC0110_3",
+   "font": "UC 0110_3",
+   "certificat": "FMEM0309",
+   "mf": "MF0110_3"
+  },
+  {
+   "mostrat": "UC0044_2",
+   "font": "UC044_2",
+   "certificat": "QUIO0110",
+   "mf": "MF0044_2"
+  },
+  {
+   "mostrat": "UC0044_2",
+   "font": "UC044_2",
+   "certificat": "QUIO0112",
+   "mf": "MF0044_2"
+  },
+  {
+   "mostrat": "UC1605_3",
+   "font": "uc1605_3",
+   "certificat": "SANP0108",
+   "mf": "MF1605_3"
+  },
+  {
+   "mostrat": "UC2017_3",
+   "font": "UC 2017_3",
+   "certificat": "SSCI0112",
+   "mf": "MF2017_3"
+  },
+  {
+   "mostrat": "UC0122_2",
+   "font": "UC 0122_2",
+   "certificat": "TMVL0509",
+   "mf": "MF0122_2"
+  },
+  {
+   "mostrat": "UC1517_3",
+   "font": "UC1517-3",
+   "certificat": "TCPF0912"
+  }
+ ],
+ "discrepancies": [
+  {
+   "certificat": "ADGN0110",
+   "mf": "MF0233_2",
+   "uc_modul": "UC0233_2",
+   "relacio": [
+    "UC1796_3",
+    "UC2178_3",
+    "UC2179_3",
+    "UC2180_2",
+    "UC2181_2",
+    "UC0991_3",
+    "UC0992_3"
+   ]
+  },
+  {
+   "certificat": "AGAH0108",
+   "mf": "MF0530_2",
+   "uc_modul": "UC0528_2",
+   "relacio": [
+    "UC0529_2",
+    "UC0530_2",
+    "UC0525_2",
+    "UC0526_2"
+   ]
+  },
+  {
+   "certificat": "AGAN0511",
+   "mf": "MF1491_3",
+   "uc_modul": "UC01491_3",
+   "relacio": [
+    "UC1489_3",
+    "UC1490_3",
+    "UC1491_3",
+    "UC0536_3"
+   ]
+  },
+  {
+   "certificat": "AGAX0208",
+   "mf": "MF0517_1",
+   "uc_modul": "UC0527_2",
+   "relacio": [
+    "UC0517_1",
+    "UC0518_1",
+    "UC0519_1"
+   ]
+  },
+  {
+   "certificat": "ARGA0211",
+   "mf": "MF1352_3",
+   "uc_modul": "UC1352_3",
+   "relacio": [
+    "UC1354_3",
+    "UC1355_3",
+    "UC1356_3"
+   ]
+  },
+  {
+   "certificat": "ARGG0212",
+   "mf": "MF2234_3",
+   "uc_modul": "UC2234_2",
+   "relacio": [
+    "UC2230_3",
+    "UC2231_3",
+    "UC2232_3",
+    "UC2233_3",
+    "UC2234_3",
+    "UC2229_3"
+   ]
+  },
+  {
+   "certificat": "ARGG0212",
+   "mf": "MF2229_3",
+   "uc_modul": "UC2229",
+   "relacio": [
+    "UC2230_3",
+    "UC2231_3",
+    "UC2232_3",
+    "UC2233_3",
+    "UC2234_3",
+    "UC2229_3"
+   ]
+  },
+  {
+   "certificat": "ARGT0411",
+   "mf": "MF0200_2",
+   "uc_modul": "UC0200_2",
+   "relacio": [
+    "UC1335_2",
+    "UC1339_2",
+    "UC1340_2",
+    "UC1341_2",
+    "UC1342_2"
+   ]
+  },
+  {
+   "certificat": "ARGT0411",
+   "mf": "MF1343_2",
+   "uc_modul": "UC1343_2",
+   "relacio": [
+    "UC1335_2",
+    "UC1339_2",
+    "UC1340_2",
+    "UC1341_2",
+    "UC1342_2"
+   ]
+  },
+  {
+   "certificat": "ARTG0512",
+   "mf": "MF2127_3",
+   "uc_modul": "UC217_3",
+   "relacio": [
+    "UC2117_3",
+    "UC2118_3",
+    "UC2119_3",
+    "UC2127_3",
+    "UC2128_3",
+    "UC2129_3",
+    "UC1690_2"
+   ]
+  },
+  {
+   "certificat": "ELEQ0208",
+   "mf": "MF1274_3",
+   "uc_modul": "UC1274_2",
+   "relacio": [
+    "UC1271_3",
+    "UC1272_3",
+    "UC1273_3",
+    "UC1274_3"
+   ]
+  },
+  {
+   "certificat": "ELES0311",
+   "mf": "MF1580_3",
+   "uc_modul": "UC1564_2",
+   "relacio": [
+    "UC1578_3",
+    "UC1579_3",
+    "UC1580_3",
+    "UC1581_3"
+   ]
+  },
+  {
+   "certificat": "EOCO0112",
+   "mf": "MF1360_2",
+   "uc_modul": "UC1360_3",
+   "relacio": [
+    "UC2140_3",
+    "UC2141_3",
+    "UC2147_3",
+    "UC2148_3",
+    "UC2149_3",
+    "UC2146_3",
+    "UC2150_3",
+    "UC1360_2"
+   ]
+  },
+  {
+   "certificat": "EOCO0212",
+   "mf": "MF1360_2",
+   "uc_modul": "UC1360_3",
+   "relacio": [
+    "UC2140_3",
+    "UC2141_3",
+    "UC2142_3",
+    "UC2143_3",
+    "UC2144_3",
+    "UC2145_3",
+    "UC2146_3",
+    "UC1360_2"
+   ]
+  },
+  {
+   "certificat": "HOTR0109",
+   "mf": "MF1333_1",
+   "uc_modul": "UC7033_1",
+   "relacio": [
+    "UC1333_1",
+    "UC1334_1"
+   ]
+  },
+  {
+   "certificat": "HOTR0109",
+   "mf": "MF1334_1",
+   "uc_modul": "UC7034_1",
+   "relacio": [
+    "UC1333_1",
+    "UC1334_1"
+   ]
+  },
+  {
+   "certificat": "HOTU0109",
+   "mf": "MF1042_2",
+   "uc_modul": "UC142_2",
+   "relacio": [
+    "UC1042_2",
+    "UC1043_2",
+    "UC1044_2",
+    "UC1045_2",
+    "UC0711_2"
+   ]
+  },
+  {
+   "certificat": "IEXD0409",
+   "mf": "MF1360_2",
+   "uc_modul": "UC1360_3",
+   "relacio": [
+    "UC1375_2",
+    "UC1376_2",
+    "UC1377_2",
+    "UC0869_1",
+    "UC1360_2"
+   ]
+  },
+  {
+   "certificat": "IEXM0109",
+   "mf": "MF0857_1",
+   "uc_modul": "UC0857_0",
+   "relacio": [
+    "UC0854_1",
+    "UC0855_1",
+    "UC0856_1",
+    "UC0857_1",
+    "UC0858_1"
+   ]
+  },
+  {
+   "certificat": "IMAI0110",
+   "mf": "MF1881_2",
+   "uc_modul": "UC1882_2",
+   "relacio": [
+    "UC1879_2",
+    "UC1880_2",
+    "UC1881_2"
+   ]
+  },
+  {
+   "certificat": "IMAQ0208",
+   "mf": "MF1283_3",
+   "uc_modul": "UC1287_3",
+   "relacio": [
+    "UC1282_3",
+    "UC1283_3",
+    "UC1284_3",
+    "UC1285_3"
+   ]
+  },
+  {
+   "certificat": "IMAQ0210",
+   "mf": "MF1886_3",
+   "uc_modul": "UC1886",
+   "relacio": [
+    "UC1882_3",
+    "UC1883_3",
+    "UC1884_3",
+    "UC1885_3",
+    "UC1886_3"
+   ]
+  },
+  {
+   "certificat": "IMPP0208",
+   "mf": "MF0352_2",
+   "uc_modul": "UC0352_1",
+   "relacio": [
+    "UC0354_2",
+    "UC0355_2",
+    "UC0345_1",
+    "UC0065_2",
+    "UC0352_2"
+   ]
+  },
+  {
+   "certificat": "IMPP0308",
+   "mf": "MF0062_3",
+   "uc_modul": "UC0000_3",
+   "relacio": [
+    "UC1260_3",
+    "UC0061_3",
+    "UC0062_3",
+    "UC0063_3"
+   ]
+  },
+  {
+   "certificat": "INAD0110",
+   "mf": "MF0763_2",
+   "uc_modul": "UC0763_3",
+   "relacio": [
+    "UC0760_2",
+    "UC0763_2",
+    "UC0764_2"
+   ]
+  },
+  {
+   "certificat": "INAK0110",
+   "mf": "MF0568_3",
+   "uc_modul": "UC0568",
+   "relacio": [
+    "UC0556_3",
+    "UC0557_3",
+    "UC0558_3",
+    "UC0568_3",
+    "UC0569_3",
+    "UC0570_3"
+   ]
+  },
+  {
+   "certificat": "INAQ0108",
+   "mf": "MF0432_1",
+   "uc_modul": "UC0432",
+   "relacio": [
+    "UC0546_1",
+    "UC0547_1",
+    "UC0432_1"
+   ]
+  },
+  {
+   "certificat": "MAMB0210",
+   "mf": "MF1360_2",
+   "uc_modul": "UC1360_3",
+   "relacio": [
+    "UC1357_2",
+    "UC1358_2",
+    "UC1359_2",
+    "UC1360_2",
+    "UC0167_1"
+   ]
+  },
+  {
+   "certificat": "MAPN0211",
+   "mf": "MF1895_2",
+   "uc_modul": "UC1895",
+   "relacio": [
+    "UC0010_1",
+    "UC1894_2",
+    "UC1895_2",
+    "UC0733_1"
+   ]
+  },
+  {
+   "certificat": "QUIE0208",
+   "mf": "MF0320_2",
+   "uc_modul": "UC0320_2",
+   "relacio": []
+  },
+  {
+   "certificat": "QUIE0208",
+   "mf": "MF0321_2",
+   "uc_modul": "UC0321_2",
+   "relacio": []
+  },
+  {
+   "certificat": "QUIE0208",
+   "mf": "MF0322_2",
+   "uc_modul": "UC0322_2",
+   "relacio": []
+  },
+  {
+   "certificat": "QUIE0208",
+   "mf": "MF0048_2",
+   "uc_modul": "UC0048_2",
+   "relacio": []
+  },
+  {
+   "certificat": "SEAD0311",
+   "mf": "MF1751_3",
+   "uc_modul": "UC1751_3",
+   "relacio": [
+    "UC1752_3",
+    "UC1753_3",
+    "UC1754_3",
+    "UC1755_3"
+   ]
+  },
+  {
+   "certificat": "SEAD0412",
+   "mf": "MF1741_2",
+   "uc_modul": "UC1741",
+   "relacio": [
+    "UC1741_2",
+    "UC1742_2",
+    "UC1743_2",
+    "UC1744_2"
+   ]
+  },
+  {
+   "certificat": "SEAD0512",
+   "mf": "MF1741_2",
+   "uc_modul": "UC1741",
+   "relacio": [
+    "UC1741_2",
+    "UC1756_3",
+    "UC1757_3",
+    "UC1758_3",
+    "UC1743_2",
+    "UC1744_2"
+   ]
+  },
+  {
+   "certificat": "SEAD0512",
+   "mf": "MF1756_3",
+   "uc_modul": "UC17562_3",
+   "relacio": [
+    "UC1741_2",
+    "UC1756_3",
+    "UC1757_3",
+    "UC1758_3",
+    "UC1743_2",
+    "UC1744_2"
+   ]
+  },
+  {
+   "certificat": "SSCG0112",
+   "mf": "MF1437_3",
+   "uc_modul": "UC1437",
+   "relacio": [
+    "UC1437_3",
+    "UC1447_3",
+    "UC1023_3"
+   ]
+  },
+  {
+   "certificat": "SSCG0211",
+   "mf": "MF1437_3",
+   "uc_modul": "UC1437",
+   "relacio": [
+    "UC1437_3",
+    "UC1439_3",
+    "UC1440_3",
+    "UC1441_3"
+   ]
+  },
+  {
+   "certificat": "SSCG0211",
+   "mf": "MF1439_3",
+   "uc_modul": "UC1439",
+   "relacio": [
+    "UC1437_3",
+    "UC1439_3",
+    "UC1440_3",
+    "UC1441_3"
+   ]
+  },
+  {
+   "certificat": "SSCI0112",
+   "mf": "MF1741_2",
+   "uc_modul": "UC1741",
+   "relacio": [
+    "UC2016_3",
+    "UC1741_2",
+    "UC2017_3",
+    "UC2021_3",
+    "UC2019_3",
+    "UC2020_3",
+    "UC2018_3"
+   ]
+  },
+  {
+   "certificat": "TCPP0512",
+   "mf": "MF0461_3",
+   "uc_modul": "UC0461",
+   "relacio": [
+    "UC0453_3",
+    "UC0460_3",
+    "UC0461_3",
+    "UC0462_3",
+    "UC0463_3"
+   ]
+  },
+  {
+   "certificat": "TMVI0112",
+   "mf": "MF1466_2",
+   "uc_modul": "UC1462_2",
+   "relacio": [
+    "UC1461_2",
+    "UC1466_2",
+    "UC1467_2"
+   ]
+  },
+  {
+   "certificat": "VICI0109",
+   "mf": "MF0643_1",
+   "uc_modul": "UC0648_1",
+   "relacio": [
+    "UC0643_1",
+    "UC0644_1",
+    "UC0645_1"
+   ]
+  },
+  {
+   "certificat": "VICI0109",
+   "mf": "MF0644_1",
+   "uc_modul": "UC0647_1",
+   "relacio": [
+    "UC0643_1",
+    "UC0644_1",
+    "UC0645_1"
+   ]
+  },
+  {
+   "certificat": "VICI0109",
+   "mf": "MF0645_1",
+   "uc_modul": "UC0647_1",
+   "relacio": [
+    "UC0643_1",
+    "UC0644_1",
+    "UC0645_1"
+   ]
+  }
+ ]
+}

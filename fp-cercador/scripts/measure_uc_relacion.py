@@ -16,7 +16,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
-from audit_uc_literal import _load_app, edges, literal_ucs  # noqa: E402
+from audit_uc_literal import _load_app, deduced_ucs, edges, literal_ucs  # noqa: E402
 from generate_bc_loe import own_segment  # noqa: E402
 from generate_c_loe_estructura import _annex_text  # noqa: E402
 
@@ -106,7 +106,7 @@ def main() -> None:
     disagree = [c for c in both if set(phrase[c]) - set(strict[c])]
     only_rel = [c for c in both if set(strict[c]) - set(phrase[c]) and c not in disagree]
 
-    before = edges(app, app._get_loe_ucs(), catalog)
+    before = edges(app, deduced_ucs(), catalog)
     by_phrase_edges = edges(app, phrase, catalog)
     rel_only = edges(app, {c: v for c, v in strict.items() if v}, catalog)
     union = {c: list(dict.fromkeys(strict.get(c, []) + phrase.get(c, []))) for c in certs}

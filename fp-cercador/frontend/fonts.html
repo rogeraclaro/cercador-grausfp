@@ -203,7 +203,7 @@
     }
 
   </style>
-  <script src="i18n.js?v=20261205"></script>
+  <script src="i18n.js?v=20261206"></script>
   <script src="auth.js?v=20261117b"></script>
 </head>
 
@@ -266,9 +266,9 @@
         </tr>
         <tr>
           <td data-i18n="fonts.r4.font">Documents oficials (repositori DAM)</td>
-          <td data-i18n="fonts.r4.detall">Annexos publicats al BOE / reials decrets (PDF) i suplements Europass en castellà i anglès. Els annexos també es processen per extreure les unitats de competència de cada certificat.</td>
+          <td data-i18n="fonts.r4.detall">Annexos publicats al BOE / reials decrets (PDF) i suplements Europass en castellà i anglès. Dels annexos també es llegeixen els mòduls formatius de cada certificat, la seva relació d'unitats de competència i la unitat que s'associa a cada mòdul.</td>
           <td data-i18n="fonts.r4.us">Botons de documents a la fitxa de detall i relació entre mòduls (Grau B) i certificats (Grau C) de pla anterior.</td>
-          <td data-i18n="fonts.r4.com"><span class="method-tag">PDF</span> Els enllaços als PDF es construeixen a partir del codi de cada certificat. Per a la relació entre mòduls i certificats, un script d'execució puntual descarrega els 584 annexos i n'extreu els codis d'unitat de competència amb pdfplumber.</td>
+          <td data-i18n="fonts.r4.com"><span class="method-tag">PDF</span> Els enllaços als PDF es construeixen a partir del codi de cada certificat. Un script d'execució puntual descarrega els annexos i en llegeix el text (pdfplumber i pdftotext): els codis dels mòduls, que relacionen mòduls i certificats, i els codis d'unitat de competència tal com s'imprimeixen.</td>
         </tr>
         <tr>
           <td data-i18n="fonts.r5.font">Fitxes dels certificats de Grau C (pla actual)</td>
@@ -458,6 +458,390 @@
     </table>
     </div>
     <p data-i18n="fonts.err.p3"><strong>Annexos en PDF dels certificats.</strong> Els annexos que todofp.es publica al seu repositori de documents són el text original de cada decret: no incorporen les modificacions ni les correccions d'errors posteriors. En 9 certificats la durada total que hi consta no és la vigent o no quadra amb els seus propis mòduls: MAPN0210, MAPN0310 i MAPN0712 (a la taula) i ADGD0208, ARTB0112, IEXM0509, IFCT0610, MAPN0110 i SSCE0112, en què el buscador sí que dona la xifra bona.</p>
+
+    <p data-i18n="fonts.err.uc.p1"><strong>Codis d'unitat de competència (UC).</strong> Cada codi es mostra tal com l'escriu la seva font, amb el seu prefix: les UC dels certificats de pla anterior, de l'annex del certificat (la relació d'unitats de competència i la frase «Asociado a la Unidad de Competencia» de cada mòdul); les de les taules de convalidació, del reial decret de cada cicle; i els estàndards de competència (ECP) dels Graus B, de la seva fitxa a todofp.es. No construïm mai un codi a partir d'un altre. Quan un annex no es pot llegir (14 són escanejats o no tenen PDF) o la seva relació no porta una unitat, aquella unitat no es mostra ni compta per a les convalidacions.</p>
+    <p data-i18n="fonts.err.uc.p2"><strong>Errades d'impremta evidents en codis d'UC.</strong> Un zero que falta, un espai o un guionet de més o minúscules: mostrem el codi corregit i, al costat, el que hi posa la font. Un número diferent no es corregeix.</p>
+    <!-- Una fila per entrada d'«errades» de backend/uc_errades_font.json (ho comprova tests/test_uc_errades_font.py). -->
+    <div class="table-scroll">
+    <table class="src-table err-table" id="uc-errades">
+      <thead>
+        <tr>
+          <th data-i18n="fonts.err.th.doc">Document</th>
+          <th data-i18n="fonts.err.th.font">A la font</th>
+          <th data-i18n="fonts.err.th.mostrat">Al cercador</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><a href="https://www.boe.es/buscar/doc.php?id=BOE-A-2012-11209" target="_blank" rel="noopener">BOE-A-2012-11209</a></td>
+          <td><code>UC736_2</code></td>
+          <td><code>UC0736_2</code></td>
+        </tr>
+        <tr>
+          <td><a href="https://www.boe.es/buscar/doc.php?id=BOE-A-2012-11209" target="_blank" rel="noopener">BOE-A-2012-11209</a></td>
+          <td><code>UC738_2</code></td>
+          <td><code>UC0738_2</code></td>
+        </tr>
+        <tr>
+          <td><a href="https://www.boe.es/buscar/doc.php?id=BOE-A-2011-12723" target="_blank" rel="noopener">BOE-A-2011-12723</a></td>
+          <td><code>UC783_3</code></td>
+          <td><code>UC0783_3</code></td>
+        </tr>
+        <tr>
+          <td><a href="https://www.boe.es/buscar/doc.php?id=BOE-A-2014-10871" target="_blank" rel="noopener">BOE-A-2014-10871</a></td>
+          <td><code>UC 1441_3</code></td>
+          <td><code>UC1441_3</code></td>
+        </tr>
+        <tr>
+          <td><a href="https://www.todofp.es/dam/todofp/certificados-profesionales/anexos/agan0111.pdf" target="_blank" rel="noopener"><code>AGAN0111</code></a> · <code>MF1723_2</code></td>
+          <td><code>UC1723_ 2</code></td>
+          <td><code>UC1723_2</code></td>
+        </tr>
+        <tr>
+          <td><a href="https://www.todofp.es/dam/todofp/certificados-profesionales/anexos/elee0109.pdf" target="_blank" rel="noopener"><code>ELEE0109</code></a> · <code>MF0820_2</code></td>
+          <td><code>UC820_2</code></td>
+          <td><code>UC0820_2</code></td>
+        </tr>
+        <tr>
+          <td><a href="https://www.todofp.es/dam/todofp/certificados-profesionales/anexos/fmeh0109.pdf" target="_blank" rel="noopener"><code>FMEH0109</code></a> · <code>MF0091_2</code></td>
+          <td><code>UC 0091_2</code></td>
+          <td><code>UC0091_2</code></td>
+        </tr>
+        <tr>
+          <td><a href="https://www.todofp.es/dam/todofp/certificados-profesionales/anexos/fmeh0409.pdf" target="_blank" rel="noopener"><code>FMEH0409</code></a> · <code>MF0094_2</code></td>
+          <td><code>UC0094 2</code></td>
+          <td><code>UC0094_2</code></td>
+        </tr>
+        <tr>
+          <td><a href="https://www.todofp.es/dam/todofp/certificados-profesionales/anexos/fmem0309.pdf" target="_blank" rel="noopener"><code>FMEM0309</code></a> · <code>MF0110_3</code></td>
+          <td><code>UC 0110_3</code></td>
+          <td><code>UC0110_3</code></td>
+        </tr>
+        <tr>
+          <td><a href="https://www.todofp.es/dam/todofp/certificados-profesionales/anexos/quio0110.pdf" target="_blank" rel="noopener"><code>QUIO0110</code></a> · <code>MF0044_2</code></td>
+          <td><code>UC044_2</code></td>
+          <td><code>UC0044_2</code></td>
+        </tr>
+        <tr>
+          <td><a href="https://www.todofp.es/dam/todofp/certificados-profesionales/anexos/quio0112.pdf" target="_blank" rel="noopener"><code>QUIO0112</code></a> · <code>MF0044_2</code></td>
+          <td><code>UC044_2</code></td>
+          <td><code>UC0044_2</code></td>
+        </tr>
+        <tr>
+          <td><a href="https://www.todofp.es/dam/todofp/certificados-profesionales/anexos/sanp0108.pdf" target="_blank" rel="noopener"><code>SANP0108</code></a> · <code>MF1605_3</code></td>
+          <td><code>uc1605_3</code></td>
+          <td><code>UC1605_3</code></td>
+        </tr>
+        <tr>
+          <td><a href="https://www.todofp.es/dam/todofp/certificados-profesionales/anexos/ssci0112.pdf" target="_blank" rel="noopener"><code>SSCI0112</code></a> · <code>MF2017_3</code></td>
+          <td><code>UC 2017_3</code></td>
+          <td><code>UC2017_3</code></td>
+        </tr>
+        <tr>
+          <td><a href="https://www.todofp.es/dam/todofp/certificados-profesionales/anexos/tmvl0509.pdf" target="_blank" rel="noopener"><code>TMVL0509</code></a> · <code>MF0122_2</code></td>
+          <td><code>UC 0122_2</code></td>
+          <td><code>UC0122_2</code></td>
+        </tr>
+        <tr>
+          <td><a href="https://www.todofp.es/dam/todofp/certificados-profesionales/anexos/tcpf0912.pdf" target="_blank" rel="noopener"><code>TCPF0912</code></a></td>
+          <td><code>UC1517-3</code></td>
+          <td><code>UC1517_3</code></td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
+    <p data-i18n="fonts.err.uc.p3"><strong>Discrepàncies als annexos dels certificats.</strong> La unitat de competència que l'annex escriu en un mòdul no és a la relació d'unitats de competència que hem llegit del mateix annex. Sovint és una errada de l'annex, però no evident, i en alguns annexos el PDF té caràcters il·legibles i la relació pot quedar incompleta. Aquests mòduls es mostren sense unitat de competència.</p>
+    <!-- Una fila per entrada de «discrepancies» de backend/uc_errades_font.json (ho comprova tests/test_uc_errades_font.py). -->
+    <div class="table-scroll">
+    <table class="src-table err-table" id="uc-discrepancies">
+      <thead>
+        <tr>
+          <th data-i18n="fonts.err.th.cert">Certificat</th>
+          <th data-i18n="fonts.err.th.mf">Mòdul</th>
+          <th data-i18n="fonts.err.th.ucmodul">UC escrita al mòdul</th>
+          <th data-i18n="fonts.err.th.relacio">Relació d'UC llegida de l'annex</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><a href="https://www.todofp.es/dam/todofp/certificados-profesionales/anexos/adgn0110.pdf" target="_blank" rel="noopener"><code>ADGN0110</code></a></td>
+          <td><code>MF0233_2</code></td>
+          <td><code>UC0233_2</code></td>
+          <td><code>UC1796_3</code>, <code>UC2178_3</code>, <code>UC2179_3</code>, <code>UC2180_2</code>, <code>UC2181_2</code>, <code>UC0991_3</code>, <code>UC0992_3</code></td>
+        </tr>
+        <tr>
+          <td><a href="https://www.todofp.es/dam/todofp/certificados-profesionales/anexos/agah0108.pdf" target="_blank" rel="noopener"><code>AGAH0108</code></a></td>
+          <td><code>MF0530_2</code></td>
+          <td><code>UC0528_2</code></td>
+          <td><code>UC0529_2</code>, <code>UC0530_2</code>, <code>UC0525_2</code>, <code>UC0526_2</code></td>
+        </tr>
+        <tr>
+          <td><a href="https://www.todofp.es/dam/todofp/certificados-profesionales/anexos/agan0511.pdf" target="_blank" rel="noopener"><code>AGAN0511</code></a></td>
+          <td><code>MF1491_3</code></td>
+          <td><code>UC01491_3</code></td>
+          <td><code>UC1489_3</code>, <code>UC1490_3</code>, <code>UC1491_3</code>, <code>UC0536_3</code></td>
+        </tr>
+        <tr>
+          <td><a href="https://www.todofp.es/dam/todofp/certificados-profesionales/anexos/agax0208.pdf" target="_blank" rel="noopener"><code>AGAX0208</code></a></td>
+          <td><code>MF0517_1</code></td>
+          <td><code>UC0527_2</code></td>
+          <td><code>UC0517_1</code>, <code>UC0518_1</code>, <code>UC0519_1</code></td>
+        </tr>
+        <tr>
+          <td><a href="https://www.todofp.es/dam/todofp/certificados-profesionales/anexos/arga0211.pdf" target="_blank" rel="noopener"><code>ARGA0211</code></a></td>
+          <td><code>MF1352_3</code></td>
+          <td><code>UC1352_3</code></td>
+          <td><code>UC1354_3</code>, <code>UC1355_3</code>, <code>UC1356_3</code></td>
+        </tr>
+        <tr>
+          <td><a href="https://www.todofp.es/dam/todofp/certificados-profesionales/anexos/argg0212.pdf" target="_blank" rel="noopener"><code>ARGG0212</code></a></td>
+          <td><code>MF2234_3</code></td>
+          <td><code>UC2234_2</code></td>
+          <td><code>UC2230_3</code>, <code>UC2231_3</code>, <code>UC2232_3</code>, <code>UC2233_3</code>, <code>UC2234_3</code>, <code>UC2229_3</code></td>
+        </tr>
+        <tr>
+          <td><a href="https://www.todofp.es/dam/todofp/certificados-profesionales/anexos/argg0212.pdf" target="_blank" rel="noopener"><code>ARGG0212</code></a></td>
+          <td><code>MF2229_3</code></td>
+          <td><code>UC2229</code></td>
+          <td><code>UC2230_3</code>, <code>UC2231_3</code>, <code>UC2232_3</code>, <code>UC2233_3</code>, <code>UC2234_3</code>, <code>UC2229_3</code></td>
+        </tr>
+        <tr>
+          <td><a href="https://www.todofp.es/dam/todofp/certificados-profesionales/anexos/argt0411.pdf" target="_blank" rel="noopener"><code>ARGT0411</code></a></td>
+          <td><code>MF0200_2</code></td>
+          <td><code>UC0200_2</code></td>
+          <td><code>UC1335_2</code>, <code>UC1339_2</code>, <code>UC1340_2</code>, <code>UC1341_2</code>, <code>UC1342_2</code></td>
+        </tr>
+        <tr>
+          <td><a href="https://www.todofp.es/dam/todofp/certificados-profesionales/anexos/argt0411.pdf" target="_blank" rel="noopener"><code>ARGT0411</code></a></td>
+          <td><code>MF1343_2</code></td>
+          <td><code>UC1343_2</code></td>
+          <td><code>UC1335_2</code>, <code>UC1339_2</code>, <code>UC1340_2</code>, <code>UC1341_2</code>, <code>UC1342_2</code></td>
+        </tr>
+        <tr>
+          <td><a href="https://www.todofp.es/dam/todofp/certificados-profesionales/anexos/artg0512.pdf" target="_blank" rel="noopener"><code>ARTG0512</code></a></td>
+          <td><code>MF2127_3</code></td>
+          <td><code>UC217_3</code></td>
+          <td><code>UC2117_3</code>, <code>UC2118_3</code>, <code>UC2119_3</code>, <code>UC2127_3</code>, <code>UC2128_3</code>, <code>UC2129_3</code>, <code>UC1690_2</code></td>
+        </tr>
+        <tr>
+          <td><a href="https://www.todofp.es/dam/todofp/certificados-profesionales/anexos/eleq0208.pdf" target="_blank" rel="noopener"><code>ELEQ0208</code></a></td>
+          <td><code>MF1274_3</code></td>
+          <td><code>UC1274_2</code></td>
+          <td><code>UC1271_3</code>, <code>UC1272_3</code>, <code>UC1273_3</code>, <code>UC1274_3</code></td>
+        </tr>
+        <tr>
+          <td><a href="https://www.todofp.es/dam/todofp/certificados-profesionales/anexos/eles0311.pdf" target="_blank" rel="noopener"><code>ELES0311</code></a></td>
+          <td><code>MF1580_3</code></td>
+          <td><code>UC1564_2</code></td>
+          <td><code>UC1578_3</code>, <code>UC1579_3</code>, <code>UC1580_3</code>, <code>UC1581_3</code></td>
+        </tr>
+        <tr>
+          <td><a href="https://www.todofp.es/dam/todofp/certificados-profesionales/anexos/eoco0112.pdf" target="_blank" rel="noopener"><code>EOCO0112</code></a></td>
+          <td><code>MF1360_2</code></td>
+          <td><code>UC1360_3</code></td>
+          <td><code>UC2140_3</code>, <code>UC2141_3</code>, <code>UC2147_3</code>, <code>UC2148_3</code>, <code>UC2149_3</code>, <code>UC2146_3</code>, <code>UC2150_3</code>, <code>UC1360_2</code></td>
+        </tr>
+        <tr>
+          <td><a href="https://www.todofp.es/dam/todofp/certificados-profesionales/anexos/eoco0212.pdf" target="_blank" rel="noopener"><code>EOCO0212</code></a></td>
+          <td><code>MF1360_2</code></td>
+          <td><code>UC1360_3</code></td>
+          <td><code>UC2140_3</code>, <code>UC2141_3</code>, <code>UC2142_3</code>, <code>UC2143_3</code>, <code>UC2144_3</code>, <code>UC2145_3</code>, <code>UC2146_3</code>, <code>UC1360_2</code></td>
+        </tr>
+        <tr>
+          <td><a href="https://www.todofp.es/dam/todofp/certificados-profesionales/anexos/hotr0109.pdf" target="_blank" rel="noopener"><code>HOTR0109</code></a></td>
+          <td><code>MF1333_1</code></td>
+          <td><code>UC7033_1</code></td>
+          <td><code>UC1333_1</code>, <code>UC1334_1</code></td>
+        </tr>
+        <tr>
+          <td><a href="https://www.todofp.es/dam/todofp/certificados-profesionales/anexos/hotr0109.pdf" target="_blank" rel="noopener"><code>HOTR0109</code></a></td>
+          <td><code>MF1334_1</code></td>
+          <td><code>UC7034_1</code></td>
+          <td><code>UC1333_1</code>, <code>UC1334_1</code></td>
+        </tr>
+        <tr>
+          <td><a href="https://www.todofp.es/dam/todofp/certificados-profesionales/anexos/hotu0109.pdf" target="_blank" rel="noopener"><code>HOTU0109</code></a></td>
+          <td><code>MF1042_2</code></td>
+          <td><code>UC142_2</code></td>
+          <td><code>UC1042_2</code>, <code>UC1043_2</code>, <code>UC1044_2</code>, <code>UC1045_2</code>, <code>UC0711_2</code></td>
+        </tr>
+        <tr>
+          <td><a href="https://www.todofp.es/dam/todofp/certificados-profesionales/anexos/iexd0409.pdf" target="_blank" rel="noopener"><code>IEXD0409</code></a></td>
+          <td><code>MF1360_2</code></td>
+          <td><code>UC1360_3</code></td>
+          <td><code>UC1375_2</code>, <code>UC1376_2</code>, <code>UC1377_2</code>, <code>UC0869_1</code>, <code>UC1360_2</code></td>
+        </tr>
+        <tr>
+          <td><a href="https://www.todofp.es/dam/todofp/certificados-profesionales/anexos/iexm0109.pdf" target="_blank" rel="noopener"><code>IEXM0109</code></a></td>
+          <td><code>MF0857_1</code></td>
+          <td><code>UC0857_0</code></td>
+          <td><code>UC0854_1</code>, <code>UC0855_1</code>, <code>UC0856_1</code>, <code>UC0857_1</code>, <code>UC0858_1</code></td>
+        </tr>
+        <tr>
+          <td><a href="https://www.todofp.es/dam/todofp/certificados-profesionales/anexos/imai0110.pdf" target="_blank" rel="noopener"><code>IMAI0110</code></a></td>
+          <td><code>MF1881_2</code></td>
+          <td><code>UC1882_2</code></td>
+          <td><code>UC1879_2</code>, <code>UC1880_2</code>, <code>UC1881_2</code></td>
+        </tr>
+        <tr>
+          <td><a href="https://www.todofp.es/dam/todofp/certificados-profesionales/anexos/imaq0208.pdf" target="_blank" rel="noopener"><code>IMAQ0208</code></a></td>
+          <td><code>MF1283_3</code></td>
+          <td><code>UC1287_3</code></td>
+          <td><code>UC1282_3</code>, <code>UC1283_3</code>, <code>UC1284_3</code>, <code>UC1285_3</code></td>
+        </tr>
+        <tr>
+          <td><a href="https://www.todofp.es/dam/todofp/certificados-profesionales/anexos/imaq0210.pdf" target="_blank" rel="noopener"><code>IMAQ0210</code></a></td>
+          <td><code>MF1886_3</code></td>
+          <td><code>UC1886</code></td>
+          <td><code>UC1882_3</code>, <code>UC1883_3</code>, <code>UC1884_3</code>, <code>UC1885_3</code>, <code>UC1886_3</code></td>
+        </tr>
+        <tr>
+          <td><a href="https://www.todofp.es/dam/todofp/certificados-profesionales/anexos/impp0208.pdf" target="_blank" rel="noopener"><code>IMPP0208</code></a></td>
+          <td><code>MF0352_2</code></td>
+          <td><code>UC0352_1</code></td>
+          <td><code>UC0354_2</code>, <code>UC0355_2</code>, <code>UC0345_1</code>, <code>UC0065_2</code>, <code>UC0352_2</code></td>
+        </tr>
+        <tr>
+          <td><a href="https://www.todofp.es/dam/todofp/certificados-profesionales/anexos/impp0308.pdf" target="_blank" rel="noopener"><code>IMPP0308</code></a></td>
+          <td><code>MF0062_3</code></td>
+          <td><code>UC0000_3</code></td>
+          <td><code>UC1260_3</code>, <code>UC0061_3</code>, <code>UC0062_3</code>, <code>UC0063_3</code></td>
+        </tr>
+        <tr>
+          <td><a href="https://www.todofp.es/dam/todofp/certificados-profesionales/anexos/inad0110.pdf" target="_blank" rel="noopener"><code>INAD0110</code></a></td>
+          <td><code>MF0763_2</code></td>
+          <td><code>UC0763_3</code></td>
+          <td><code>UC0760_2</code>, <code>UC0763_2</code>, <code>UC0764_2</code></td>
+        </tr>
+        <tr>
+          <td><a href="https://www.todofp.es/dam/todofp/certificados-profesionales/anexos/inak0110.pdf" target="_blank" rel="noopener"><code>INAK0110</code></a></td>
+          <td><code>MF0568_3</code></td>
+          <td><code>UC0568</code></td>
+          <td><code>UC0556_3</code>, <code>UC0557_3</code>, <code>UC0558_3</code>, <code>UC0568_3</code>, <code>UC0569_3</code>, <code>UC0570_3</code></td>
+        </tr>
+        <tr>
+          <td><a href="https://www.todofp.es/dam/todofp/certificados-profesionales/anexos/inaq0108.pdf" target="_blank" rel="noopener"><code>INAQ0108</code></a></td>
+          <td><code>MF0432_1</code></td>
+          <td><code>UC0432</code></td>
+          <td><code>UC0546_1</code>, <code>UC0547_1</code>, <code>UC0432_1</code></td>
+        </tr>
+        <tr>
+          <td><a href="https://www.todofp.es/dam/todofp/certificados-profesionales/anexos/mamb0210.pdf" target="_blank" rel="noopener"><code>MAMB0210</code></a></td>
+          <td><code>MF1360_2</code></td>
+          <td><code>UC1360_3</code></td>
+          <td><code>UC1357_2</code>, <code>UC1358_2</code>, <code>UC1359_2</code>, <code>UC1360_2</code>, <code>UC0167_1</code></td>
+        </tr>
+        <tr>
+          <td><a href="https://www.todofp.es/dam/todofp/certificados-profesionales/anexos/mapn0211.pdf" target="_blank" rel="noopener"><code>MAPN0211</code></a></td>
+          <td><code>MF1895_2</code></td>
+          <td><code>UC1895</code></td>
+          <td><code>UC0010_1</code>, <code>UC1894_2</code>, <code>UC1895_2</code>, <code>UC0733_1</code></td>
+        </tr>
+        <tr>
+          <td><a href="https://www.todofp.es/dam/todofp/certificados-profesionales/anexos/quie0208.pdf" target="_blank" rel="noopener"><code>QUIE0208</code></a></td>
+          <td><code>MF0320_2</code></td>
+          <td><code>UC0320_2</code></td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td><a href="https://www.todofp.es/dam/todofp/certificados-profesionales/anexos/quie0208.pdf" target="_blank" rel="noopener"><code>QUIE0208</code></a></td>
+          <td><code>MF0321_2</code></td>
+          <td><code>UC0321_2</code></td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td><a href="https://www.todofp.es/dam/todofp/certificados-profesionales/anexos/quie0208.pdf" target="_blank" rel="noopener"><code>QUIE0208</code></a></td>
+          <td><code>MF0322_2</code></td>
+          <td><code>UC0322_2</code></td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td><a href="https://www.todofp.es/dam/todofp/certificados-profesionales/anexos/quie0208.pdf" target="_blank" rel="noopener"><code>QUIE0208</code></a></td>
+          <td><code>MF0048_2</code></td>
+          <td><code>UC0048_2</code></td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td><a href="https://www.todofp.es/dam/todofp/certificados-profesionales/anexos/sead0311.pdf" target="_blank" rel="noopener"><code>SEAD0311</code></a></td>
+          <td><code>MF1751_3</code></td>
+          <td><code>UC1751_3</code></td>
+          <td><code>UC1752_3</code>, <code>UC1753_3</code>, <code>UC1754_3</code>, <code>UC1755_3</code></td>
+        </tr>
+        <tr>
+          <td><a href="https://www.todofp.es/dam/todofp/certificados-profesionales/anexos/sead0412.pdf" target="_blank" rel="noopener"><code>SEAD0412</code></a></td>
+          <td><code>MF1741_2</code></td>
+          <td><code>UC1741</code></td>
+          <td><code>UC1741_2</code>, <code>UC1742_2</code>, <code>UC1743_2</code>, <code>UC1744_2</code></td>
+        </tr>
+        <tr>
+          <td><a href="https://www.todofp.es/dam/todofp/certificados-profesionales/anexos/sead0512.pdf" target="_blank" rel="noopener"><code>SEAD0512</code></a></td>
+          <td><code>MF1741_2</code></td>
+          <td><code>UC1741</code></td>
+          <td><code>UC1741_2</code>, <code>UC1756_3</code>, <code>UC1757_3</code>, <code>UC1758_3</code>, <code>UC1743_2</code>, <code>UC1744_2</code></td>
+        </tr>
+        <tr>
+          <td><a href="https://www.todofp.es/dam/todofp/certificados-profesionales/anexos/sead0512.pdf" target="_blank" rel="noopener"><code>SEAD0512</code></a></td>
+          <td><code>MF1756_3</code></td>
+          <td><code>UC17562_3</code></td>
+          <td><code>UC1741_2</code>, <code>UC1756_3</code>, <code>UC1757_3</code>, <code>UC1758_3</code>, <code>UC1743_2</code>, <code>UC1744_2</code></td>
+        </tr>
+        <tr>
+          <td><a href="https://www.todofp.es/dam/todofp/certificados-profesionales/anexos/sscg0112.pdf" target="_blank" rel="noopener"><code>SSCG0112</code></a></td>
+          <td><code>MF1437_3</code></td>
+          <td><code>UC1437</code></td>
+          <td><code>UC1437_3</code>, <code>UC1447_3</code>, <code>UC1023_3</code></td>
+        </tr>
+        <tr>
+          <td><a href="https://www.todofp.es/dam/todofp/certificados-profesionales/anexos/sscg0211.pdf" target="_blank" rel="noopener"><code>SSCG0211</code></a></td>
+          <td><code>MF1437_3</code></td>
+          <td><code>UC1437</code></td>
+          <td><code>UC1437_3</code>, <code>UC1439_3</code>, <code>UC1440_3</code>, <code>UC1441_3</code></td>
+        </tr>
+        <tr>
+          <td><a href="https://www.todofp.es/dam/todofp/certificados-profesionales/anexos/sscg0211.pdf" target="_blank" rel="noopener"><code>SSCG0211</code></a></td>
+          <td><code>MF1439_3</code></td>
+          <td><code>UC1439</code></td>
+          <td><code>UC1437_3</code>, <code>UC1439_3</code>, <code>UC1440_3</code>, <code>UC1441_3</code></td>
+        </tr>
+        <tr>
+          <td><a href="https://www.todofp.es/dam/todofp/certificados-profesionales/anexos/ssci0112.pdf" target="_blank" rel="noopener"><code>SSCI0112</code></a></td>
+          <td><code>MF1741_2</code></td>
+          <td><code>UC1741</code></td>
+          <td><code>UC2016_3</code>, <code>UC1741_2</code>, <code>UC2017_3</code>, <code>UC2021_3</code>, <code>UC2019_3</code>, <code>UC2020_3</code>, <code>UC2018_3</code></td>
+        </tr>
+        <tr>
+          <td><a href="https://www.todofp.es/dam/todofp/certificados-profesionales/anexos/tcpp0512.pdf" target="_blank" rel="noopener"><code>TCPP0512</code></a></td>
+          <td><code>MF0461_3</code></td>
+          <td><code>UC0461</code></td>
+          <td><code>UC0453_3</code>, <code>UC0460_3</code>, <code>UC0461_3</code>, <code>UC0462_3</code>, <code>UC0463_3</code></td>
+        </tr>
+        <tr>
+          <td><a href="https://www.todofp.es/dam/todofp/certificados-profesionales/anexos/tmvi0112.pdf" target="_blank" rel="noopener"><code>TMVI0112</code></a></td>
+          <td><code>MF1466_2</code></td>
+          <td><code>UC1462_2</code></td>
+          <td><code>UC1461_2</code>, <code>UC1466_2</code>, <code>UC1467_2</code></td>
+        </tr>
+        <tr>
+          <td><a href="https://www.todofp.es/dam/todofp/certificados-profesionales/anexos/vici0109.pdf" target="_blank" rel="noopener"><code>VICI0109</code></a></td>
+          <td><code>MF0643_1</code></td>
+          <td><code>UC0648_1</code></td>
+          <td><code>UC0643_1</code>, <code>UC0644_1</code>, <code>UC0645_1</code></td>
+        </tr>
+        <tr>
+          <td><a href="https://www.todofp.es/dam/todofp/certificados-profesionales/anexos/vici0109.pdf" target="_blank" rel="noopener"><code>VICI0109</code></a></td>
+          <td><code>MF0644_1</code></td>
+          <td><code>UC0647_1</code></td>
+          <td><code>UC0643_1</code>, <code>UC0644_1</code>, <code>UC0645_1</code></td>
+        </tr>
+        <tr>
+          <td><a href="https://www.todofp.es/dam/todofp/certificados-profesionales/anexos/vici0109.pdf" target="_blank" rel="noopener"><code>VICI0109</code></a></td>
+          <td><code>MF0645_1</code></td>
+          <td><code>UC0647_1</code></td>
+          <td><code>UC0643_1</code>, <code>UC0644_1</code>, <code>UC0645_1</code></td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
 
     <h2 data-i18n="fonts.s2.h2">Registre Estatal d'Entitats de Formació de la FP</h2>
     <p class="src-host">registrosfp.educacion.gob.es</p>

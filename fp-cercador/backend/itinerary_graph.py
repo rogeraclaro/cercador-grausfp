@@ -11,7 +11,8 @@ tradueixen a la clau del node aquí.
 
 Fonts de cada aresta:
   ab  itinerary.build_ab_index / get_parents_b (LOMLOE pel codi; LOE via a_loe_pares)
-  bc  bc_loe.json (C LOE → UC####_N ↔ B MF####_N) i bc_lomloe.json (C LOMLOE → B)
+  bc  bc_loe.json (C LOE → els seus mòduls B MF####_N, desats amb el prefix UC: no són UC
+      llegides, pla 107) i bc_lomloe.json (C LOMLOE → B)
   cd  LOMLOE: cd_lomloe.build_c_lomloe_to_d (porta shared/total)
       LOE:    ciclos_fp.json, resolt contra els D per ficha_url i, si no, per
               denominació curta normalitzada + família. Els no resolts es

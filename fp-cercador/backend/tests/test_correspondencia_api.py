@@ -52,6 +52,11 @@ def _cataleg():
          'ficha_url': URL_TEL},
         {'grado': 'D', 'codigo': None, 'denominacion': 'Técnico en Joyería',
          'ficha_url': URL_JOY},
+        # Pla 107: certificat sense relació d'UC llegible a l'annex (les UC de bc_loe.json són deduïdes).
+        {'grado': 'C', 'codigo': 'ELEE0110', 'denominacion': 'Un certificat sense UC llegides',
+         'plan_antiguo': True},
+        {'grado': 'B', 'codigo': 'MF0825_2', 'denominacion': 'Máquinas eléctricas', 'plan_antiguo': True},
+        {'grado': 'B', 'codigo': 'MF0836_2', 'denominacion': 'Montaje fotovoltaico', 'plan_antiguo': True},
     ]
     return [{'familia': ELE, 'nivel': 2, 'plan_antiguo': False, **r, 'id': i} for i, r in enumerate(base, start=1)]
 
@@ -61,7 +66,14 @@ def paths(tmp_path, monkeypatch):
     contingut = {
         'DATA_PATH': _cataleg(),
         'D_UC_CORR_PATH': CORR,
-        'BC_LOE_PATH': {'ELEE0109': ['UC0820_2', 'UC0821_2', 'UC0822_2', 'UC0823_2', 'UC0824_2', 'UC0825_2']},
+        'BC_LOE_PATH': {'ELEE0109': ['UC0820_2', 'UC0821_2', 'UC0822_2', 'UC0823_2', 'UC0824_2', 'UC0825_2'],
+                        'ELEE0110': ['UC0825_2']},
+        'C_LOE_UCS_PATH': {'ELEE0109': {'ucs': ['UC0820_2', 'UC0821_2', 'UC0822_2', 'UC0823_2', 'UC0824_2',
+                                                'UC0825_2'], 'font': {}}},
+        # MF0825_2: la frase de l'annex dona UC0825_2 i la relació la porta; MF0836_2: sense UC llegida.
+        'C_LOE_ESTRUCTURA_PATH': {'ELEE0109': {'total_h': None, 'mp': None, 'mf': [
+            {'codigo': 'MF0825_2', 'h': None, 'ufs': [], 'uc': 'UC0825_2'},
+            {'codigo': 'MF0836_2', 'h': None, 'ufs': []}]}},
         'CICLOS_PATH': {'ELEE0109': [{'denominacion': 'Instalaciones de Telecomunicaciones', 'familia': ELE,
                                       'ficha_url': URL_TEL},
                                      {'denominacion': 'Joyería', 'familia': ELE, 'ficha_url': URL_JOY}]},
@@ -77,7 +89,7 @@ def paths(tmp_path, monkeypatch):
         out[attr] = tmp_path / f'{attr}.json'
         out[attr].write_text(json.dumps(data), encoding='utf-8')
         monkeypatch.setattr(app_module, attr, str(out[attr]))
-    monkeypatch.setattr(app_module, 'UC_CORR_OVERRIDES_PATH', str(tmp_path / 'overrides.json'))
+    monkeypatch.setattr(app_module, '_json_dict_cache', {})
     for cache in ('_d_modulos_cache', '_d_uc_corr_cache', '_ciclos_fp_cache', '_bc_lomloe_cache', '_c_modulos_cache'):
         monkeypatch.setattr(app_module, cache, {'mtime': None, 'index': None})
     monkeypatch.setattr(app_module, '_itinerary_graph_cache', {'key': None, 'data': None})
@@ -131,18 +143,28 @@ def test_cp_cas_de_referencia_elee0109(client):
     assert (tel['moduls_cicle'], tel['moduls_pendents']) == (None, None)
 
 
-def test_les_uc_corregides_manen_sobre_bc_loe(client, tmp_path):
-    (tmp_path / 'overrides.json').write_text(json.dumps({'_doc': 'x', 'ELEE0109': ['UC0825_2']}), encoding='utf-8')
+def test_nomes_compten_les_uc_llegides_a_l_annex(client, paths):
+    # Pla 107: bc_loe.json en porta sis (deduïdes); la relació de l'annex, una.
+    paths['C_LOE_UCS_PATH'].write_text(json.dumps({'ELEE0109': {'ucs': ['UC0825_2'], 'font': {}}}), encoding='utf-8')
     body = client.get('/api/correspondencia', query_string={'cp': 'ELEE0109'}).json
     assert body['cp']['uc'] == ['UC0825_2']
     assert [c['moduls_convalidats'] for c in body['cicles']] == [['0240']]
 
 
-def test_el_fitxer_de_correccions_del_repo_es_valid():
-    with open(app_module.UC_CORR_OVERRIDES_PATH, encoding='utf-8') as f:
-        data = json.load(f)
-    codes = [uc for cp, ucs in data.items() if cp != '_doc' for uc in ucs]
-    assert codes and all(isinstance(uc, str) and uc.startswith('UC') for uc in codes)
+def test_certificat_sense_uc_llegides_no_dona_cap_convalidacio(client):
+    body = client.get('/api/correspondencia', query_string={'cp': 'ELEE0110'}).json
+    assert body['cp']['uc'] == [] and body['cicles'] == []
+    assert client.post('/api/que-em-falta', json={'refs': ['ELEE0110']}).json['convalidacions'] == []
+    graf = client.get('/api/itinerari/complet', query_string={'grado': 'C', 'ref': 'ELEE0110'}).json
+    assert not any('conv' in e for e in graf['edges'])
+
+
+def test_que_em_falta_un_modul_aporta_la_uc_llegida_i_no_la_deduida(client):
+    # MF0825_2 → UC0825_2 llegida: convalida 0240 a la taula substituïda. MF0836_2 no aporta res
+    # (abans en deduïa UC0836_2 i deixava a mitges el 0239).
+    body = client.post('/api/que-em-falta', json={'refs': ['MF0825_2', 'MF0836_2']}).json
+    iea = next(c for c in body['convalidacions'] if c['ref'] == REF_IEA)
+    assert iea['moduls_convalidats'] == ['0240'] and iea['uc'] == ['UC0825_2'] and iea['a_mitges'] == []
 
 
 def test_sense_index_el_certificat_no_te_cicles(client, paths):

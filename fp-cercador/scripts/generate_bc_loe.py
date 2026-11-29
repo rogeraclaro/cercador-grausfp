@@ -9,10 +9,14 @@ Escriu backend/data/bc_loe.json (gitignored) i plans/outputs/audit_bc_loe.md.
 Pla 090: el PDF d'un annex és un tall del BOE i sovint arrossega un tros de
 l'annex veí, així que només es llegeix el segment del certificat. Els codis
 surten de les capçaleres «Código: MF####_N» (les «Código: UC####_N» falten en
-uns 80 annexos i porten errades en d'altres), es desen com a UC####_N —tots
-els consumidors casen UC i MF pel número— i es contrasten amb la llista de
-mòduls del SEPE (scripts/data/sepe_cp_mf.json), que és la font quan l'annex
-és escanejat o incomplet.
+uns 80 annexos i porten errades en d'altres), es desen com a UC####_N i es
+contrasten amb la llista de mòduls del SEPE (scripts/data/sepe_cp_mf.json), que és
+la font quan l'annex és escanejat o incomplet.
+
+Pla 107: malgrat el prefix, el fitxer és la llista de MÒDULS de cada certificat, no
+d'UC: cap codi s'ha llegit com a UC. Només serveix per relacionar el certificat amb
+els seus mòduls B. Les UC llegides són a c_loe_ucs.json i al camp `uc` de
+c_loe_estructura.json (scripts/generate_c_loe_estructura.py).
 
 Ús: python3 scripts/generate_bc_loe.py [--dry-run N] [--cache DIR]
   --dry-run N  Processa només els primers N PDFs (per a proves ràpides)

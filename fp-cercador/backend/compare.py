@@ -27,7 +27,8 @@ def _grau(ctx: dict) -> dict:
         # Les fitxes dels cicles llisten com a mòdul una nota que no ho és (vegeu gap.py).
         'moduls': [m for m in contingut.get('modulos') or []
                    if not normalize_module_name(m).startswith(_NOTE_PREFIX)],
-        'uc': contingut.get('uc') or [],
+        # Pla 107: mòduls formatius dels certificats del pla antic, amb la UC només si s'ha llegit.
+        'moduls_loe': list(contingut.get('moduls_loe') or []),
         'ra': contingut.get('ra') or [],
         'ecp': contingut.get('ecp') or [],
         'acces': ([n.get('denominacion') for n in contingut.get('acceso') or []]

@@ -92,17 +92,17 @@ def test_ocupacions_i_seguents_comuns():
 def test_camps_de_cada_grau():
     c = _ctx('ADGG0408', grado='C', codigo='ADGG0408', plan_antiguo=True, nivel=1,
              rec={'duracion_horas': 430},
-             contingut={'uc': [{'codigo': 'UC0969_1', 'nombre': 'Realizar operaciones'}]},
+             contingut={'moduls_loe': [{'mf': 'MF0969_1', 'nombre': 'Realizar operaciones', 'uc': 'UC0969_1'}]},
              centres={'total': 3, 'per_ccaa': [('Cataluña', 2), ('Aragón', 1)]})
     e = _ctx('e', grado='E', rec={'denominacion': 'Curso X (Acceso GS)'},
              contingut={'acceso': [_node('d9')], 'acceso_otros': ['Técnico Superior en Y']})
     out = build_comparison([c, e])
     g = out['graus'][0]
     assert set(g) == {'ref', 'grado', 'codigo', 'denominacion', 'familia', 'nivel', 'nivel_label', 'plan_antiguo',
-                      'duracion_horas', 'moduls', 'moduls_propis', 'uc', 'ra', 'ecp', 'acces', 'ocupacions', 'centres',
+                      'duracion_horas', 'moduls', 'moduls_propis', 'moduls_loe', 'ra', 'ecp', 'acces', 'ocupacions', 'centres',
                       'previs', 'seguents'}
     assert (g['nivel_label'], g['plan_antiguo'], g['duracion_horas']) == ('Nivel 1', True, 430)
-    assert g['uc'] == [{'codigo': 'UC0969_1', 'nombre': 'Realizar operaciones'}]
+    assert g['moduls_loe'] == [{'mf': 'MF0969_1', 'nombre': 'Realizar operaciones', 'uc': 'UC0969_1'}]
     assert g['centres'] == {'total': 3, 'per_ccaa': {'Cataluña': 2, 'Aragón': 1}}
     assert out['graus'][1]['acces'] == ['Grau d9', 'Técnico Superior en Y']
     assert out['graus'][1]['nivel_label'] == 'Acceso desde grado superior'

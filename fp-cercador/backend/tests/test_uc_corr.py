@@ -98,9 +98,60 @@ def test_uc_dels_graus_que_ja_es_tenen():
             {'grado': 'C', 'codigo': 'ELE_C_001_2', 'plan_antiguo': False},  # pla nou: no va per UC
             {'grado': 'B', 'codigo': 'ELE_B_3001', 'plan_antiguo': False},
             {'grado': 'D', 'codigo': None}]
-    assert uc_corr.held_ucs(held, {'ELEE0109': ['UC0820_2', 'UC0821_2'], 'ELE_C_001_2': ['UC0001_1']}) == [
-        'UC0820_2', 'UC0821_2', 'UC0836_2']
-    assert uc_corr.held_ucs([], {}) == []
+    mf_ucs = {'MF0836_2': 'UC0836_2', 'MF0820_2': 'UC0820_2'}
+    assert uc_corr.held_ucs(held, {'ELEE0109': ['UC0820_2', 'UC0821_2'], 'ELE_C_001_2': ['UC0001_1']},
+                            mf_ucs) == ['UC0820_2', 'UC0821_2', 'UC0836_2']
+    assert uc_corr.held_ucs([], {}, {}) == []
+
+
+def test_a_module_without_a_read_uc_brings_none():
+    # Plan 107: the UC is never built from the module code (MF0836_2 does not give UC0836_2).
+    held = [{'grado': 'B', 'codigo': 'MF0836_2', 'plan_antiguo': True}]
+    assert uc_corr.held_ucs(held, {}, {}) == []
+
+
+# --- Plan 107: UC read in the annexes, never derived from the module code ---
+
+def _est(*mfs):
+    return {'mf': [dict(codigo=mf, **({'uc': uc} if uc else {})) for mf, uc in mfs]}
+
+
+def test_loe_modules_show_the_module_uc_only_when_the_annex_list_has_it():
+    est = _est(('MF1333_1', 'UC7033_1'), ('MF1335_1', 'UC1335_1'), ('MF1336_1', None))
+    assert uc_corr.loe_modules(est, ['UC1333_1', 'UC1335_1', 'UC1336_1'], []) == [
+        {'mf': 'MF1333_1', 'uc': None, 'uc_font': None},       # contradicts the list
+        {'mf': 'MF1335_1', 'uc': 'UC1335_1', 'uc_font': None},
+        {'mf': 'MF1336_1', 'uc': None, 'uc_font': None}]       # not read
+
+
+def test_loe_modules_keep_the_printed_form_of_a_fixed_typo():
+    est = {'mf': [{'codigo': 'MF0820_2', 'uc': 'UC0820_2', 'uc_font': 'UC820_2'}]}
+    assert uc_corr.loe_modules(est, ['UC0820_2'], []) == [
+        {'mf': 'MF0820_2', 'uc': 'UC0820_2', 'uc_font': 'UC820_2'}]
+
+
+def test_loe_modules_without_structure_list_the_given_modules_without_uc():
+    assert uc_corr.loe_modules(None, ['UC0001_1'], ['MF0001_1']) == [
+        {'mf': 'MF0001_1', 'uc': None, 'uc_font': None}]
+
+
+def test_loe_modules_with_no_annex_list_show_no_uc():
+    assert uc_corr.loe_modules(_est(('MF0001_1', 'UC0001_1')), [], []) == [
+        {'mf': 'MF0001_1', 'uc': None, 'uc_font': None}]
+
+
+def test_module_ucs_one_confirmed_uc_two_different_or_none():
+    estructura = {'A': _est(('MF0001_1', 'UC0001_1'), ('MF0002_1', 'UC0002_1'), ('MF0003_1', None)),
+                  'B': _est(('MF0001_1', 'UC0001_1'), ('MF0002_1', 'UC0009_1')),
+                  'C': _est(('MF0004_1', 'UC0004_1'))}
+    relacions = {'A': ['UC0001_1', 'UC0002_1'], 'B': ['UC0001_1', 'UC0009_1']}
+    # MF0002_1: two annexes give two different UC; MF0004_1: read, but certificate C has no list.
+    assert uc_corr.module_ucs(estructura, relacions) == {'MF0001_1': 'UC0001_1'}
+
+
+def test_module_ucs_ignore_a_module_whose_reading_contradicts_its_annex_list():
+    estructura = {'A': _est(('MF0001_1', 'UC0001_1')), 'B': _est(('MF0001_1', 'UC7001_1'))}
+    assert uc_corr.module_ucs(estructura, {'A': ['UC0001_1'], 'B': ['UC0001_1']}) == {}
 
 
 def test_certificats_que_porten_totes_les_uc_d_una_fila():

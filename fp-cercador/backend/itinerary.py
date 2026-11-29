@@ -60,7 +60,9 @@ def build_ab_index(records: list[dict], a_loe_pares: dict | None = None) -> dict
             m_loe_full = _PAT_B_LOE_FULL.match(codigo)
             if m_loe_full:
                 uc_key = f"UC{m_loe_full.group(1)}_{m_loe_full.group(2)}"
-                b_by_uc[uc_key] = r  # ex: 'UC0969_1' → registre B MF0969_1
+                # Clau per unir amb bc_loe.json, que desa els MF amb el prefix UC: no és una UC
+                # llegida i no es mostra mai com a UC (pla 107). ex: 'UC0969_1' → registre B MF0969_1
+                b_by_uc[uc_key] = r
 
         if grado == 'C' and codigo:
             if r.get('plan_antiguo'):

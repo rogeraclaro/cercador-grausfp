@@ -49,6 +49,14 @@ def _read(name: str) -> dict:
         return json.load(f)
 
 
+def deduced_ucs() -> dict:
+    """El que la web feia servir abans del pla 107: bc_loe.json amb uc_corr_overrides.json."""
+    ucs = dict(_read('bc_loe.json'))
+    with open(os.path.join(BACKEND, 'uc_corr_overrides.json'), encoding='utf-8') as f:
+        ucs.update({k: v for k, v in json.load(f).items() if isinstance(v, list)})
+    return ucs
+
+
 def literal_ucs(estructura: dict, skip: set = frozenset()) -> dict:
     """{certificat: [UC llegides]} del camp `uc` de c_loe_estructura.json; `skip`: {(cert, mf)} a excloure."""
     out = {}
@@ -135,14 +143,14 @@ def main() -> None:
     disc_set = {(c, mf) for c, mf, _ in disc}
 
     # --- 3. Efecte ---------------------------------------------------------------------------------
-    before = edges(app, app._get_loe_ucs(), catalog)
+    before = edges(app, deduced_ucs(), catalog)
     lit = literal_ucs(est)
     after = edges(app, lit, catalog)
     after_strict = edges(app, literal_ucs(est, disc_set), catalog)
     changed = sorted(k for k in set(before) | set(after)
                      if (before.get(k) or {}).get('conv') != (after.get(k) or {}).get('conv')
                      or (before.get(k) or {}).get('derogada') != (after.get(k) or {}).get('derogada'))
-    pb, pa = certs_by_uc_pairs(app, app._get_loe_ucs(), catalog), certs_by_uc_pairs(app, lit, catalog)
+    pb, pa = certs_by_uc_pairs(app, deduced_ucs(), catalog), certs_by_uc_pairs(app, lit, catalog)
 
     # Mòduls B del pla antic a «Què em falta?»: UC deduïda ('UC' + número) contra les llegides als annexos.
     read_by_mf: dict[str, set] = {}

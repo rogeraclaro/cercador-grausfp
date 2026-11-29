@@ -4,7 +4,8 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..', 'scripts'))
 
-from generate_c_loe_estructura import apply_uf_parents, blank_inconsistent_hours, parse_estructura  # noqa: E402
+from generate_c_loe_estructura import (apply_uf_parents, blank_inconsistent_hours, parse_estructura,  # noqa: E402
+                                       parse_relacion, unlisted_errata)
 
 # Shape of elee0109.pdf (pdfplumber text), cut down: MF with UF, a shared UF, MF without UF, MP.
 SAMPLE = """
@@ -121,3 +122,85 @@ def test_uf_unknown_to_the_ministry_stays_where_the_annex_puts_it():
     info = parse_estructura('Código: MF0001_1\nCódigo: UF0001\nDuración: 30 horas')
     assert apply_uf_parents(info, {}) == 0
     assert info['mf'][0]['ufs'] == [{'codigo': 'UF0001', 'h': 30}]
+
+
+# --- Plan 107: UC codes kept as printed, read in two-column annexes, and the annex's UC list ---
+
+def _uc(text: str) -> list:
+    return [(m['codigo'], m.get('uc'), m.get('uc_font')) for m in parse_estructura(text)['mf']]
+
+
+def test_uc_below_the_phrase_in_the_same_column():
+    # agao0108.pdf: two columns; the other column's text follows the phrase on the same line.
+    text = ('  Código: MF0520_1                                   CE3.5 Identificar las medidas\n'
+            '  Asociado a la Unidad de Competencia:                  protección de cultivos.\n'
+            '  UC0520_1: Realizar operaciones básicas            Contenidos UC9999_9\n'
+            '  Duración: 90 horas\n')
+    assert _uc(text) == [('MF0520_1', 'UC0520_1', None)]
+
+
+def test_uc_after_a_page_break():
+    text = ('           Código: MF1790_3\n           Asociado a la Unidad de Competencia:\n\n\n'
+            '                                                                cve: BOE-A-2011-20101\n'
+            '           UC1790_3: Comercializar productos.\n           Duración: 90 horas\n')
+    assert _uc(text) == [('MF1790_3', 'UC1790_3', None)]
+
+
+def test_uc_in_the_other_column_is_not_taken():
+    text = ('Código: MF0001_1                          x\n'
+            'Asociado a la Unidad de Competencia:      x\n'
+            '                                          UC0002_1 Otra columna\n'
+            'Duración: 30 horas\n')
+    assert _uc(text) == [('MF0001_1', None, None)]
+
+
+def test_missing_zero_that_gives_the_module_number_is_fixed_with_the_printed_form():
+    assert _uc('Código: MF0820_2\nAsociado a la Unidad de Competencia: UC820_2\n') == \
+        [('MF0820_2', 'UC0820_2', 'UC820_2')]
+
+
+def test_missing_zero_that_gives_another_number_is_kept_as_printed():
+    # hotu0109.pdf: MF1042_2 «UC142_2»; a leading zero would make up UC0142_2.
+    assert _uc('Código: MF1042_2\nAsociado a la Unidad de Competencia: UC142_2\n') == \
+        [('MF1042_2', 'UC142_2', None)]
+
+
+def test_lowercase_code_is_fixed_with_the_printed_form():
+    assert _uc('Código: MF1605_3\nAsociado a la Unidad de Competencia: uc1605_3\n') == \
+        [('MF1605_3', 'UC1605_3', 'uc1605_3')]
+
+
+RELACION = """Código: ADGG0408
+Relación de unidades de competencia que configuran el certificado de
+profesionalidad:
+UC0969_1: Realizar e integrar operaciones de apoyo administrativo básico.
+UC0970_1: Transmitir y recibir información operativa.
+UC1517-3: Una errata de guion.
+Competencia general:
+Distribuir la información. UC9999_9 no es de la lista.
+"""
+
+
+def test_relacion_lists_the_codes_up_to_the_next_heading():
+    assert parse_relacion(RELACION) == {'ucs': ['UC0969_1', 'UC0970_1', 'UC1517_3'],
+                                        'font': {'UC1517_3': 'UC1517-3'}}
+
+
+def test_relacion_with_an_unreadable_title_reads_part_one_up_to_competencia_general():
+    # adgn0110.pdf: the heading comes out as garbage glyphs; only «profesionalidad:» survives.
+    text = ('Código: ADGN0110\nCualificación profesional de referencia:\nADG649_3 Gestión (RD 1549/2011)\n'
+            '\x02\x03\x04 profesionalidad:\nUC1796_3: Asesorar.\nUC2178_3: Organizar.\n'
+            'Competencia general:\nRealizar UC9999_9.\n')
+    assert parse_relacion(text) == {'ucs': ['UC1796_3', 'UC2178_3'], 'font': {}}
+
+
+def test_relacion_absent_gives_none():
+    assert parse_relacion('Código: X\nDuración: 30 horas\n') is None
+
+
+def test_corrections_missing_from_the_errata_registry_are_reported():
+    result = {'ELEE0109': {'mf': [{'codigo': 'MF0820_2', 'uc': 'UC0820_2', 'uc_font': 'UC820_2'},
+                                  {'codigo': 'MF0821_2', 'uc': 'UC0821_2'}]}}
+    ucs_result = {'TCPF0912': {'ucs': ['UC1517_3'], 'font': {'UC1517_3': 'UC1517-3'}}}
+    registry = {'errades': [{'mostrat': 'UC0820_2', 'font': 'UC820_2', 'certificat': 'ELEE0109', 'mf': 'MF0820_2'}]}
+    assert unlisted_errata(result, ucs_result, registry) == ['TCPF0912 «UC1517-3»']

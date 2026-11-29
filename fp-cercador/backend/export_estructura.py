@@ -37,16 +37,18 @@ def _head(cert: dict) -> list:
     return [cert.get('codigo'), cert.get('denominacion'), cert.get('nivel'), cert.get('familia')]
 
 
-def cert_rows_loe(cert: dict, estructura: dict | None, ucs: list, b_by_num: dict,
+def cert_rows_loe(cert: dict, estructura: dict | None, modules: list[dict], b_by_num: dict,
                   uf_names: dict) -> list[list]:
     """
     Una fila per UF de cada MF del certificat LOE; un MF sense UF dona una sola fila amb la part
-    d'UF buida. Sense estructura de l'annex es cau a les UC de bc_loe.json: un MF per UC, sense hores.
+    d'UF buida. modules: [{mf, uc}] d'app._get_loe_modules: la UC només hi és si s'ha llegit a l'annex
+    (pla 107). Sense estructura de l'annex, una fila per mòdul de `modules`, sense hores.
     b_by_num: {'0820': {codigo, denominacion}} dels mòduls B LOE; uf_names: {codi_uf: nom}.
     """
     head = _head(cert)
+    uc_by_mf = {m['mf']: m['uc'] for m in modules}
     if not estructura:
-        mfs = [{'codigo': 'MF' + uc[2:], 'h': None, 'uc': uc, 'ufs': []} for uc in ucs]
+        mfs = [{'codigo': m['mf'], 'h': None, 'ufs': []} for m in modules]
         total, mp = cert.get('duracion_horas'), None
     else:
         mfs, mp = estructura['mf'], estructura.get('mp')
@@ -61,8 +63,7 @@ def cert_rows_loe(cert: dict, estructura: dict | None, ucs: list, b_by_num: dict
     rows = []
     for mf in mfs:
         mf_name = (b_by_num.get(mf['codigo'][2:6]) or {}).get('denominacion')
-        uc = mf.get('uc') or ('UC' + mf['codigo'][2:] if 'UC' + mf['codigo'][2:] in ucs else None)
-        base = head + [total, mf['codigo'], mf_name, mf['h'], uc]
+        base = head + [total, mf['codigo'], mf_name, mf['h'], uc_by_mf.get(mf['codigo'])]
         if not mf['ufs']:
             rows.append(base + [None, None, None, None])
         for uf in mf['ufs']:

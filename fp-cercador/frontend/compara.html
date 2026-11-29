@@ -342,7 +342,7 @@
       .row.head { position: static; }
     }
   </style>
-  <script src="i18n.js?v=20261205"></script>
+  <script src="i18n.js?v=20261206"></script>
   <script src="auth.js?v=20261117b"></script>
   <script>
     const API_BASE = window.location.hostname === 'localhost' ? 'http://localhost:5001' : '';
@@ -407,7 +407,8 @@
             { key: 'basic', title: t('cmp.row.basic'), kind: 'basic', show: true },
             { key: 'moduls', title: t('cmp.row.moduls'), items: g => g.moduls_propis.map(text),
               show: this.graus.some(g => g.moduls.length) },
-            { key: 'uc', title: t('cmp.row.uc'), items: g => g.uc.map(text) },
+            { key: 'uc', title: t('cmp.row.uc'), items: g => g.moduls_loe.map(m => ({ code: m.mf,
+              text: (m.nombre || '') + (m.uc ? ' · ' + m.uc + (m.uc_font ? ' ' + t('cmp.uc_font', { font: m.uc_font }) : '') : '') })) },
             { key: 'ra', title: t('cmp.row.ra'), items: g => g.ra.concat(g.ecp).map(text) },
             { key: 'acces', title: t('cmp.row.acces'), items: g => g.acces.map(text) },
             { key: 'ocupacions', title: t('cmp.row.ocupacions'),

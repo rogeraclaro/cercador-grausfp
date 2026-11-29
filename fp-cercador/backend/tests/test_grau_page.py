@@ -55,6 +55,12 @@ OFERTES = [
 ]
 A_LOE_PARES = {'UF0510': ['MF0973_1']}
 BC_LOE = {'ADGG0408': ['UC0973_1', 'UC9999_1']}
+# Pla 107: MF0973_1 amb UC llegida, MF0974_1 amb una errada corregida i MF0971_1 sense UC llegida.
+C_LOE_ESTRUCTURA = {'ADGG0408': {'total_h': 430, 'mp': None, 'mf': [
+    {'codigo': 'MF0973_1', 'h': 90, 'ufs': [], 'uc': 'UC0973_1'},
+    {'codigo': 'MF0974_1', 'h': 90, 'ufs': [], 'uc': 'UC0974_1', 'uc_font': 'UC974_1'},
+    {'codigo': 'MF0971_1', 'h': 90, 'ufs': []}]}}
+C_LOE_UCS = {'ADGG0408': {'ucs': ['UC0973_1', 'UC0974_1', 'UC0971_1'], 'font': {}}}
 BC_LOMLOE = {'ADG_C_001_3B': ['ADG_B_3001']}
 B_CONTINGUT = {
     'ADG_B_3001': {
@@ -82,6 +88,8 @@ FILES = {
     'DATA_PATH': ('ofertes.json', OFERTES),
     'A_LOE_PARES_PATH': ('a_loe_pares.json', A_LOE_PARES),
     'BC_LOE_PATH': ('bc_loe.json', BC_LOE),
+    'C_LOE_ESTRUCTURA_PATH': ('c_loe_estructura.json', C_LOE_ESTRUCTURA),
+    'C_LOE_UCS_PATH': ('c_loe_ucs.json', C_LOE_UCS),
     'BC_LOMLOE_PATH': ('bc_lomloe.json', BC_LOMLOE),
     'B_CONTINGUT_PATH': ('b_contingut.json', B_CONTINGUT),
     'D_MODULOS_PATH': ('d_modulos.json', D_MODULOS),
@@ -92,6 +100,7 @@ FILES = {
 }
 OPTIONAL = ['B_CONTINGUT_PATH', 'D_MODULOS_PATH', 'CE_ACCES_PATH', 'OCUPACIONES_PATH',
             'BC_LOE_PATH', 'BC_LOMLOE_PATH', 'A_LOE_PARES_PATH', '_CENTRES_PATH',
+            'C_LOE_ESTRUCTURA_PATH', 'C_LOE_UCS_PATH',
             '_OFERTA_CENTRES_PATH']
 
 
@@ -100,6 +109,7 @@ def _reset_caches(monkeypatch):
                  '_d_modulos_cache', '_b_contingut_cache', '_bc_loe_inverse_cache'):
         monkeypatch.setattr(app_module, name, {'mtime': None, 'index': None})
     monkeypatch.setattr(app_module, '_ocupaciones_cache', {'mtime': None, 'entries': None})
+    monkeypatch.setattr(app_module, '_json_dict_cache', {})
     for name in ('_cd_lomloe_cache', '_itinerary_graph_cache', '_catalog_cache',
                  '_effective_oc_cache', '_seo_cache'):
         monkeypatch.setattr(app_module, name, {'key': None, 'data': None})
@@ -232,11 +242,22 @@ def test_a_mostra_el_seu_resultat_d_aprenentatge(client):
     assert 'Prepara los equipos y materiales' in body
 
 
-def test_c_pla_antic_mostra_unitats_de_competencia(client):
+def test_c_pla_antic_mostra_els_moduls_amb_la_uc_llegida(client):
     body = _page(client, 'ADGG0408')
-    assert 'UC0973_1' in body
-    assert 'Grabación de datos' in body  # nom del mòdul MF0973_1
-    assert 'UC9999_1' in body           # sense mòdul conegut: només el codi
+    assert '<h2>Módulos formativos y unidades de competencia</h2>' in body
+    assert ('<li><span class="code">MF0973_1</span>Grabación de datos · <span class="code">UC0973_1</span></li>'
+            in body)
+    assert '<span class="code">UC0974_1</span> (en el anexo: UC974_1)' in body
+    assert '<li><span class="code">MF0971_1</span></li>' in body   # sense UC llegida: sense UC
+    assert 'UC0971_1' not in body and 'UC9999_1' not in body     # cap codi de bc_loe.json (deduït)
+
+
+def test_c_pla_antic_sense_estructura_mostra_els_moduls_b_sense_uc(tmp_path, monkeypatch):
+    _setup(tmp_path, monkeypatch, skip=['C_LOE_ESTRUCTURA_PATH'])
+    with app_module.app.test_client() as c:
+        body = c.get('/api/grau/ADGG0408').get_data(as_text=True)
+    assert '<li><span class="code">MF0973_1</span>Grabación de datos</li>' in body
+    assert 'UC0973_1' not in body and 'UC9999_1' not in body
 
 
 def test_d_mostra_moduls(client):
@@ -327,7 +348,7 @@ def test_topbar_enllaca_al_cercador_de_centres(client):
             'data-lang-href="https://centres.grausfp.es/" target="_blank" rel="noopener" '
             'data-i18n="nav.centres">') in body
     assert '/site.css?v=6"' in body
-    assert '/i18n.js?v=20261205"' in body
+    assert '/i18n.js?v=20261206"' in body
 
 
 CENTRES_SEARCH = 'centres.grausfp.es/es/search'

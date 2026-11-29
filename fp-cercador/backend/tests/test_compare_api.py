@@ -58,10 +58,13 @@ def test_barreja_de_lletres(client):
     assert a['seguents'] == [{'ref': 'ADG_B_3001', 'grado': 'B', 'denominacion': 'Tratamiento informático de datos'}]
 
 
-def test_c_pla_antic_porta_les_unitats_de_competencia(client):
+def test_c_pla_antic_porta_els_moduls_amb_la_uc_llegida(client):
     r = client.get('/api/compara?refs=ADGG0408,ADG_C_001_3B')
     assert r.status_code == 200
-    assert [u['codigo'] for u in r.json['graus'][0]['uc']] == ['UC0973_1', 'UC9999_1']
+    assert r.json['graus'][0]['moduls_loe'] == [
+        {'mf': 'MF0973_1', 'nombre': 'Grabación de datos', 'uc': 'UC0973_1', 'uc_font': None},
+        {'mf': 'MF0974_1', 'nombre': None, 'uc': 'UC0974_1', 'uc_font': 'UC974_1'},
+        {'mf': 'MF0971_1', 'nombre': None, 'uc': None, 'uc_font': None}]
     assert r.json['graus'][0]['moduls'] == []
 
 

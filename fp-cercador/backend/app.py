@@ -101,14 +101,16 @@ DATA_PATH = os.path.normpath(
 
 _DATA_DIR = os.path.join(os.path.dirname(__file__), "data")
 CICLOS_PATH = os.path.join(_DATA_DIR, "ciclos_fp.json")
+# Pla 056: {codigo_c: [UC####_N]}. Els codis són les capçaleres MF de l'annex amb el prefix canviat, no UC
+# llegides (pla 107): només serveix per relacionar el certificat amb els seus mòduls B (bloc C).
 BC_LOE_PATH = os.path.join(_DATA_DIR, "bc_loe.json")
 BC_LOMLOE_PATH = os.path.join(_DATA_DIR, "bc_lomloe.json")  # Pla 057: {codigo_c: [codigo_b]}
 C_MODULOS_PATH = os.path.join(_DATA_DIR, "c_modulos.json")  # Pla 078: {codigo_c: [{num, name}]}
 D_MODULOS_PATH = os.path.join(_DATA_DIR, "d_modulos.json")  # Pla 058: {str(id_d): {modulos, ensenanzaFP}}
 C_LOE_ESTRUCTURA_PATH = os.path.join(_DATA_DIR, "c_loe_estructura.json")  # Pla 093: {codigo_c: {total_h, mf, mp}}
 D_UC_CORR_PATH = os.path.join(_DATA_DIR, "d_uc_corr.json")  # Pla 091: {ref_d: {decret, vigent, convalida, acredita, notes}}
-# Pla 091: UC reals dels pocs certificats LOE on el número del MF (bc_loe.json) no és el de la UC.
-UC_CORR_OVERRIDES_PATH = os.path.join(os.path.dirname(__file__), "uc_corr_overrides.json")
+# Pla 107: {codigo_c: {ucs, font}}, la relació d'UC de l'annex de cada certificat LOE (les UC llegides).
+C_LOE_UCS_PATH = os.path.join(_DATA_DIR, "c_loe_ucs.json")
 B_CONTINGUT_PATH = os.path.join(_DATA_DIR, "b_contingut.json")  # Pla 068: {codigo_b: {ecp, ra}}
 A_LOE_PARES_PATH = os.path.join(_DATA_DIR, "a_loe_pares.json")  # Pla 068: {codigo_uf: [codigo_mf]}
 CE_ACCES_PATH = os.path.join(_DATA_DIR, "ce_acces.json")  # Pla 074: {str(id_e): {d_ids, unmatched}}
@@ -1493,12 +1495,38 @@ def _get_d_uc_corr() -> dict:
     return data
 
 
+_json_dict_cache: dict = {}
+
+
+def _cached_json_dict(path: str) -> dict:
+    """Contingut d'un JSON objecte amb cache per mtime; {} si no existeix o és corrupte."""
+    mtime = os.path.getmtime(path) if os.path.exists(path) else None
+    hit = _json_dict_cache.get(path)
+    if hit is None or hit[0] != mtime:
+        hit = (mtime, (_load_json_dict(path) or {}) if mtime else {})
+        _json_dict_cache[path] = hit
+    return hit[1]
+
+
 def _get_loe_ucs() -> dict:
-    """{certificat LOE: [UC]}: bc_loe.json amb les correccions d'uc_corr_overrides.json."""
-    ucs = dict(_load_json_dict(BC_LOE_PATH) or {})
-    ucs.update({cp: v for cp, v in (_load_json_dict(UC_CORR_OVERRIDES_PATH) or {}).items()
-                if isinstance(v, list)})
-    return ucs
+    """Pla 107: {certificat LOE: [UC]} llegides a la relació d'UC del seu annex (c_loe_ucs.json).
+    Un certificat sense relació llegible no hi és: no se n'afirma cap UC."""
+    return {cp: v['ucs'] for cp, v in _cached_json_dict(C_LOE_UCS_PATH).items()
+            if isinstance(v, dict) and isinstance(v.get('ucs'), list)}
+
+
+def _get_loe_modules(code: str) -> list[dict]:
+    """Pla 107: [{mf, uc, uc_font}] d'un certificat LOE (uc_corr.loe_modules). Sense estructura de
+    l'annex, els mòduls B del catàleg que bc_loe.json relaciona amb el certificat, sense UC."""
+    b_by_uc = (_get_itinerary_index() or {}).get('b_by_uc', {})
+    fallback = [b_by_uc[k]['codigo'] for k in _cached_json_dict(BC_LOE_PATH).get(code, []) if k in b_by_uc]
+    return uc_corr.loe_modules(_cached_json_dict(C_LOE_ESTRUCTURA_PATH).get(code),
+                               _get_loe_ucs().get(code) or [], fallback)
+
+
+def _get_mf_ucs() -> dict:
+    """Pla 107: {MF: UC} dels mòduls B del pla antic, llegida als annexos (uc_corr.module_ucs)."""
+    return uc_corr.module_ucs(_cached_json_dict(C_LOE_ESTRUCTURA_PATH), _get_loe_ucs())
 
 
 def _corr_cycles_for(ucs: list, catalog: dict) -> list[dict]:
@@ -1590,11 +1618,11 @@ def api_correspondencia():
         return jsonify({'error': 'Codi invàlid'}), 400
     cert = next((r for r in catalog['by_codigo'].get(cp, [])
                  if r.get('grado') == 'C' and r.get('plan_antiguo')), None)
-    ucs = _get_loe_ucs().get(cp)
-    if not cert or not isinstance(ucs, list):
+    if not cert:
         return jsonify({'error': 'Certificat no trobat'}), 404
+    ucs = _get_loe_ucs().get(cp) or []  # sense relació d'UC llegible: cap UC ni cap convalidació
     return jsonify({'cp': {'codigo': cp, 'denominacion': cert.get('denominacion'), 'uc': ucs},
-                    'cicles': _corr_cycles_for(ucs, catalog)})
+                    'cicles': _corr_cycles_for(ucs, catalog) if ucs else []})
 
 
 _EXPORT_MAX_REFS = 100
@@ -1624,8 +1652,8 @@ def api_export_estructura():
         return jsonify({'error': 'només graus C o només graus D'}), 400
 
     if grados == {'C'}:
-        estructura = _load_json_dict(C_LOE_ESTRUCTURA_PATH) or {}
-        loe_ucs, bc_lomloe = _get_loe_ucs(), _get_bc_lomloe()
+        estructura = _cached_json_dict(C_LOE_ESTRUCTURA_PATH)
+        bc_lomloe = _get_bc_lomloe()
         b_by_num = {r['codigo'][2:6]: r for r in catalog['records']
                     if r.get('grado') == 'B' and r.get('plan_antiguo') and (r.get('codigo') or '').startswith('MF')}
         uf_names = {r['codigo']: r.get('denominacion') for r in catalog['records']
@@ -1635,7 +1663,7 @@ def api_export_estructura():
         for cert in recs:
             code = cert['codigo']
             if cert.get('plan_antiguo'):
-                rows += export_estructura.cert_rows_loe(cert, estructura.get(code), loe_ucs.get(code) or [],
+                rows += export_estructura.cert_rows_loe(cert, estructura.get(code), _get_loe_modules(code),
                                                         b_by_num, uf_names)
             else:
                 modules = [catalog['by_codigo'][b][0] for b in bc_lomloe.get(code) or [] if b in catalog['by_codigo']]
@@ -2812,7 +2840,7 @@ def _get_itinerary_graph():
     sources = {'a_loe_pares.json': A_LOE_PARES_PATH, 'bc_loe.json': BC_LOE_PATH,
                'bc_lomloe.json': BC_LOMLOE_PATH, 'd_modulos.json': D_MODULOS_PATH,
                'ciclos_fp.json': CICLOS_PATH}
-    key = (_mt(DATA_PATH), _mt(CE_ACCES_PATH), _mt(D_UC_CORR_PATH), _mt(UC_CORR_OVERRIDES_PATH),
+    key = (_mt(DATA_PATH), _mt(CE_ACCES_PATH), _mt(D_UC_CORR_PATH), _mt(C_LOE_UCS_PATH),
            *(_mt(p) for p in sources.values()))
     if _itinerary_graph_cache["key"] == key and _itinerary_graph_cache["data"] is not None:
         return _itinerary_graph_cache["data"]
@@ -2900,7 +2928,7 @@ _SEO_CACHE_CONTROL = 'public, max-age=3600'
 
 def _get_seo_data() -> dict | None:
     """
-    Índexs derivats per a les pàgines públiques: ocupacions per grau, bc_loe,
+    Índexs derivats per a les pàgines públiques: ocupacions per grau,
     ce_acces, famílies i sitemap. Es refan quan canvia el mtime d'ofertes.json
     (o d'un dels fitxers que hi intervenen). None si el catàleg no es pot llegir.
     """
@@ -2953,7 +2981,6 @@ def _get_seo_data() -> dict | None:
 
     data = {
         'ocupacions': ocupacions,
-        'bc_loe': _load_json_dict(BC_LOE_PATH) or {},
         'ce_acces': _load_json_dict(CE_ACCES_PATH) or {},
         'families': families,
         'families_list': families_list,
@@ -3009,9 +3036,11 @@ def _grau_context(rec: dict, seo: dict) -> dict:
         c = _get_b_contingut().get(codigo) or {}
         contingut = {'ecp': c.get('ecp') or [], 'ra': c.get('ra') or []}
     elif grado == 'C' and rec.get('plan_antiguo') and codigo:
-        b_by_uc = _get_itinerary_index().get('b_by_uc', {})
-        contingut = {'uc': [{'codigo': uc, 'nombre': (b_by_uc.get(uc) or {}).get('denominacion')}
-                            for uc in seo['bc_loe'].get(codigo, [])]}
+        # Pla 107: mòduls formatius de l'annex, amb la UC només si s'ha llegit.
+        by_codigo = (_get_catalog() or {}).get('by_codigo', {})
+        contingut = {'moduls_loe': [
+            dict(m, nombre=next((r.get('denominacion') for r in by_codigo.get(m['mf'], []) if r.get('grado') == 'B'), None))
+            for m in _get_loe_modules(codigo)]}
     elif grado == 'D':
         modulos = (_get_d_modulos().get(str(rec.get('id'))) or {}).get('modulos') or []
         contingut = {'modulos': [m['name'] for m in modulos if m.get('name')]}
@@ -3670,7 +3699,7 @@ def que_em_falta():
     # Pla 092: convalidacions oficials (taules del BOE) per les UC dels certificats i mòduls del
     # pla antic. Van a part dels objectius; els «relacionats» queden per als cicles sense taula.
     held = [catalog["by_ref"][h["ref"]] for h in body["held"]]
-    ucs = uc_corr.held_ucs(held, _get_loe_ucs())
+    ucs = uc_corr.held_ucs(held, _get_loe_ucs(), _get_mf_ucs())
     held_refs = {h["ref"] for h in body["held"]}
     body["convalidacions"] = [c for c in _corr_cycles_for(ucs, catalog) if c["ref"] not in held_refs] if ucs else []
     amb_taula = {catalog["by_ref"][c["ref"]].get("ficha_url") for c in body["convalidacions"]}
