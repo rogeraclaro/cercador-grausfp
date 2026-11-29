@@ -177,7 +177,7 @@ Executable per un agent sense context.
 - Els B del pla antic es llegeixen del camp `ecp` i no es dedueixen del codi `MF…`: en 172 de 1.938 el
   número és un altre.
 
-## Execució (2026-11-29, no desplegat)
+## Execució (2026-11-29, desplegat el mateix dia, prod `b68dfdc`)
 
 - **Pas 1.** `bc_lomloe_scraper.parse_ecp()` (reaprofita `parse_b_ficha`) i `build_bc_lomloe(ecp_out=…)`;
   `pipeline.py` escriu `c_ecp.json` a la mateixa passada, dins el mateix `try` no fatal. `backend/data/`
