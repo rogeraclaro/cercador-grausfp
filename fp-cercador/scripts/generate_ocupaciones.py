@@ -135,7 +135,14 @@ def main() -> None:
         cert_items = cert_items[:args.dry_run]
     session = cs._bootstrap_session()
     c_ok = 0
+    fora_cataleg = []
     for i, (codigo, d) in enumerate(cert_items, 1):
+        # The certificate search engine still lists some certificates that the catalogue no longer
+        # has: without a catalogue record they showed up as a card named after the code.
+        rec = den_c.get(codigo)
+        if rec is None:
+            fora_cataleg.append(codigo)
+            continue
         try:
             occs = occupations_for_cert(session, d['cert_id'], codigo)
         except Exception as exc:
@@ -143,17 +150,16 @@ def main() -> None:
             occs = []
         if occs:
             c_ok += 1
-        rec = den_c.get(codigo)
-        denom = rec['denominacion'] if rec else codigo
-        fam = rec.get('familia', '') if rec else ''
-        rid = rec.get('id') if rec else None
         for occ in occs:
             entries.append({'ocupacio': occ, 'norm': norm(occ), 'grado': 'C',
-                            'codigo': codigo, 'id': rid, 'denominacion': denom,
-                            'ficha_url': None, 'familia': fam})
+                            'codigo': codigo, 'id': rec.get('id'), 'denominacion': rec['denominacion'],
+                            'ficha_url': None, 'familia': rec.get('familia', '')})
         if i % 100 == 0:
             logger.info("  C ...%d/%d", i, len(cert_items))
     logger.info("Font C: %d/%d certs amb ocupacions", c_ok, len(cert_items))
+    if fora_cataleg:
+        logger.info("Font C: %d certs del buscador que no són al catàleg, saltats: %s",
+                    len(fora_cataleg), ', '.join(sorted(fora_cataleg)))
 
     # --- Font D/E ---
     de_items = de[:args.dry_run] if args.dry_run else de
