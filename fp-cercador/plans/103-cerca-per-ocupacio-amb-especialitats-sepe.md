@@ -58,3 +58,20 @@ Executable per un agent sense context.
 ## Tests
 
 - Índex i cerca amb un fixture petit; equivalències català–castellà; especialitat sense ocupacions.
+
+## Execució (2026-11-30, no desplegat)
+
+- **Part 1 feta.** `/api/ocupaciones` retorna també `sepe`: especialitats del catàleg amb alguna
+  ocupació del seu programa que casa amb la cerca, amb la mateixa regla (paraula completa, equivalències
+  català–castellà). Camps compactes com `/api/sepe/especialitats` (`c, t, tm, tca, h, m`) +
+  `ocupacions`, per reaprofitar `sepeTitol` i `sepeComCursar`; ordenades per nombre d'ocupacions que
+  casen. Els noms en majúscules es mostren amb `titols.display_title` (només canvia majúscules).
+- UI: bloc «Especialitats SEPE relacionades (n)» sota els graus, en totes dues vistes, amb la nota que
+  només hi surten les que tenen ocupacions informades (4.713 de 7.557; de les «PO», 21 de 2.124).
+  Anònims: 3 i el mur; registrats: 10 i «Mostra-les totes». «Veure al cercador» obre la pestanya SEPE
+  filtrada pel codi (el pla 101, la fitxa per especialitat, no existeix encara).
+- Verificat al navegador (ca/es, 1280 i 375 px): `soldador` (5), `administrativo` (4), `programadores`
+  (443, botó), vista de taula, mur i cerca sense resultats. Tests: `tests/test_ocupaciones_sepe.py` (7).
+- **Part 2: informe** a `plans/outputs/sepe-graus-relacionats-2026-11-30.md`
+  (`scripts/measure_sepe_graus_relacionats.py`). Pendent de la decisió del propietari; recomanació: no
+  fer el bloc «Graus relacionats».
