@@ -94,9 +94,15 @@ mòdul. Són dues dades oficials encadenades per nosaltres; cap norma diu «el m
 | `MF0099_2`, `MF0100_2` | 1 | FMEC0110 (RD 1525/2011) | `FMEC0219_2` | cap (MF2312–2316, números nous) | — |
 | `MF0098_2`, `MF0101_2` | 1 | FMEC0210 (RD 1525/2011) | `FMEC0119_2` | cap | — |
 
-Pertinença MF → certificat: del text del RD antic al BOE (codi del certificat i MF de cada annex), menys
-SSCI0312/0412, on el RD 990/2013 al BOE no porta els annexos en XML i s'ha tret de les qualificacions
-SSC608_2/SSC609_2 (RD 1035/2011), que el RD 533/2025 cita com a base de cada certificat.
+Pertinença MF → certificat: del text del RD antic al BOE (codi del certificat i MF de cada annex). Per a
+SSCI0312/0412, del PDF del RD 990/2013 (l'XML no porta els annexos): annex II amb MF2008–2010 i annex III
+amb MF2011–2015, cadascun «Asociado a la Unidad de Competencia» del mateix número. (Corregit en executar
+els passos 1–5: abans deia que s'havia tret de les qualificacions del RD 1035/2011.)
+
+Errata al BOE del RD 1079/2012 (IMAQ0110): el mòdul formatiu 1 diu «Código: MF1787_2 … Asociado a la
+Unidad de Competencia: UC1878_2: Instalar ascensores…», mentre que la relació de l'annex diu MF1877_2 i
+UC1877_2. Per això el motiu dels deduïts d'ascensors no afirma l'associació MF–UC: diu només que el
+certificat IMAQ0110 inclou UC1877_2 (i UC1878_2).
 
 ## 4. Els A (40)
 
@@ -130,6 +136,7 @@ només que coincideixi el número). Amb aquest llindar:
 ## 6. Decisions per al propietari
 
 1. **Llindar dels deduïts:** el proposat a la secció 5 ((a) obligatori i dins l'annex de convalidació).
+   **Decidit pel propietari el 2026-11-30: s'aplica aquest llindar.**
 2. **Com qualificar la correspondència per número d'estàndard:** jo la deixaria com a **deduïda** (és un
    encadenament nostre de dues dades oficials), amb el motiu escrit amb els dos codis i la norma de
    l'annex. Alternativa: tractar-la com a oficial perquè les dues baules són BOE. No ho recomano: cap
@@ -139,6 +146,9 @@ només que coincideixi el número). Amb aquest llindar:
    tingui substitut. Sense aquest camp, 15 B i bona part dels A sortirien «sense substitut» tot i tenir
    una norma que parla del seu certificat. Cal decidir si s'afegeix (canvia l'esquema del pas 2).
 4. **Abast del sembrat:** els 73 retirats (2 C, 31 B, 40 A) amb les dates exactes de la secció 1.
+
+**Decisions 2–4 aprovades pel propietari el 2026-11-30:** correspondència per número = deduïda; camp
+`pertanyia_a` afegit; sembrat dels 73 amb dates exactes.
 
 ## Fonts
 

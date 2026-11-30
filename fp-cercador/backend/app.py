@@ -67,6 +67,7 @@ import fpo_ext
 import feed
 import og_page
 import grau_page
+import graus_retirats
 import history
 import itinerary
 import itinerary_graph
@@ -128,6 +129,8 @@ SEPE_PROGRAMES_PATH = os.path.join(_DATA_DIR, "sepe_programes.json")  # Pla 100:
 EXT_CURSOS_PATH = os.path.join(_DATA_DIR, "ext_cursos.json")   # Pla 062: cursos FPO de PIMEC i Foment
 _SOC_STALE_DAYS = 7  # llindar per avisar de dades FPO velles
 OCUPACIONES_PATH = os.path.join(_DATA_DIR, "ocupaciones.json")
+GRAUS_RETIRATS_PATH = graus_retirats.REGISTRY_PATH      # Pla 108: {ref: {registre, vist_per_ultim_cop, absent_des_de}}
+GRAUS_SUBSTITUTS_PATH = graus_retirats.SUBSTITUTS_PATH  # Pla 108: fitxer versionat, revisat a mà
 _CENTRES_PATH = os.path.join(_DATA_DIR, "centres.json")
 _OFERTA_CENTRES_PATH = os.path.join(_DATA_DIR, "oferta_centres.json")
 _CENTRES_NOUS_PATH = os.path.join(_DATA_DIR, "centres_nous_per_oferta.json")
@@ -3169,16 +3172,67 @@ def _seo_error(status: int):
     return _seo_response(grau_page.render_error(SITE_URL, not_found=status == 404), status)
 
 
+_substituts_cache: dict = {"mtime": None, "data": {}}
+
+
+def _get_graus_substituts() -> dict:
+    """Pla 108: graus_substituts.json validat (cache per mtime); {} si no hi és o té errors."""
+    path = GRAUS_SUBSTITUTS_PATH
+    mtime = os.path.getmtime(path) if os.path.exists(path) else None
+    if _substituts_cache["mtime"] != mtime:
+        _substituts_cache.update(mtime=mtime, data=graus_retirats.load_substituts(path) if mtime else {})
+    return _substituts_cache["data"]
+
+
+def _retirat_info(ref: str) -> dict | None:
+    """Pla 108: tot el que se sap d'un grau retirat del catàleg; None si no ho és."""
+    catalog = _get_catalog() or {}
+    return graus_retirats.info(ref, _cached_json_dict(GRAUS_RETIRATS_PATH), _get_graus_substituts(),
+                               catalog.get("by_ref", {}))
+
+
 @app.route('/api/grau/<path:ref>')
 def grau_publica(ref):
-    """Pàgina pública d'un grau (/grau/<ref>). 404 en HTML si el ref no existeix."""
+    """Pàgina pública d'un grau (/grau/<ref>). 410 si el ministeri l'ha retirat (Pla 108),
+    404 en HTML si el ref no ha existit mai."""
     seo = _get_seo_data()
     if seo is None:
         return _seo_error(503)
     rec = _resolve_oferta(ref=ref) if oferta_ref.REF_RE.match(ref) else None
     if not rec:
+        info = _retirat_info(ref) if oferta_ref.REF_RE.match(ref) else None
+        if info:
+            prefix = oferta_ref.family_prefix(info.get('familia'))
+            return _seo_response(grau_page.render_retirat(info, SITE_URL, prefix), 410)
         return _seo_error(404)
     return _seo_response(grau_page.render_grau(rec, _grau_context(rec, seo), SITE_URL))
+
+
+@app.route('/api/graus-retirats')
+def graus_retirats_api():
+    """
+    Pla 108: graus que el ministeri ha tret del catàleg, per al frontend (favorits, llistes,
+    comparador, itinerari…): {ref: {denominacion, grado, absent_des_de, tipus, substituts,
+    norma|motius, certificat, moduls}}. La cita literal només surt a /grau/<ref>.
+    """
+    result = {}
+    for ref in _cached_json_dict(GRAUS_RETIRATS_PATH):
+        info = _retirat_info(ref)
+        if not info:
+            continue
+        item = {k: info.get(k) for k in ('denominacion', 'grado', 'familia', 'nivel', 'vist_per_ultim_cop',
+                                         'absent_des_de', 'tipus', 'substituts', 'moduls')}
+        if info['tipus'] == 'oficial':
+            item.update(norma=info['norma'], on=info['on'], font=info['font'])
+        elif info['tipus'] == 'deduit':
+            item['motius'] = info['motius']
+        cert = info.get('certificat')
+        item['certificat'] = ({k: cert[k] for k in ('codigo', 'denominacion', 'equivalent', 'norma', 'on', 'font')}
+                              if cert else None)
+        result[ref] = item
+    response = jsonify(result)
+    response.headers['Cache-Control'] = 'public, max-age=3600'
+    return response
 
 
 _COMPARE_MAX = 3
@@ -4404,15 +4458,19 @@ def _lists_items(conn, list_id):
         centres = _get_effective_oferta_centres()
     except (OSError, ValueError):
         centres = {}
+    retirats = _cached_json_dict(GRAUS_RETIRATS_PATH)
     items = []
     for row in _db.query_all(
             conn, "SELECT oferta_ref, notes FROM list_items WHERE list_id = ? ORDER BY id", (list_id,)):
         rec = by_ref.get(row["oferta_ref"]) or {}
+        # Pla 108: un grau retirat del catàleg porta les dades que tenia (i `retirat: true`).
+        old = {} if rec else (retirats.get(row["oferta_ref"]) or {}).get("registre") or {}
         items.append({
             "ref": row["oferta_ref"],
             "notes": row["notes"],
             "disponible": bool(rec),
-            **{k: rec.get(k) for k in ("grado", "codigo", "denominacion", "familia", "nivel")},
+            "retirat": bool(old),
+            **{k: (rec or old).get(k) for k in ("grado", "codigo", "denominacion", "familia", "nivel")},
             "n_centres": len(centres.get(row["oferta_ref"], [])) if rec else 0,
         })
     return items

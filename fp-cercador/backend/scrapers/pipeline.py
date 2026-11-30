@@ -19,6 +19,7 @@ import logging
 import os
 import tempfile
 import time
+from datetime import date
 
 from dotenv import load_dotenv
 
@@ -106,6 +107,30 @@ def check_catalog_plausible(previous_records: list, new_records: list) -> None:
         raise ImplausibleCatalogError(
             "Catàleg no plausible, es conserva l'anterior (" + "; ".join(dropped) + ")"
         )
+
+
+def publish_catalog(previous_records: list, new_records: list, previous_date: str | None,
+                    today: str) -> str | None:
+    """
+    Escriu ofertes.json si el catàleg és plausible (si no, ImplausibleCatalogError i no
+    s'escriu res, tampoc el registre de retirats). Després, Pla 108: anota a
+    graus_retirats.json els ref que han desaparegut i treu els que han tornat. Aquest
+    pas no és fatal: torna el text de l'avís per a l'admin si falla, None si no.
+    """
+    check_catalog_plausible(previous_records, new_records)
+    _write_atomic(new_records, DATA_PATH)
+    if not previous_records:
+        return None
+    try:
+        import graus_retirats
+        path = os.path.join(os.path.dirname(DATA_PATH), 'graus_retirats.json')
+        n_nous, n_tornats = graus_retirats.record_refresh(
+            previous_records, new_records, previous_date or today, today, path=path)
+        logger.info("pipeline: graus_retirats.json (%d retirats nous, %d tornats)", n_nous, n_tornats)
+    except Exception as exc:
+        logger.warning("pipeline: graus_retirats.json no actualitzat (no fatal): %s", exc)
+        return f"graus_retirats.json no actualitzat: {exc}"
+    return None
 
 
 # d_modulos.json i ce_acces.json van per id de registre, i els id es reassignen a cada refresc.
@@ -469,12 +494,15 @@ def run(on_progress=None) -> dict:
     try:
         with open(DATA_PATH, encoding='utf-8') as fh:
             previous_records = json.load(fh)
+        previous_date = date.fromtimestamp(os.path.getmtime(DATA_PATH)).isoformat()
     except (OSError, ValueError):
-        previous_records = []
-    check_catalog_plausible(previous_records, all_records)
+        previous_records, previous_date = [], None
     id_remap = id_remap_by_ficha(previous_records, all_records)
 
-    _write_atomic(all_records, DATA_PATH)
+    retired_warning = publish_catalog(previous_records, all_records, previous_date,
+                                      date.today().isoformat())
+    if retired_warning:
+        warnings.append(retired_warning)
 
     # --- Pla 057: relació B→C LOMLOE via fitxes todofp (no fatal) ---
     # Es fa just després d'escriure ofertes.json perquè els ficha_id acaben de

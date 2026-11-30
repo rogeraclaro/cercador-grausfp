@@ -26,6 +26,8 @@ def data(tmp_path, monkeypatch):
     ofertes.write_text(json.dumps(_cataleg()), encoding='utf-8')
     monkeypatch.setattr(app_module, 'DATA_PATH', str(ofertes))
     monkeypatch.setattr(app_module, '_catalog_cache', {'key': None, 'data': None})
+    monkeypatch.setattr(app_module, 'GRAUS_RETIRATS_PATH', str(tmp_path / 'graus_retirats.json'))
+    monkeypatch.setattr(app_module, '_json_dict_cache', {})
     monkeypatch.setattr(app_module, '_get_effective_oferta_centres',
                         lambda: {'ADG_B_3001': ['c1', 'c2']})
     test_db = str(tmp_path / 'test.db')
@@ -135,7 +137,7 @@ def test_crear_llistar_i_llegir(client):
     assert detall['items'] == [{
         'ref': 'ADG_B_3001', 'notes': 'Té sortida', 'grado': 'B', 'codigo': 'ADG_B_3001',
         'denominacion': 'Grau ADG_B_3001', 'familia': 'Administración y Gestión', 'nivel': 1,
-        'n_centres': 2, 'disponible': True}]
+        'n_centres': 2, 'disponible': True, 'retirat': False}]
 
 
 def test_la_llista_de_favorits_no_surt_ni_es_pot_tocar(client):
@@ -273,7 +275,7 @@ def test_la_vista_publica_no_porta_cap_dada_de_l_autor(client):
     assert set(r.json) == {'name', 'message', 'items'}
     assert (r.json['name'], r.json['message']) == ('Per a la Marta', 'Mira aquests')
     assert set(r.json['items'][0]) == {'ref', 'grado', 'codigo', 'denominacion', 'familia', 'nivel',
-                                       'notes', 'n_centres', 'disponible'}
+                                       'notes', 'n_centres', 'disponible', 'retirat'}
     assert 'orientador@example.com' not in r.get_data(as_text=True)
 
 
@@ -312,8 +314,9 @@ def test_un_grau_que_ja_no_es_al_cataleg_surt_no_disponible(client, data):
     data.write_text(json.dumps([r for r in _cataleg() if r['codigo'] != 'ADG_B_3001']), encoding='utf-8')
     app_module._catalog_cache.update(key=None, data=None)
     items = flask_app.test_client().get(f'/api/llista/{token}').json['items']
-    assert items[0] == {'ref': 'ADG_B_3001', 'notes': 'Nota', 'disponible': False, 'grado': None,
-                        'codigo': None, 'denominacion': None, 'familia': None, 'nivel': None, 'n_centres': 0}
+    assert items[0] == {'ref': 'ADG_B_3001', 'notes': 'Nota', 'disponible': False, 'retirat': False,
+                        'grado': None, 'codigo': None, 'denominacion': None, 'familia': None, 'nivel': None,
+                        'n_centres': 0}
     assert items[1]['disponible'] is True
     # i l'autor el pot treure encara que ja no sigui al catàleg
     assert client.delete(f'/api/lists/{list_id}/items/ADG_B_3001').status_code == 204
@@ -334,3 +337,19 @@ def test_la_llista_de_favorits_no_es_pot_obrir_per_token(client):
     client.post('/api/favorites', json={'ref': 'ADG_B_3001'})
     _sql("UPDATE lists SET share_token = 'abc' WHERE kind = 'favorites'")
     assert flask_app.test_client().get('/api/llista/abc').status_code == 404
+
+
+def test_un_grau_retirat_del_cataleg_porta_les_dades_que_tenia(client, data, tmp_path):
+    """Pla 108: si el registre de retirats el coneix, la llista no surt amb una fila buida."""
+    list_id = _crea(client)
+    client.put(f'/api/lists/{list_id}/items/ADG_B_3001')
+    old = _cataleg()[0]
+    data.write_text(json.dumps(_cataleg()[1:]), encoding='utf-8')
+    (tmp_path / 'graus_retirats.json').write_text(json.dumps({'ADG_B_3001': {
+        'registre': dict(old, ref='ADG_B_3001'), 'vist_per_ultim_cop': '2026-11-26',
+        'absent_des_de': '2026-11-29'}}), encoding='utf-8')
+    app_module._catalog_cache.update(key=None, data=None)
+    item = client.get(f'/api/lists/{list_id}').json['items'][0]
+    assert (item['disponible'], item['retirat'], item['denominacion'], item['grado']) == \
+        (False, True, 'Grau ADG_B_3001', 'B')
+    assert item['n_centres'] == 0

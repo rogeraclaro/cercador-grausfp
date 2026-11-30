@@ -1,0 +1,762 @@
+{
+  "_doc": "Pla 108. Revisat a mà: vegeu plans/outputs/graus-retirats-2026-11-30.md. 'oficial' = ho diu una norma (cita literal); 'deduit' = deducció nostra (motius); 'cap' = sense substitut propi.",
+  "certificats": {
+    "SSCS0108": {
+      "denominacion": "Atención sociosanitaria a personas en el domicilio",
+      "equivalent": "SSC_C_004_4B",
+      "norma": "Real Decreto 1012/2026, de 19 de noviembre",
+      "font": "BOE-A-2026-24616",
+      "on": "disposición adicional cuarta, apartado 1.b)",
+      "cita": "El Certificado de profesionalidad «Atención sociosanitaria a personas en el domicilio», con código SSCS0108, regulado en el artículo 2 y anexo I del Real Decreto 1379/2008, de 1 de agosto, por el que se establecen dos certificados de profesionalidad de la familia profesional Servicios Socioculturales y a la Comunidad que se incluyen en el Repertorio Nacional de Certificados Profesionales, se considera equivalente a todos los efectos, profesionales y de acceso a empleos públicos y privados, al Certificado profesional SSC_C_004_4B. Apoyos y cuidados a personas en situación de dependencia y/o con discapacidad para la promoción de su autonomía personal, establecido en este real decreto."
+    },
+    "SSCS0208": {
+      "denominacion": "Atención sociosanitaria a personas dependientes en instituciones sociales",
+      "equivalent": "SSC_C_004_4B",
+      "norma": "Real Decreto 1012/2026, de 19 de noviembre",
+      "font": "BOE-A-2026-24616",
+      "on": "disposición adicional cuarta, apartado 1.c)",
+      "cita": "El Certificado de profesionalidad «Atención sociosanitaria a personas dependientes en instituciones sociales», con código SSCS0208, regulado en el artículo 2 y anexo II del Real Decreto 1379/2008, de 1 de agosto, por el que se establecen dos certificados de profesionalidad de la familia profesional Servicios Socioculturales y a la Comunidad que se incluyen en el Repertorio Nacional de Certificados Profesionales, se considera equivalente a todos los efectos, profesionales y de acceso a empleos públicos y privados, al Certificado profesional SSC_C_004_4B. Apoyos y cuidados a personas en situación de dependencia y/o con discapacidad para la promoción de su autonomía personal, establecido en este real decreto."
+    },
+    "SSCE0110": {
+      "denominacion": "Docencia de la formación profesional para el empleo",
+      "equivalent": "SSC_C_017_5B",
+      "norma": "Real Decreto 86/2026, de 11 de febrero",
+      "font": "BOE-A-2026-3210",
+      "on": "disposición adicional cuarta, apartado 1",
+      "cita": "El certificado de profesionalidad «Docencia de la formación profesional para el empleo», con código SSCE0110, regulado en el Real Decreto 1697/2011, de 18 de noviembre, por el que se establecen cinco certificados de profesionalidad de la familia profesional Servicios socioculturales y a la comunidad que se incluyen en el Repertorio Nacional de Certificados de Profesionalidad, se considera equivalente a todos los efectos, profesionales y de acceso a empleos públicos y privados, al certificado profesional SSC_C_017_5B Habilitación para la docencia en grados A, B y C del Sistema de Formación Profesional establecido en este real decreto."
+    },
+    "IMAQ0110": {
+      "denominacion": "Instalación y mantenimiento de ascensores y otros equipos fijos de elevación y transporte",
+      "equivalent": "IMA_C_010_4B",
+      "norma": "Real Decreto 85/2026, de 11 de febrero",
+      "font": "BOE-A-2026-3209",
+      "on": "disposición adicional cuarta, apartado 1",
+      "cita": "El certificado de profesionalidad «Instalación y mantenimiento de ascensores y otros equipos fijos de elevación y transporte», con código IMAQ0110, regulado en el Real Decreto 1079/2012, de 13 de julio, por el que se establecen cuatro certificados de profesionalidad de la familia profesional Instalación y mantenimiento que se incluyen en el Repertorio Nacional de Certificados de Profesionalidad, se considera equivalente a todos los efectos, profesionales y de acceso a empleos públicos y privados, al certificado profesional IMA_C_010_4B. Instalación y mantenimiento de ascensores y otros equipos fijos de elevación y transporte establecido en este real decreto."
+    },
+    "SSCI0312": {
+      "denominacion": "Atención al cliente y organización de actos de protocolo en servicios funerarios",
+      "equivalent": "SSC_C_001_4B",
+      "norma": "Real Decreto 533/2025, de 24 de junio",
+      "font": "BOE-A-2025-14086",
+      "on": "disposición adicional quinta, apartado 1.a)",
+      "cita": "El certificado profesional SSCI0312 Atención al cliente y organización de actos de protocolo en servicios funerarios, de Nivel 2, establecido en el anexo II del Real Decreto 990/2013, de 13 de diciembre, por el que se establecen seis certificados de profesionalidad de la familia profesional Servicios Socioculturales y a la Comunidad que se incluyen en el Repertorio Nacional de certificados de profesionalidad y se actualiza un certificado de profesionalidad de la familia profesional de Industrias alimentarias establecido en el Real Decreto 646/2011, de 9 de mayo, se considera equivalente a todos los efectos, profesionales y de acceso a empleos públicos y privados, al certificado profesional SSC_C_001_4B Atención al cliente y organización de actos de protocolo en servicios funerarios establecido en el anexo V, apartado a) de este real decreto."
+    },
+    "SSCI0412": {
+      "denominacion": "Operaciones en servicios funerarios",
+      "equivalent": "SSC_C_002_4B",
+      "norma": "Real Decreto 533/2025, de 24 de junio",
+      "font": "BOE-A-2025-14086",
+      "on": "disposición adicional quinta, apartado 1.b)",
+      "cita": "El certificado profesional SSCI0412 Operaciones en servicios funerarios, de Nivel 2, establecido en el anexo III del Real Decreto 990/2013, de 13 de diciembre, se considera equivalente a todos los efectos, profesionales y de acceso a empleos públicos y privados, al certificado profesional SSC_C_002_4B Operaciones en servicios funerarios, establecido en el anexo V, apartado b) de este real decreto."
+    },
+    "SEAG0110": {
+      "denominacion": "Servicios para el control de plagas",
+      "equivalent": "SEA_C_001_4B",
+      "norma": "Real Decreto 1157/2024, de 19 de noviembre",
+      "font": "BOE-A-2024-24102",
+      "on": "disposición adicional quinta, apartado 1.a)",
+      "cita": "El certificado profesional SEAG0110, Servicios para el control de plagas, establecido en el anexo I del Real Decreto 1536/2011 de 31 de octubre, por el que se establecen dos certificados de profesionalidad de la familia profesional Seguridad y Medio Ambiente que se incluyen en el Repertorio Nacional de certificados de profesionalidad, se considera equivalente a todos los efectos, profesionales y de acceso a empleos públicos y privados, al certificado profesional SEA_C_001_4B. Servicios de control de plagas/organismos nocivos establecido en el anexo V A) de este real decreto."
+    },
+    "SEAG0212": {
+      "denominacion": "Mantenimiento higiénico-sanitario de instalaciones susceptibles de proliferación de microorganismos nocivos y su diseminación por aerosolización",
+      "equivalent": "SEA_C_002_4B",
+      "norma": "Real Decreto 1157/2024, de 19 de noviembre",
+      "font": "BOE-A-2024-24102",
+      "on": "disposición adicional quinta, apartado 1.b)",
+      "cita": "El certificado profesional SEAG0212, Mantenimiento higiénico-sanitario de instalaciones susceptibles de proliferación de microorganismos nocivos y su diseminación por aerosolización, establecido en el anexo IV del Real Decreto 624/2013, de 2 de agosto, por el que se establecen ocho certificados de profesionalidad de la familia profesional Seguridad y medioambiente que se incluyen en el Repertorio Nacional de certificados de profesionalidad y se actualizan los certificados de profesionalidad establecidos como anexo I del Real Decreto 1377/2009, de 28 de agosto, y como anexos I y II del Real decreto 1536/2011, de 31 de octubre, se considera equivalente a todos los efectos, profesionales y de acceso a empleos públicos y privados, al certificado profesional SEA_C_002_4B. Mantenimiento higiénico-sanitario de instalaciones susceptibles de proliferación de Legionella establecido en el anexo V B) de este real decreto."
+    },
+    "FMEC0110": {
+      "denominacion": "Soldadura con electrodo revestido y TIG",
+      "equivalent": "FMEC0219_2",
+      "norma": "Real Decreto 569/2023, de 4 de julio (disposición añadida por el Real Decreto 143/2024, de 6 de febrero)",
+      "font": "BOE-A-2024-3537",
+      "on": "disposición adicional única (tabla de equivalencias)",
+      "cita": "Certificados de profesionalidad que se derogan: Soldadura con electrodo revestido y TIG (FMEC0110). Certificados de profesionalidad equivalentes: Soldadura por arco bajo gas protector con electrodo no consumible, soldeo “TIG” (FMEC0219_2)."
+    },
+    "FMEC0210": {
+      "denominacion": "Soldadura oxigás y soldadura MIG/MAG",
+      "equivalent": "FMEC0119_2",
+      "norma": "Real Decreto 569/2023, de 4 de julio (disposición añadida por el Real Decreto 143/2024, de 6 de febrero)",
+      "font": "BOE-A-2024-3537",
+      "on": "disposición adicional única (tabla de equivalencias)",
+      "cita": "Certificados de profesionalidad que se derogan: Soldadura oxigás y soldadura MIG/MAG (FMEC0210). Certificados de profesionalidad equivalentes: Soldadura por arco bajo gas protector con electrodo consumible, soldeo “MIG/MAG” (FMEC0119_2)."
+    }
+  },
+  "graus": [
+    {
+      "retirat": "SSCS0108",
+      "tipus": "oficial",
+      "substituts": [
+        "SSC_C_004_4B"
+      ],
+      "norma": "Real Decreto 1012/2026, de 19 de noviembre",
+      "font": "BOE-A-2026-24616",
+      "on": "disposición adicional cuarta, apartado 1.b)",
+      "cita": "El Certificado de profesionalidad «Atención sociosanitaria a personas en el domicilio», con código SSCS0108, regulado en el artículo 2 y anexo I del Real Decreto 1379/2008, de 1 de agosto, por el que se establecen dos certificados de profesionalidad de la familia profesional Servicios Socioculturales y a la Comunidad que se incluyen en el Repertorio Nacional de Certificados Profesionales, se considera equivalente a todos los efectos, profesionales y de acceso a empleos públicos y privados, al Certificado profesional SSC_C_004_4B. Apoyos y cuidados a personas en situación de dependencia y/o con discapacidad para la promoción de su autonomía personal, establecido en este real decreto."
+    },
+    {
+      "retirat": "SSCS0208",
+      "tipus": "oficial",
+      "substituts": [
+        "SSC_C_004_4B"
+      ],
+      "norma": "Real Decreto 1012/2026, de 19 de noviembre",
+      "font": "BOE-A-2026-24616",
+      "on": "disposición adicional cuarta, apartado 1.c)",
+      "cita": "El Certificado de profesionalidad «Atención sociosanitaria a personas dependientes en instituciones sociales», con código SSCS0208, regulado en el artículo 2 y anexo II del Real Decreto 1379/2008, de 1 de agosto, por el que se establecen dos certificados de profesionalidad de la familia profesional Servicios Socioculturales y a la Comunidad que se incluyen en el Repertorio Nacional de Certificados Profesionales, se considera equivalente a todos los efectos, profesionales y de acceso a empleos públicos y privados, al Certificado profesional SSC_C_004_4B. Apoyos y cuidados a personas en situación de dependencia y/o con discapacidad para la promoción de su autonomía personal, establecido en este real decreto."
+    },
+    {
+      "retirat": "MF1442_3",
+      "tipus": "deduit",
+      "substituts": [
+        "SSC_B_1705"
+      ],
+      "certificat": "SSCE0110",
+      "motius": [
+        {
+          "motiu": "competencia",
+          "detall": "MF1442_3 está asociado a la unidad de competencia UC1442_3 (Real Decreto 1697/2011, anexo IV); el anexo VI A) del Real Decreto 86/2026, de 11 de febrero, hace convalidable el estándar ECP1442_3, con el mismo número, con el módulo profesional 1705."
+        },
+        {
+          "motiu": "familia_nivell",
+          "detall": "Misma familia profesional (Servicios Socioculturales y a la Comunidad) y mismo nivel (3)."
+        }
+      ]
+    },
+    {
+      "retirat": "MF1443_3",
+      "tipus": "deduit",
+      "substituts": [
+        "SSC_B_1706"
+      ],
+      "certificat": "SSCE0110",
+      "motius": [
+        {
+          "motiu": "competencia",
+          "detall": "MF1443_3 está asociado a la unidad de competencia UC1443_3 (Real Decreto 1697/2011, anexo IV); el anexo VI A) del Real Decreto 86/2026, de 11 de febrero, hace convalidable el estándar ECP1443_3, con el mismo número, con el módulo profesional 1706."
+        },
+        {
+          "motiu": "familia_nivell",
+          "detall": "Misma familia profesional (Servicios Socioculturales y a la Comunidad) y mismo nivel (3)."
+        }
+      ]
+    },
+    {
+      "retirat": "MF1444_3",
+      "tipus": "deduit",
+      "substituts": [
+        "SSC_B_1784"
+      ],
+      "certificat": "SSCE0110",
+      "motius": [
+        {
+          "motiu": "competencia",
+          "detall": "MF1444_3 está asociado a la unidad de competencia UC1444_3 (Real Decreto 1697/2011, anexo IV); el anexo VI A) del Real Decreto 86/2026, de 11 de febrero, hace convalidable el estándar ECP1444_3, con el mismo número, con el módulo profesional 1784."
+        },
+        {
+          "motiu": "familia_nivell",
+          "detall": "Misma familia profesional (Servicios Socioculturales y a la Comunidad) y mismo nivel (3)."
+        }
+      ]
+    },
+    {
+      "retirat": "MF1445_3",
+      "tipus": "deduit",
+      "substituts": [
+        "SSC_B_1783"
+      ],
+      "certificat": "SSCE0110",
+      "motius": [
+        {
+          "motiu": "competencia",
+          "detall": "MF1445_3 está asociado a la unidad de competencia UC1445_3 (Real Decreto 1697/2011, anexo IV); el anexo VI A) del Real Decreto 86/2026, de 11 de febrero, hace convalidable el estándar ECP1445_3, con el mismo número, con el módulo profesional 1783."
+        },
+        {
+          "motiu": "familia_nivell",
+          "detall": "Misma familia profesional (Servicios Socioculturales y a la Comunidad) y mismo nivel (3)."
+        }
+      ]
+    },
+    {
+      "retirat": "MF1446_3",
+      "tipus": "deduit",
+      "substituts": [
+        "SSC_B_1707"
+      ],
+      "certificat": "SSCE0110",
+      "motius": [
+        {
+          "motiu": "competencia",
+          "detall": "MF1446_3 está asociado a la unidad de competencia UC1446_3 (Real Decreto 1697/2011, anexo IV); el anexo VI A) del Real Decreto 86/2026, de 11 de febrero, hace convalidable el estándar ECP1446_3, con el mismo número, con el módulo profesional 1707."
+        },
+        {
+          "motiu": "familia_nivell",
+          "detall": "Misma familia profesional (Servicios Socioculturales y a la Comunidad) y mismo nivel (3)."
+        }
+      ]
+    },
+    {
+      "retirat": "MF1877_2",
+      "tipus": "deduit",
+      "substituts": [
+        "IMA_B_1790"
+      ],
+      "certificat": "IMAQ0110",
+      "motius": [
+        {
+          "motiu": "competencia",
+          "detall": "El certificado IMAQ0110 (Real Decreto 1079/2012), del que formaba parte MF1877_2, incluye la unidad de competencia UC1877_2; el anexo VI A) del Real Decreto 85/2026, de 11 de febrero, hace convalidable el estándar ECP1877_2, con el mismo número, con el módulo profesional 1790."
+        },
+        {
+          "motiu": "familia_nivell",
+          "detall": "Misma familia profesional (Instalación y Mantenimiento) y mismo nivel (2)."
+        }
+      ]
+    },
+    {
+      "retirat": "MF1878_2",
+      "tipus": "deduit",
+      "substituts": [
+        "IMA_B_1791"
+      ],
+      "certificat": "IMAQ0110",
+      "motius": [
+        {
+          "motiu": "competencia",
+          "detall": "El certificado IMAQ0110 (Real Decreto 1079/2012), del que formaba parte MF1878_2, incluye la unidad de competencia UC1878_2; el anexo VI A) del Real Decreto 85/2026, de 11 de febrero, hace convalidable el estándar ECP1878_2, con el mismo número, con el módulo profesional 1791."
+        },
+        {
+          "motiu": "familia_nivell",
+          "detall": "Misma familia profesional (Instalación y Mantenimiento) y mismo nivel (2)."
+        }
+      ]
+    },
+    {
+      "retirat": "MF2008_2",
+      "tipus": "deduit",
+      "substituts": [
+        "SSC_B_1689"
+      ],
+      "certificat": "SSCI0312",
+      "motius": [
+        {
+          "motiu": "competencia",
+          "detall": "MF2008_2 está asociado a la unidad de competencia UC2008_2 (Real Decreto 990/2013, anexo II); el anexo IV A) del Real Decreto 533/2025, de 24 de junio, hace convalidable esa misma unidad de competencia con el módulo profesional 1689."
+        },
+        {
+          "motiu": "familia_nivell",
+          "detall": "Misma familia profesional (Servicios Socioculturales y a la Comunidad) y mismo nivel (2)."
+        }
+      ]
+    },
+    {
+      "retirat": "MF2009_2",
+      "tipus": "deduit",
+      "substituts": [
+        "SSC_B_1686"
+      ],
+      "certificat": "SSCI0312",
+      "motius": [
+        {
+          "motiu": "competencia",
+          "detall": "MF2009_2 está asociado a la unidad de competencia UC2009_2 (Real Decreto 990/2013, anexo II); el anexo IV A) del Real Decreto 533/2025, de 24 de junio, hace convalidable esa misma unidad de competencia con el módulo profesional 1686."
+        },
+        {
+          "motiu": "familia_nivell",
+          "detall": "Misma familia profesional (Servicios Socioculturales y a la Comunidad) y mismo nivel (2)."
+        }
+      ]
+    },
+    {
+      "retirat": "MF2010_2",
+      "tipus": "deduit",
+      "substituts": [
+        "SSC_B_1687"
+      ],
+      "certificat": "SSCI0312",
+      "motius": [
+        {
+          "motiu": "competencia",
+          "detall": "MF2010_2 está asociado a la unidad de competencia UC2010_2 (Real Decreto 990/2013, anexo II); el anexo IV A) del Real Decreto 533/2025, de 24 de junio, hace convalidable esa misma unidad de competencia con el módulo profesional 1687."
+        },
+        {
+          "motiu": "familia_nivell",
+          "detall": "Misma familia profesional (Servicios Socioculturales y a la Comunidad) y mismo nivel (2)."
+        }
+      ]
+    },
+    {
+      "retirat": "MF2011_2",
+      "tipus": "deduit",
+      "substituts": [
+        "SSC_B_1692"
+      ],
+      "certificat": "SSCI0412",
+      "motius": [
+        {
+          "motiu": "competencia",
+          "detall": "MF2011_2 está asociado a la unidad de competencia UC2011_2 (Real Decreto 990/2013, anexo III); el anexo IV A) del Real Decreto 533/2025, de 24 de junio, hace convalidable esa misma unidad de competencia con el módulo profesional 1692."
+        },
+        {
+          "motiu": "familia_nivell",
+          "detall": "Misma familia profesional (Servicios Socioculturales y a la Comunidad) y mismo nivel (2)."
+        }
+      ]
+    },
+    {
+      "retirat": "MF2012_2",
+      "tipus": "deduit",
+      "substituts": [
+        "SSC_B_1736"
+      ],
+      "certificat": "SSCI0412",
+      "motius": [
+        {
+          "motiu": "competencia",
+          "detall": "MF2012_2 está asociado a la unidad de competencia UC2012_2 (Real Decreto 990/2013, anexo III); el anexo IV A) del Real Decreto 533/2025, de 24 de junio, hace convalidable esa misma unidad de competencia con el módulo profesional 1736."
+        },
+        {
+          "motiu": "familia_nivell",
+          "detall": "Misma familia profesional (Servicios Socioculturales y a la Comunidad) y mismo nivel (2)."
+        }
+      ]
+    },
+    {
+      "retirat": "MF2013_2",
+      "tipus": "deduit",
+      "substituts": [
+        "SSC_B_1688"
+      ],
+      "certificat": "SSCI0412",
+      "motius": [
+        {
+          "motiu": "competencia",
+          "detall": "MF2013_2 está asociado a la unidad de competencia UC2013_2 (Real Decreto 990/2013, anexo III); el anexo IV A) del Real Decreto 533/2025, de 24 de junio, hace convalidable esa misma unidad de competencia con el módulo profesional 1688."
+        },
+        {
+          "motiu": "familia_nivell",
+          "detall": "Misma familia profesional (Servicios Socioculturales y a la Comunidad) y mismo nivel (2)."
+        }
+      ]
+    },
+    {
+      "retirat": "MF2014_2",
+      "tipus": "deduit",
+      "substituts": [
+        "SSC_B_1690"
+      ],
+      "certificat": "SSCI0412",
+      "motius": [
+        {
+          "motiu": "competencia",
+          "detall": "MF2014_2 está asociado a la unidad de competencia UC2014_2 (Real Decreto 990/2013, anexo III); el anexo IV A) del Real Decreto 533/2025, de 24 de junio, hace convalidable esa misma unidad de competencia con el módulo profesional 1690."
+        },
+        {
+          "motiu": "familia_nivell",
+          "detall": "Misma familia profesional (Servicios Socioculturales y a la Comunidad) y mismo nivel (2)."
+        }
+      ]
+    },
+    {
+      "retirat": "MF2015_2",
+      "tipus": "deduit",
+      "substituts": [
+        "SSC_B_1690"
+      ],
+      "certificat": "SSCI0412",
+      "motius": [
+        {
+          "motiu": "competencia",
+          "detall": "MF2015_2 está asociado a la unidad de competencia UC2015_2 (Real Decreto 990/2013, anexo III); el anexo IV A) del Real Decreto 533/2025, de 24 de junio, hace convalidable esa misma unidad de competencia con el módulo profesional 1690."
+        },
+        {
+          "motiu": "familia_nivell",
+          "detall": "Misma familia profesional (Servicios Socioculturales y a la Comunidad) y mismo nivel (2)."
+        }
+      ]
+    },
+    {
+      "retirat": "MF1018_2",
+      "tipus": "deduit",
+      "substituts": [
+        "SSC_B_1878",
+        "SSC_B_1879"
+      ],
+      "certificat": "SSCS0208",
+      "motius": [
+        {
+          "motiu": "competencia",
+          "detall": "El certificado SSCS0208 (Real Decreto 1379/2008), del que formaba parte MF1018_2, incluye la unidad de competencia UC1018_2; el anexo VI A) del Real Decreto 1012/2026, de 19 de noviembre, hace convalidable el estándar ECP1018_2, con el mismo número, con los módulos profesionales 1878 y 1879."
+        },
+        {
+          "motiu": "familia_nivell",
+          "detall": "Misma familia profesional (Servicios Socioculturales y a la Comunidad) y mismo nivel (2)."
+        },
+        {
+          "motiu": "mateix_interval",
+          "detall": "Los módulos SSC_B_1878 y SSC_B_1879 aparecen en el catálogo el 26/11/2026 y MF1018_2 ya no está el 29/11/2026."
+        }
+      ]
+    },
+    {
+      "retirat": "MF0249_2",
+      "tipus": "cap",
+      "certificat": "SSCS0108"
+    },
+    {
+      "retirat": "MF0250_2",
+      "tipus": "cap",
+      "certificat": "SSCS0108"
+    },
+    {
+      "retirat": "MF0251_2",
+      "tipus": "cap",
+      "certificat": "SSCS0108"
+    },
+    {
+      "retirat": "MF1016_2",
+      "tipus": "cap",
+      "certificat": "SSCS0208"
+    },
+    {
+      "retirat": "MF1017_2",
+      "tipus": "cap",
+      "certificat": "SSCS0208"
+    },
+    {
+      "retirat": "MF1019_2",
+      "tipus": "cap",
+      "certificat": "SSCS0208"
+    },
+    {
+      "retirat": "MF0078_2",
+      "tipus": "cap",
+      "certificat": "SEAG0110"
+    },
+    {
+      "retirat": "MF0079_2",
+      "tipus": "cap",
+      "certificat": "SEAG0110"
+    },
+    {
+      "retirat": "MF1610_2",
+      "tipus": "cap",
+      "certificat": "SEAG0212"
+    },
+    {
+      "retirat": "MF1611_2",
+      "tipus": "cap",
+      "certificat": "SEAG0212"
+    },
+    {
+      "retirat": "MF1612_2",
+      "tipus": "cap",
+      "certificat": "SEAG0212"
+    },
+    {
+      "retirat": "MF0099_2",
+      "tipus": "cap",
+      "certificat": "FMEC0110"
+    },
+    {
+      "retirat": "MF0100_2",
+      "tipus": "cap",
+      "certificat": "FMEC0110"
+    },
+    {
+      "retirat": "MF0098_2",
+      "tipus": "cap",
+      "certificat": "FMEC0210"
+    },
+    {
+      "retirat": "MF0101_2",
+      "tipus": "cap",
+      "certificat": "FMEC0210"
+    },
+    {
+      "retirat": "UF0119",
+      "tipus": "cap",
+      "moduls": [
+        "MF0249_2"
+      ]
+    },
+    {
+      "retirat": "UF0120",
+      "tipus": "cap",
+      "moduls": [
+        "MF0249_2"
+      ]
+    },
+    {
+      "retirat": "UF0121",
+      "tipus": "cap",
+      "moduls": [
+        "MF0249_2"
+      ]
+    },
+    {
+      "retirat": "UF0122",
+      "tipus": "cap",
+      "moduls": [
+        "MF0250_2"
+      ]
+    },
+    {
+      "retirat": "UF0123",
+      "tipus": "cap",
+      "moduls": [
+        "MF0250_2"
+      ]
+    },
+    {
+      "retirat": "UF0124",
+      "tipus": "cap",
+      "moduls": [
+        "MF0250_2"
+      ]
+    },
+    {
+      "retirat": "UF0125",
+      "tipus": "cap",
+      "moduls": [
+        "MF0251_2"
+      ]
+    },
+    {
+      "retirat": "UF0126",
+      "tipus": "cap",
+      "moduls": [
+        "MF0251_2"
+      ]
+    },
+    {
+      "retirat": "UF0127",
+      "tipus": "cap",
+      "moduls": [
+        "MF1016_2"
+      ]
+    },
+    {
+      "retirat": "UF0128",
+      "tipus": "cap",
+      "moduls": [
+        "MF1016_2"
+      ]
+    },
+    {
+      "retirat": "UF0129",
+      "tipus": "cap",
+      "moduls": [
+        "MF1019_2"
+      ]
+    },
+    {
+      "retirat": "UF0130",
+      "tipus": "cap",
+      "moduls": [
+        "MF1019_2"
+      ]
+    },
+    {
+      "retirat": "UF0131",
+      "tipus": "cap",
+      "moduls": [
+        "MF1019_2"
+      ]
+    },
+    {
+      "retirat": "UF1474",
+      "tipus": "cap",
+      "moduls": [
+        "MF1877_2"
+      ]
+    },
+    {
+      "retirat": "UF1475",
+      "tipus": "cap",
+      "moduls": [
+        "MF1877_2"
+      ]
+    },
+    {
+      "retirat": "UF1476",
+      "tipus": "cap",
+      "moduls": [
+        "MF1877_2"
+      ]
+    },
+    {
+      "retirat": "UF1478",
+      "tipus": "cap",
+      "moduls": [
+        "MF1878_2"
+      ]
+    },
+    {
+      "retirat": "UF1479",
+      "tipus": "cap",
+      "moduls": [
+        "MF1878_2"
+      ]
+    },
+    {
+      "retirat": "UF1480",
+      "tipus": "cap",
+      "moduls": [
+        "MF1878_2"
+      ]
+    },
+    {
+      "retirat": "UF1503",
+      "tipus": "cap",
+      "moduls": [
+        "MF0078_2"
+      ]
+    },
+    {
+      "retirat": "UF1504",
+      "tipus": "cap",
+      "moduls": [
+        "MF0078_2"
+      ]
+    },
+    {
+      "retirat": "UF1505",
+      "tipus": "cap",
+      "moduls": [
+        "MF0079_2"
+      ]
+    },
+    {
+      "retirat": "UF1506",
+      "tipus": "cap",
+      "moduls": [
+        "MF0079_2"
+      ]
+    },
+    {
+      "retirat": "UF1622",
+      "tipus": "cap",
+      "moduls": [
+        "MF0098_2",
+        "MF0099_2",
+        "MF0100_2",
+        "MF0101_2"
+      ]
+    },
+    {
+      "retirat": "UF1623",
+      "tipus": "cap",
+      "moduls": [
+        "MF0099_2"
+      ]
+    },
+    {
+      "retirat": "UF1624",
+      "tipus": "cap",
+      "moduls": [
+        "MF0099_2"
+      ]
+    },
+    {
+      "retirat": "UF1625",
+      "tipus": "cap",
+      "moduls": [
+        "MF0099_2"
+      ]
+    },
+    {
+      "retirat": "UF1626",
+      "tipus": "cap",
+      "moduls": [
+        "MF0100_2"
+      ]
+    },
+    {
+      "retirat": "UF1627",
+      "tipus": "cap",
+      "moduls": [
+        "MF0100_2"
+      ]
+    },
+    {
+      "retirat": "UF1628",
+      "tipus": "cap",
+      "moduls": [
+        "MF0100_2"
+      ]
+    },
+    {
+      "retirat": "UF1640",
+      "tipus": "cap",
+      "moduls": [
+        "MF0098_2",
+        "MF0099_2",
+        "MF0100_2"
+      ]
+    },
+    {
+      "retirat": "UF1645",
+      "tipus": "cap",
+      "moduls": [
+        "MF1444_3"
+      ]
+    },
+    {
+      "retirat": "UF1646",
+      "tipus": "cap",
+      "moduls": [
+        "MF1444_3"
+      ]
+    },
+    {
+      "retirat": "UF1672",
+      "tipus": "cap",
+      "moduls": [
+        "MF0098_2"
+      ]
+    },
+    {
+      "retirat": "UF1673",
+      "tipus": "cap",
+      "moduls": [
+        "MF0101_2"
+      ]
+    },
+    {
+      "retirat": "UF1674",
+      "tipus": "cap",
+      "moduls": [
+        "MF0101_2"
+      ]
+    },
+    {
+      "retirat": "UF1675",
+      "tipus": "cap",
+      "moduls": [
+        "MF0101_2"
+      ]
+    },
+    {
+      "retirat": "UF1676",
+      "tipus": "cap",
+      "moduls": [
+        "MF0101_2"
+      ]
+    },
+    {
+      "retirat": "UF2402",
+      "tipus": "cap",
+      "moduls": [
+        "MF1611_2"
+      ]
+    },
+    {
+      "retirat": "UF2403",
+      "tipus": "cap",
+      "moduls": [
+        "MF1611_2"
+      ]
+    }
+  ]
+}

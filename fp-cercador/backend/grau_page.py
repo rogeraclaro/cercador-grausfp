@@ -524,6 +524,115 @@ def render_grau(rec: dict, ctx: dict, site_url: str) -> str:
 
 
 # ---------------------------------------------------------------------------
+# Pla 108 — Grau retirat del catàleg (410)
+# ---------------------------------------------------------------------------
+
+_RETIRAT_CSS = """
+    .badge-gone { display: inline-block; font-size: var(--fs-label); font-weight: 700; padding: 2px 6px;
+      border-radius: 3px; background: var(--amber-bg); color: var(--amber-ink); white-space: nowrap; }
+    .cita { margin: 8px 0 12px; padding: 10px 14px; border-left: 3px solid var(--border);
+      background: var(--white); font-size: var(--fs-small); line-height: 1.6; max-width: 75ch; }
+    .deduit { margin: 8px 0 16px; padding: 12px 16px; border: 1px dashed var(--warm); border-radius: 4px;
+      max-width: 75ch; }
+    .deduit p { line-height: 1.6; color: var(--ink-soft); margin-bottom: 8px; }
+    .deduit .list { margin: 6px 0 10px; }
+    .deduit .motius li { list-style: disc; margin-left: 18px; font-size: var(--fs-small); }
+"""
+
+_BOE = 'https://www.boe.es/buscar/doc.php?id='
+
+
+def _retirat_node_li(node: dict) -> str:
+    """Enllaç a un altre grau (vigent o també retirat)."""
+    gone = ' <span class="badge-gone">Retirado</span>' if node.get('retirat') else ''
+    return (f'<li><a href="{_e(grau_path(node["ref"]))}">{_e(node.get("denominacion"))}</a>'
+            f'<span class="g">Grado {_e(node.get("grado"))} · {_e(node["ref"])}</span>{gone}</li>')
+
+
+def _norma_html(norma: str, on: str, font: str) -> str:
+    return (f'el <a href="{_e(_BOE + font)}" rel="noopener">{_e(norma)}</a> ({_e(on)})')
+
+
+def render_retirat(info: dict, site_url: str, familia_prefix: str | None = None) -> str:
+    """
+    Pàgina d'un grau que el ministeri ha tret del catàleg (es serveix amb 410 i noindex).
+    info: graus_retirats.info(). Un substitut oficial es diu amb les paraules de la norma
+    («equivale a») i la cita literal; un deduït, després de dir que no hem trobat cap norma,
+    com a «podría ser» amb els motius. Sense cap substitut no s'enllaça cap grau.
+    """
+    grado = info.get('grado')
+    den = info.get('denominacion') or info['ref']
+    familia = info.get('familia')
+    title = f'{den} — Grado {grado} retirado del catálogo | GrausFP'
+    vist, absent = _fmt_date(info.get('vist_per_ultim_cop')), _fmt_date(info.get('absent_des_de'))
+    estat = 'Este grado ya no está en el catálogo oficial del ministerio.'
+    if vist and absent:
+        estat += f' Lo vimos en el catálogo por última vez el {vist} y ya no estaba el {absent}.'
+
+    crumbs = [('GrausFP', '/index.html'), ('Familias profesionales', '/families')]
+    if familia:
+        crumbs.append((familia, f'/familia/{_q(familia_prefix)}' if familia_prefix else None))
+    tags = [f'<span class="tag">Grado {_e(grado)}</span>']
+    nivel = nivel_label(info)
+    if nivel:
+        tags.append(f'<span class="tag">{_e(nivel)}</span>')
+    if familia:
+        tags.append(f'<span class="tag">{_e(familia)}</span>')
+    if info.get('codigo'):
+        tags.append(f'<span class="tag tag-code">{_e(info["codigo"])}</span>')
+    tags.append('<span class="badge-gone">Retirado del catálogo</span>')
+
+    body = _crumbs(crumbs)
+    body += (f'  <div class="hero">\n    <p class="eyebrow">Grado {_e(grado)} · {_e(GRADO_NOM.get(grado, ""))}</p>\n'
+             f'    <h1>{_e(den)}</h1>\n    <div class="tags">{"".join(tags)}</div>\n  </div>\n\n')
+    body += f'  <main class="content" lang="es">\n    <p class="lead">{_e(estat)}</p>\n'
+
+    subs = ''.join(_retirat_node_li(n) for n in info.get('substituts') or [])
+    if info.get('tipus') == 'oficial':
+        body += ('\n    <section><h2>Grado equivalente</h2>'
+                 f'<p>Según {_norma_html(info["norma"], info["on"], info["font"])}, equivale a:</p>'
+                 f'<ul class="list">{subs}</ul>'
+                 f'<blockquote class="cita">«{_e(info["cita"])}»</blockquote></section>')
+    elif info.get('tipus') == 'deduit':
+        motius = ''.join(f'<li>{_e(m["detall"])}</li>' for m in info.get('motius') or [])
+        posible = 'podría ser este grado' if len(info['substituts']) == 1 else 'podría ser alguno de estos grados'
+        body += ('\n    <section><h2>¿Qué grado lo sustituye?</h2><div class="deduit">'
+                 '<p>No hemos encontrado ninguna norma que diga qué grado lo sustituye.</p>'
+                 f'<p><strong>Deducción nuestra</strong>: {posible}</p><ul class="list">{subs}</ul>'
+                 f'<p>porque:</p><ul class="motius">{motius}</ul></div></section>')
+
+    cert = info.get('certificat')
+    if cert:
+        eq = cert.get('equivalent')
+        eq_html = f'<ul class="list">{_retirat_node_li(eq)}</ul>' if eq else ''
+        body += ('\n    <section><h2>El certificado del que formaba parte</h2>'
+                 f'<p>Formaba parte del certificado de profesionalidad {_e(cert["codigo"])} '
+                 f'«{_e(cert["denominacion"])}», que ya está derogado. Según '
+                 f'{_norma_html(cert["norma"], cert["on"], cert["font"])}, ese certificado equivale a:</p>'
+                 f'{eq_html}<blockquote class="cita">«{_e(cert["cita"])}»</blockquote></section>')
+
+    if info.get('moduls'):
+        lis = ''.join(_retirat_node_li(n) for n in info['moduls'])
+        body += ('\n    <section><h2>Formaba parte de</h2>'
+                 f'<ul class="list">{lis}</ul></section>')
+
+    if info.get('tipus') == 'cap' and not cert and not info.get('moduls'):
+        body += '\n    <p>No sabemos de ningún grado que lo sustituya.</p>'
+    btns = []
+    if familia:
+        btns.append('<a class="btn" href="' + _e(f'/index.html?familia={quote(familia, safe="")}&grado={_q(grado or "")}')
+                    + f'">Grados {_e(grado)} de {_e(familia)}</a>')
+    btns.append('<a class="btn" href="/index.html">Ir al buscador</a>')
+    body += f'\n    <div class="btns">{"".join(btns)}</div>'
+    body += ('\n    <p class="src">Datos oficiales del Ministerio de Educación, Formación Profesional y '
+             'Deportes (todofp.es) y del Boletín Oficial del Estado. '
+             '<a href="/fonts.html#retirats">Cómo tratamos los grados retirados</a>.</p>')
+    body += '\n  </main>'
+    return _shell(title=title, description=estat, canonical=None, body=body, site_url=site_url,
+                  head_extra=f'<style>{_RETIRAT_CSS}  </style>', noindex=True)
+
+
+# ---------------------------------------------------------------------------
 # Famílies
 # ---------------------------------------------------------------------------
 
