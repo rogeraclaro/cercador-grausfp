@@ -117,6 +117,7 @@ amb quins prerequisits i quins passos manuals calen al servidor.
 | 101 | Pàgina pública per especialitat SEPE (`/especialitat/<codi>`), amb `noindex` si no té programa llegit | P2 | L | 096, 099, 100 | TODO |
 | 102 | Favorits, alertes (cursos a Catalunya i entitats noves) i exportació CSV per a les especialitats SEPE | P3 | M | 096 (099 per a l'alerta d'entitats) | TODO |
 | 103 | Cerca per ocupació amb especialitats SEPE i prova dels «graus relacionats» (decidir amb números) | P3 | S–M | 100 | DONE 2026-11-30 (part 1 desplegada; «graus relacionats» descartats) |
+| 108 | Graus retirats del catàleg: pàgina pròpia (410) en lloc del 404 i enllaç al substitut només si una norma el cita | P2 | M | 077 | TODO |
 | 104 | Investigació: fonts de cursos programats fora de Catalunya (SEPE–FUNDAE, comunitats grans) | P3 | S | — | TODO |
 | 105 | Aula virtual i tutoria presencial a les especialitats SEPE: dada del catàleg, filtre de modalitat de 4 opcions, etiqueta, cercador per nom al panell d'entitats | P1 | M | 096, 097, 099 | DONE i desplegat el 2026-11-26 (prod `bb2f6b8` + `sepe_especs.json` copiat al VPS) |
 
