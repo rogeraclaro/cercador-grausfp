@@ -7,7 +7,8 @@ Executable per un agent sense context.
 
 - El catàleg es copia del ministeri a cada refresc setmanal (`backend/scrapers/pipeline.py`). Quan el
   ministeri treu un grau, desapareix de `ofertes.json` i de tot arreu.
-- Cas real del refresc del 2026-11-29 (comparant `ofertes.json` del VPS amb una còpia del 2026-11-26):
+- Cas real (comparant `ofertes.json` del VPS, refresc del 2026-11-29, amb una còpia local del catàleg del
+  **2026-11-08**; entremig hi ha hagut els refrescos del 15-11 i del 29-11, i el del 22-11 va fallar):
   - Han desaparegut 2 C (`SSCS0108`, `SSCS0208`), 31 B (`MF0078_2`, `MF0079_2`, `MF0098_2`–`MF0101_2`,
     `MF0249_2`–`MF0251_2`, `MF1016_2`–`MF1019_2`, `MF1442_3`–`MF1446_3`, `MF1610_2`–`MF1612_2`,
     `MF1877_2`, `MF1878_2`, `MF2008_2`–`MF2015_2`) i ~70 A.
@@ -39,7 +40,10 @@ Executable per un agent sense context.
 ## Què s'ha de fer
 
 0. **Investigació (s'atura amb un informe a `plans/outputs/graus-retirats-<data>.md`).**
-   - Per a cada C i B retirat el 2026-11-29, buscar la norma que el deroga i, si n'hi ha, la que diu
+   - **Datar la retirada:** entre el 08-11 i el 29-11 no se sap en quin refresc. Mirar si al VPS en queda
+     rastre (registres del servei, `history.py` / observatori, correus d'alertes de baixa). Si no se'n
+     pot saber la data, la pàgina dirà «comprovat el 29-11-2026», no una data de retirada.
+   - Per a cada C i B retirat, buscar la norma que el deroga i, si n'hi ha, la que diu
      quin el substitueix. Fonts per ordre: BOE (reial decret del certificat nou: disposicions
      derogatòria, transitòries i addicionals; annexos d'equivalències), fitxa de todofp del grau nou,
      pàgina d'audiència del ministeri (només com a pista, no com a font: un projecte no és norma).
@@ -51,12 +55,14 @@ Executable per un agent sense context.
 1. **Registre de graus retirats (dades).** El pipeline, en escriure un `ofertes.json` nou, compara amb
    l'anterior (ja es llegeix a `pipeline.py` per a `check_catalog_plausible`) i afegeix a
    `backend/data/graus_retirats.json` cada `ref` que desapareix:
-   `{ref: {registre: <l'últim registre tal com era>, retirat: "2026-11-29"}}`. Si un `ref` torna a
+   `{ref: {registre: <l'últim registre tal com era>, vist_per_ultim_cop: "…", absent_des_de: "…"}}`
+   (data de l'últim refresc on hi era i del primer on ja no hi era). Si un `ref` torna a
    aparèixer, se'n treu. No fatal (com els altres passos del pipeline).
-   - **Sembrar-lo** amb els retirats del 2026-11-29: el VPS ja no té el catàleg anterior, però el Mac
-     del propietari en té una còpia del 2026-11-26 a `backend/data/ofertes.json.bak-20261126` (feta
-     expressament el 2026-11-30; **no esborrar-la**). Script d'un sol ús
-     (`scripts/seed_graus_retirats.py <ofertes_vell> <ofertes_nou>`), amb data `2026-11-29`.
+   - **Sembrar-lo** amb els retirats entre el 08-11 i el 29-11: el VPS ja no té el catàleg anterior, però
+     el Mac del propietari en té una còpia del 2026-11-08 a `backend/data/ofertes.json.bak-20261108`
+     (feta expressament el 2026-11-30; **no esborrar-la**). Script d'un sol ús
+     (`scripts/seed_graus_retirats.py <ofertes_vell> <ofertes_nou>`), amb `vist_per_ultim_cop:
+     2026-11-08` i `absent_des_de: 2026-11-29` si el pas 0 no en troba una data més precisa.
    - Si `check_catalog_plausible` atura el refresc, no s'hi escriu res.
 
 2. **Substituts (fitxer versionat i curat a mà).** `backend/graus_substituts.json`:
@@ -67,8 +73,8 @@ Executable per un agent sense context.
 
 3. **`/grau/<ref>` d'un grau retirat.** En lloc del 404, una pàgina amb codi **410 Gone** (Google la
    treu de l'índex més de pressa que un 404 i no la reintenta), `noindex`, amb:
-   - el nom i el codi tal com eren, i «Aquest grau ja no és al catàleg del ministeri des del
-     29-11-2026»;
+   - el nom i el codi tal com eren, i «Aquest grau ja no és al catàleg del ministeri» amb la data
+     que se'n sàpiga de debò (`absent_des_de`; si és aproximada, «comprovat el …»);
    - si hi ha substitut a `graus_substituts.json`: «Segons [norma, disposició], el substitueix:» i
      l'enllaç a `/grau/<ref nou>`, amb la cita al costat o desplegable;
    - si no n'hi ha: cap enllaç a cap grau, i un enllaç al cercador amb la família.
@@ -104,4 +110,4 @@ Executable per un agent sense context.
 ## Fora d'abast
 
 - Deduir substituts per nom, família o codi (prohibit per la regla del propietari).
-- Recuperar retirats anteriors al 2026-11-26: no en tenim cap còpia del catàleg.
+- Recuperar retirats anteriors al 2026-11-08: no en tenim cap còpia del catàleg.
