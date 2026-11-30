@@ -2622,6 +2622,48 @@ def _norm_ocup(s: str) -> str:
     return _re_ocup.sub(r'\s+', ' ', s).strip()
 
 
+_sepe_ocup_cache: dict = {"key": None, "index": None}
+
+
+def _sepe_ocup_index() -> dict:
+    """Pla 103: {ocupació normalitzada: {"nom": nom del SEPE, "codis": [especialitat]}} de les ocupacions
+    que el SEPE informa a cada programa (sepe_programes.json, pla 100). Cache per mtime."""
+    key = os.path.getmtime(SEPE_PROGRAMES_PATH) if os.path.exists(SEPE_PROGRAMES_PATH) else None
+    if _sepe_ocup_cache["key"] == key and _sepe_ocup_cache["index"] is not None:
+        return _sepe_ocup_cache["index"]
+    index: dict = {}
+    for codi, entry in _get_sepe_programes().items():
+        for ocup in (entry.get('ocupacions') or []) if isinstance(entry, dict) else []:
+            nom = ocup.get('nom') if isinstance(ocup, dict) else None
+            if not nom:
+                continue
+            item = index.setdefault(_norm_ocup(nom), {'nom': nom, 'codis': []})
+            if codi not in item['codis']:
+                item['codis'].append(codi)
+    _sepe_ocup_cache.update(key=key, index=index)
+    return index
+
+
+def _sepe_per_ocupacio(compiled_groups: list) -> list[dict]:
+    """Pla 103: especialitats del catàleg SEPE amb alguna ocupació que casa amb la cerca (mateixa regla
+    que els graus). Camps compactes com /api/sepe/especialitats (c, t, tm, tca, h, m) + `ocupacions`."""
+    by_codi = {e['c']: e for e in _sepe_llista()['especialitats']}
+    found: dict = {}
+    for norm, item in _sepe_ocup_index().items():
+        if all(any(p.search(norm) for p in grp) for grp in compiled_groups):
+            for codi in item['codis']:
+                if codi in by_codi:
+                    nom = item['nom']
+                    found.setdefault(codi, []).append(titols.display_title(nom) if nom == nom.upper() else nom)
+    out = []
+    for codi, ocups in found.items():
+        e = by_codi[codi]
+        out.append({'c': codi, 't': e['t'], 'tm': e['tm'], 'tca': e['tca'], 'h': e['h'], 'm': e['m'],
+                    'ocupacions': sorted(ocups, key=str.lower)})
+    out.sort(key=lambda r: (-len(r['ocupacions']), (r['tm'] or r['t'] or '').lower()))
+    return out
+
+
 @app.route('/api/ocupaciones')
 def api_ocupaciones():
     """F6: cerca de graus per ocupació/sortida professional (castellà).
@@ -2630,14 +2672,16 @@ def api_ocupaciones():
       → {"query": "soldador", "n": 8, "resultados": [
             {"grado": "C", "codigo": "FMEC0110", "id": 123,
              "denominacion": "...", "familia": "...", "ficha_url": null,
-             "ocupaciones": ["Soldadores por TIG", ...]}, ...]}
+             "ocupaciones": ["Soldadores por TIG", ...]}, ...],
+          "sepe": [{"c": "FMEC0110", "t": "...", "tm": "...", "tca": "...", "h": 640, "m": "...",
+                    "ocupacions": ["Soldadores por arco eléctrico", ...]}, ...]}   (Pla 103)
     """
     q = request.args.get('q', '')
     q = q[:200]
     # Cada token compila regex i recorre tot l'índex: se'n limita el nombre.
     tokens = [t for t in _norm_ocup(q).split() if len(t) >= 2][:8]
     if not tokens:
-        return jsonify({'query': q, 'n': 0, 'resultados': []})
+        return jsonify({'query': q, 'n': 0, 'resultados': [], 'sepe': []})
 
     entries = _get_ocupaciones()
     # Match per paraula completa: cada token ha de ser una paraula del 'norm'.
@@ -2662,7 +2706,9 @@ def api_ocupaciones():
             g['ocupaciones'].append(e['ocupacio'])
 
     resultados = sorted(grouped.values(), key=lambda g: -len(g['ocupaciones']))
-    return jsonify({'query': q, 'n': len(resultados), 'resultados': resultados})
+    # Pla 103: també les especialitats del SEPE amb aquesta ocupació (bloc a part a la interfície)
+    return jsonify({'query': q, 'n': len(resultados), 'resultados': resultados,
+                    'sepe': _sepe_per_ocupacio(compiled_groups)})
 
 
 @app.route('/api/a-loe-pares')

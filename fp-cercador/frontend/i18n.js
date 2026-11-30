@@ -782,6 +782,12 @@
       'ocup.veure.cercador': 'Veure al cercador',
       'ocup.fitxa': 'Fitxa',
       'ocup.wall.msg': 'Registra\'t per veure tots els graus i triar la vista.',
+      // Pla 103: especialitats SEPE al mode ocupació
+      'ocup.sepe.h': 'Especialitats SEPE relacionades ({n})',
+      'ocup.sepe.note': 'Només les especialitats amb ocupacions informades pel SEPE al seu programa. Moltes especialitats (sobretot les «PO») no en tenen cap i no surten aquí.',
+      'ocup.sepe.hores': '{n} h',
+      'ocup.sepe.wall': 'Registra\'t per veure totes les especialitats SEPE relacionades.',
+      'ocup.sepe.more': 'Mostra-les totes ({n})',
 
 
       /* ── fonts.html ── */
@@ -2180,6 +2186,11 @@
       'ocup.veure.cercador': 'Ver en el buscador',
       'ocup.fitxa': 'Ficha',
       'ocup.wall.msg': 'Regístrate para ver todos los grados y elegir la vista.',
+      'ocup.sepe.h': 'Especialidades SEPE relacionadas ({n})',
+      'ocup.sepe.note': 'Solo las especialidades con ocupaciones informadas por el SEPE en su programa. Muchas especialidades (sobre todo las «PO») no tienen ninguna y no aparecen aquí.',
+      'ocup.sepe.hores': '{n} h',
+      'ocup.sepe.wall': 'Regístrate para ver todas las especialidades SEPE relacionadas.',
+      'ocup.sepe.more': 'Mostrarlas todas ({n})',
 
 
       /* ── fonts.html ── */

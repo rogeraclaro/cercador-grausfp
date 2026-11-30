@@ -707,6 +707,22 @@
     }
 
     /* ── Targetes d'ocupació ── */
+    /* Pla 103: bloc d'especialitats SEPE al mode ocupació */
+    .ocup-sepe-h {
+      margin: 24px 0 4px;
+      font-size: var(--fs-title);
+    }
+
+    .ocup-sepe-meta {
+      margin: 0 0 8px;
+      font-size: var(--fs-small);
+      color: var(--warm);
+    }
+
+    .ocup-sepe-more {
+      margin-top: 8px;
+    }
+
     .ocup-results {
       padding: 24px 48px;
     }
@@ -719,7 +735,8 @@
       background: var(--white);
     }
 
-    .ocup-card h2 {
+    .ocup-card h2,
+    .ocup-card h3 {
       font-size: var(--fs-lead);
       font-weight: 600;
       color: var(--dark);
@@ -2524,7 +2541,7 @@
     }
   </style>
 
-  <script src="i18n.js?v=20261207"></script>
+  <script src="i18n.js?v=20261208"></script>
   <script src="auth.js?v=20261117b"></script>
   <script src="held.js?v=1"></script>
   <script src="ics.js?v=1"></script>
@@ -2656,6 +2673,8 @@
         ocupQuery: '',
         caEs: null,           // taules d'expansió CA→ES (/api/ca-es-terms); null = cerca només literal
         ocupResults: [],            // resultados de /api/ocupaciones
+        ocupSepe: [],               // Pla 103: especialitats SEPE amb l'ocupació cercada (camp sepe)
+        ocupSepeAll: false,         // Pla 103: mostrar-les totes en lloc de les 10 primeres
         ocupResultsFor: '',         // Pla 098: la cerca a què corresponen els ocupResults
         ocupLoading: false,
         ocupTimer: null,
@@ -4562,15 +4581,22 @@
           // Només compta l'última cerca: una resposta lenta d'una d'anterior es descarta.
           const seq = this._ocupSeq = (this._ocupSeq || 0) + 1;
           this.currentPage = 1;
-          if (!q) { this.ocupResults = []; this.ocupLoading = false; return; }
+          this.ocupSepeAll = false;
+          if (!q) { this.ocupResults = []; this.ocupSepe = []; this.ocupLoading = false; return; }
           this.ocupLoading = true;
           let results = [];
+          let sepe = [];
           try {
             const r = await fetch(API_BASE + '/api/ocupaciones?q=' + encodeURIComponent(q));
-            if (r.ok) results = (await r.json()).resultados || [];
+            if (r.ok) {
+              const body = await r.json();
+              results = body.resultados || [];
+              sepe = body.sepe || [];
+            }
           } catch (e) { }
           if (seq !== this._ocupSeq) return;
           this.ocupResults = results;
+          this.ocupSepe = sepe;
           this.ocupResultsFor = q;
           this.ocupLoading = false;
         },
@@ -4592,6 +4618,19 @@
 
         ocupHasWall() {
           return !this.loggedIn && this.ocupResults.length > 3;
+        },
+
+        // Pla 103: mateix mur per als anònims que els graus (3 i prou); els registrats en veuen 10 i un botó.
+        ocupSepeVisible() {
+          if (!this.loggedIn) return this.ocupSepe.slice(0, 3);
+          return this.ocupSepeAll ? this.ocupSepe : this.ocupSepe.slice(0, 10);
+        },
+
+        veureSepe(s) {
+          this.searchMode = 'nom';
+          this.filterGrado = 'SEPE';
+          this.search = s.c;
+          this.resetPage();
         },
 
         veureAlCercador(g) {
@@ -6049,10 +6088,46 @@
             <span x-text="t('ocup.wall.msg')"></span>
           </div>
         </template>
-        <template x-if="ocupQuery.trim() && !ocupLoading && ocupResults.length === 0">
+        <template x-if="ocupQuery.trim() && !ocupLoading && ocupResults.length === 0 && ocupSepe.length === 0">
           <div class="empty" x-text="t('ocupacions.empty', {q: ocupQuery.trim()})"></div>
         </template>
       </div>
+    </template>
+
+    <!-- Pla 103 — Especialitats SEPE amb l'ocupació cercada (sota els graus, en totes dues vistes) -->
+    <template x-if="state === 'ready' && searchMode === 'ocupacio' && ocupSepe.length > 0">
+      <section class="ocup-results ocup-sepe" aria-labelledby="ocup-sepe-h">
+        <h2 id="ocup-sepe-h" class="ocup-sepe-h" x-text="t('ocup.sepe.h', {n: ocupSepe.length})"></h2>
+        <p class="sepe-note" x-text="t('ocup.sepe.note')"></p>
+        <template x-for="s in ocupSepeVisible()" :key="s.c">
+          <div class="ocup-card">
+            <h3>
+              <span x-text="sepeTitol(s) + ' · ' + s.c"></span>
+              <span class="fpo-badge" :title="t('fpo.tooltip.formacioTreball')" x-text="t('sepe.badge')"></span>
+            </h3>
+            <p class="ocup-sepe-meta"
+              x-text="[s.h ? t('ocup.sepe.hores', {n: Math.round(s.h)}) : '', sepeComCursar(s)].filter(Boolean).join(' · ')"></p>
+            <div class="ocup-tags">
+              <template x-for="m in s.ocupacions" :key="m">
+                <span class="ocup-tag" x-text="m"></span>
+              </template>
+            </div>
+            <div class="ocup-actions">
+              <button class="ocup-btn" @click="veureSepe(s)" x-text="t('ocup.veure.cercador') + ' →'"></button>
+            </div>
+          </div>
+        </template>
+        <template x-if="!loggedIn && ocupSepe.length > 3">
+          <div class="ocup-wall" role="button" tabindex="0" @click="showCentresModal()"
+            @keydown.enter.prevent="showCentresModal()" @keydown.space.prevent="showCentresModal()">
+            <span x-text="t('ocup.sepe.wall')"></span>
+          </div>
+        </template>
+        <template x-if="loggedIn && !ocupSepeAll && ocupSepe.length > 10">
+          <button type="button" class="ocup-btn ocup-sepe-more" @click="ocupSepeAll = true"
+            x-text="t('ocup.sepe.more', {n: ocupSepe.length})"></button>
+        </template>
+      </section>
     </template>
 
     <!-- Pla 060 — Contingut del mode FPO -->
