@@ -116,7 +116,7 @@ amb quins prerequisits i quins passos manuals calen al servidor.
 | 100 | Descàrrega completa dels programes formatius i les ocupacions del SEPE (des de l'ordinador del propietari, amb validacions, informe i avís de repetició) | P2 | L | 096 | IN PROGRESS (codi desplegat `25f6b40`; descàrrega en marxa des del 2026-11-26 21:17, ~23 h; falta copiar `sepe_programes.json` al VPS) |
 | 101 | Pàgina pública per especialitat SEPE (`/especialitat/<codi>`), amb `noindex` si no té programa llegit | P2 | L | 096, 099, 100 | TODO |
 | 102 | Favorits, alertes (cursos a Catalunya i entitats noves) i exportació CSV per a les especialitats SEPE | P3 | M | 096 (099 per a l'alerta d'entitats) | TODO |
-| 103 | Cerca per ocupació amb especialitats SEPE i prova dels «graus relacionats» (decidir amb números) | P3 | S–M | 100 | TODO |
+| 103 | Cerca per ocupació amb especialitats SEPE i prova dels «graus relacionats» (decidir amb números) | P3 | S–M | 100 | DONE 2026-11-30 (part 1 desplegada; «graus relacionats» descartats) |
 | 104 | Investigació: fonts de cursos programats fora de Catalunya (SEPE–FUNDAE, comunitats grans) | P3 | S | — | TODO |
 | 105 | Aula virtual i tutoria presencial a les especialitats SEPE: dada del catàleg, filtre de modalitat de 4 opcions, etiqueta, cercador per nom al panell d'entitats | P1 | M | 096, 097, 099 | DONE i desplegat el 2026-11-26 (prod `bb2f6b8` + `sepe_especs.json` copiat al VPS) |
 
@@ -178,6 +178,10 @@ que es desplega. Vegeu el detall a `plans/instructions.md`:
 - **Migrar el frontend fora d'Alpine per complir la constraint literal**:
   descartat — el cost de reescriure index.html supera el benefici; en lloc
   d'això, el pla 012 documenta l'excepció i elimina el risc real (el CDN).
+- **«Graus relacionats» de les especialitats SEPE (pla 103, part 2)**: descartat pel
+  propietari el 2026-11-30. Creuant pel nom de l'ocupació, de 28 exemples només ~8 relacions eren
+  bones: el SEPE posa ocupacions molt genèriques que surten a graus de famílies diferents. Informe a
+  `plans/outputs/sepe-graus-relacionats-2026-11-30.md`.
 - **`pip-audit` / CVEs de dependències**: NO es va auditar (sense xarxa
   fiable per a l'audit al moment); les dependències són mainstream i poques.
   Queda com a tasca menor si es vol completar.

@@ -59,7 +59,7 @@ Executable per un agent sense context.
 
 - Índex i cerca amb un fixture petit; equivalències català–castellà; especialitat sense ocupacions.
 
-## Execució (2026-11-30, no desplegat)
+## Execució (2026-11-30, desplegat el mateix dia)
 
 - **Part 1 feta.** `/api/ocupaciones` retorna també `sepe`: especialitats del catàleg amb alguna
   ocupació del seu programa que casa amb la cerca, amb la mateixa regla (paraula completa, equivalències
@@ -73,5 +73,5 @@ Executable per un agent sense context.
 - Verificat al navegador (ca/es, 1280 i 375 px): `soldador` (5), `administrativo` (4), `programadores`
   (443, botó), vista de taula, mur i cerca sense resultats. Tests: `tests/test_ocupaciones_sepe.py` (7).
 - **Part 2: informe** a `plans/outputs/sepe-graus-relacionats-2026-11-30.md`
-  (`scripts/measure_sepe_graus_relacionats.py`). Pendent de la decisió del propietari; recomanació: no
-  fer el bloc «Graus relacionats».
+  (`scripts/measure_sepe_graus_relacionats.py`). **Descartat pel propietari el 2026-11-30**: no es fa el bloc
+  «Graus relacionats» (anotat a `plans/README.md`).
