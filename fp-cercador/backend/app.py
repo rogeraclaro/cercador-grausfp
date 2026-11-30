@@ -3220,7 +3220,7 @@ def graus_retirats_api():
         info = _retirat_info(ref)
         if not info:
             continue
-        item = {k: info.get(k) for k in ('denominacion', 'grado', 'familia', 'nivel', 'vist_per_ultim_cop',
+        item = {k: info.get(k) for k in ('denominacion', 'grado', 'codigo', 'familia', 'nivel', 'vist_per_ultim_cop',
                                          'absent_des_de', 'tipus', 'substituts', 'moduls')}
         if info['tipus'] == 'oficial':
             item.update(norma=info['norma'], on=info['on'], font=info['font'])

@@ -2541,9 +2541,10 @@
     }
   </style>
 
-  <script src="i18n.js?v=20261208"></script>
+  <script src="i18n.js?v=20261210"></script>
   <script src="auth.js?v=20261117b"></script>
   <script src="held.js?v=1"></script>
+  <script src="retirats.js?v=1"></script>
   <script src="ics.js?v=1"></script>
   <script src="search-tools.js?v=6"></script>
   <script>
@@ -2667,6 +2668,7 @@
         alertSaving: false,
         favorites: new Set(),
         filterFavs: false,
+        retirats: {},          // Pla 108: graus retirats del catàleg (GFPRetirats)
 
         // F8 — Mode toggle (nom / ocupació)
         searchMode: 'nom',          // 'nom' | 'ocupacio'
@@ -3814,6 +3816,15 @@
           }
         },
 
+        // Pla 108: amb el filtre de favorits, els que el ministeri ha retirat surten a part
+        // (abans desapareixien en silenci).
+        get retiredFavs() {
+          if (!this.filterFavs || !this.favorites.size || !Object.keys(this.retirats).length) return [];
+          const vigents = new Set(this.allRecords.map(r => r.ref));
+          return [...this.favorites].filter(ref => !vigents.has(ref) && this.retirats[ref]);
+        },
+        retiredNote(ref) { return GFPRetirats.noteHtml(this.retirats[ref], ref); },
+
         async loadFavorites() {
           try {
             const res = await fetch(API_BASE + '/api/favorites', { credentials: 'include' });
@@ -3822,6 +3833,7 @@
             // Pla 076: per ref (clau estable); un favorit sense ref no es pot mostrar.
             const favs = data.filter(x => x.ref);
             this.favorites = new Set(favs.map(x => x.ref));
+            if (favs.length) GFPRetirats.load().then(r => { this.retirats = r; });
             const centres = {};
             favs.forEach(x => {
               if (x.centres && x.centres.length) centres[x.ref] = new Set(x.centres);
@@ -5116,6 +5128,16 @@
         <span x-text="ucLoading && filteredCount === 0 ? t('index.uc.loading') : sepeOnly ? t('sepe.mainEmpty') : (filteredCount === 0 ? t('index.results.zero') : (filteredCount === 1 ? t('index.results.one') : t('index.results.many', {n: filteredCount})))"></span>
         <span x-show="dataUpdated" x-text="' · ' + t('index.data_updated', {date: dataUpdated})"></span>
       </p>
+      <!-- Pla 108: favorits que el ministeri ha tret del catàleg -->
+      <div class="retirats-favs" x-show="retiredFavs.length" x-cloak
+        style="margin:8px 0 12px;padding:10px 14px;border:1px solid var(--border);border-radius:4px;background:var(--white)">
+        <p style="font-weight:600;margin-bottom:6px" x-text="t('retirats.favs.title')"></p>
+        <ul style="list-style:none;display:flex;flex-direction:column;gap:8px">
+          <template x-for="ref in retiredFavs" :key="ref">
+            <li><span x-text="retirats[ref].denominacion"></span> <span x-html="retiredNote(ref)"></span></li>
+          </template>
+        </ul>
+      </div>
       <!-- Pla 097: hi ha graus i també especialitats del SEPE (bloc més avall) -->
       <p class="sepe-jump" x-show="filterGrado !== 'SEPE' && filteredCount > 0 && filteredSepe.length > 0">
         <a href="#sepe-h" @click.prevent="scrollToSepe()"

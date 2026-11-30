@@ -946,9 +946,10 @@
       .t-actions { margin-left: 6px; }
     }
   </style>
-  <script src="i18n.js?v=20261208"></script>
+  <script src="i18n.js?v=20261210"></script>
   <script src="auth.js?v=20261117b"></script>
   <script src="held.js?v=1"></script>
+  <script src="retirats.js?v=1"></script>
   <script>
     const API_BASE = window.location.hostname === 'localhost' ? 'http://localhost:5001' : '';
     const GRADES = ['A', 'B', 'C', 'D', 'E'];
@@ -1222,6 +1223,7 @@
         query: null,               // {grado, codigo?, id?}
         focusKey: null,
         corr: null,                // Pla 092: /api/correspondencia del focus (certificat LOE o cicle)
+        retirat: null,             // Pla 108: el grau de l'enllaç, si el ministeri l'ha retirat
         nodes: [],
         edges: [],
         byKey: {},
@@ -1353,7 +1355,13 @@
           try {
             const res = await fetch(API_BASE + '/api/itinerari/complet?' + itinQs(q));
             if (seq !== this._seq) return;
-            if (res.status === 404 || res.status === 400) { this.state = 'notfound'; return; }
+            if (res.status === 404 || res.status === 400) {
+              const retirats = q.ref ? await GFPRetirats.load() : {};
+              if (seq !== this._seq) return;
+              this.retirat = retirats[q.ref] ? { ref: q.ref, info: retirats[q.ref] } : null;
+              this.state = 'notfound';
+              return;
+            }
             if (!res.ok) throw new Error('HTTP ' + res.status);
             const body = await res.json();
             if (seq !== this._seq) return;
@@ -1890,7 +1898,12 @@
         <p data-i18n="itin.error">No s'ha pogut carregar l'itinerari.</p>
         <button type="button" class="btn" @click="retry()" data-i18n="itin.retry">Torna-ho a provar</button>
       </div>
-      <p class="msg" x-cloak x-show="state === 'notfound'" role="alert" data-i18n="itin.notfound"></p>
+      <p class="msg" x-cloak x-show="state === 'notfound' && !retirat" role="alert" data-i18n="itin.notfound"></p>
+      <!-- Pla 108: enllaç a un grau que el ministeri ha retirat -->
+      <div class="msg" x-cloak x-show="state === 'notfound' && retirat" role="alert">
+        <p x-text="retirat ? retirat.info.denominacion : ''"></p>
+        <p x-html="retirat ? GFPRetirats.noteHtml(retirat.info, retirat.ref) : ''"></p>
+      </div>
       <p class="msg" x-cloak x-show="state === 'noparams'" data-i18n="itin.noparams"></p>
 
       <template x-if="state === 'data' && nodes.length === 1">

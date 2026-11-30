@@ -18,7 +18,7 @@ import json
 from urllib.parse import quote
 
 # Versions dels recursos compartits: les mateixes que a les subpàgines (fonts.html).
-I18N_VERSION = '20261208'
+I18N_VERSION = '20261210'
 SITE_CSS_VERSION = '6'
 FOOTER_VERSION = '4'
 FEEDBACK_VERSION = '7'
@@ -550,7 +550,7 @@ def _retirat_node_li(node: dict) -> str:
 
 
 def _norma_html(norma: str, on: str, font: str) -> str:
-    return (f'el <a href="{_e(_BOE + font)}" rel="noopener">{_e(norma)}</a> ({_e(on)})')
+    return f'el <a href="{_e(_BOE + font)}" rel="noopener">{_e(norma)}</a>, {_e(on)}'
 
 
 def render_retirat(info: dict, site_url: str, familia_prefix: str | None = None) -> str:

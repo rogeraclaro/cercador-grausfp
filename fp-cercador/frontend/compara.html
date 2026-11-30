@@ -342,8 +342,9 @@
       .row.head { position: static; }
     }
   </style>
-  <script src="i18n.js?v=20261208"></script>
+  <script src="i18n.js?v=20261210"></script>
   <script src="auth.js?v=20261117b"></script>
+  <script src="retirats.js?v=1"></script>
   <script>
     const API_BASE = window.location.hostname === 'localhost' ? 'http://localhost:5001' : '';
     const REF_RE = /^[A-Za-z0-9_.~-]{1,160}$/;   // el mateix que oferta_ref.REF_RE
@@ -363,6 +364,7 @@
         ccaa: '',             // '' = tot Espanya
         open: {},             // 'fila:ref' → llista desplegada
         copied: false,
+        retirats: {},         // Pla 108: graus de l'enllaç que el ministeri ha retirat
 
         init() {
           this.refs = refsFromUrl();
@@ -376,7 +378,14 @@
           try {
             const res = await fetch(API_BASE + '/api/compara?refs=' + this.refs.map(encodeURIComponent).join(','));
             if (seq !== this._seq) return;
-            if (res.status === 400) { this.data = null; this.state = 'invalid'; return; }
+            if (res.status === 400) {
+              // Pla 108: dels graus que no hi són, els retirats del catàleg es diuen amb el seu equivalent.
+              const body = await res.json().catch(() => ({}));
+              const retirats = await GFPRetirats.load();
+              if (seq !== this._seq) return;
+              this.retirats = Object.fromEntries((body.invalids || []).filter(r => retirats[r]).map(r => [r, retirats[r]]));
+              this.data = null; this.state = 'invalid'; return;
+            }
             if (!res.ok) throw new Error('HTTP ' + res.status);
             const data = await res.json();
             if (seq !== this._seq) return;
@@ -502,6 +511,17 @@
 
     <div class="state" x-show="state === 'invalid'" x-cloak>
       <p x-text="t('cmp.invalid')"></p>
+      <!-- Pla 108 -->
+      <div x-show="Object.keys(retirats).length" style="text-align:left;margin:12px 0">
+        <p x-text="t('retirats.cmp.title')"></p>
+        <ul style="list-style:none;display:flex;flex-direction:column;gap:8px;margin-top:6px">
+          <template x-for="ref in Object.keys(retirats)" :key="ref">
+            <li><span x-text="retirats[ref].denominacion"></span>
+              <span x-html="GFPRetirats.noteHtml(retirats[ref], ref)"></span>
+              <button type="button" class="btn" @click="remove(ref)" x-text="t('retirats.cmp.remove')"></button></li>
+          </template>
+        </ul>
+      </div>
       <a class="btn" href="index.html" x-text="t('cmp.go_search')"></a>
     </div>
 

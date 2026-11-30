@@ -80,7 +80,7 @@ def test_retirat_amb_substitut_oficial(client):
     body = _gone(client, 'SSCS0108')
     assert 'Atención sociosanitaria a personas en el domicilio' in body
     assert 'Según el <a href="https://www.boe.es/buscar/doc.php?id=BOE-A-2026-24616"' in body
-    assert 'Real Decreto 1012/2026, de 19 de noviembre</a> (disposición adicional cuarta, apartado 1.b)), equivale a:' in body
+    assert 'Real Decreto 1012/2026, de 19 de noviembre</a>, disposición adicional cuarta, apartado 1.b), equivale a:' in body
     assert _grau_links(body) == ['ADG_C_001_3B']
     assert f'«{CITA}»' in body
 
