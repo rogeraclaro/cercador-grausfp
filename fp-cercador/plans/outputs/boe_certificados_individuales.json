@@ -154,6 +154,11 @@
    "boe_id": "BOE-A-2025-14086",
    "rd": "RD 533/2025",
    "confirmat": "codi"
+  },
+  "SSC_C_004_4B": {
+   "boe_id": "BOE-A-2026-24616",
+   "rd": "RD 1012/2026",
+   "confirmat": "codi"
   }
  },
  "sense_rd": [],
@@ -403,6 +408,14 @@
    ],
    "data": "20260619",
    "titulo": "Real Decreto 490/2026, de 17 de junio, por el que se establece el Certificado profesional en Cultivo y trabajos en palmeras, de la familia profesional Agraria, se fija su currículo y las ofertas de grados B y A incluidas en este certificado profesional y se modifica el Real Decreto 1127/2025, de 11 de diciembre, por el que se establece el Certificado profesional en Ecoturismo, de la familia profesional Hostelería y Turismo, se fija su currículo y las ofertas de grados B y A incluidas en este certificado profesional."
+  },
+  "BOE-A-2026-24616": {
+   "rd": "RD 1012/2026",
+   "tipus": "establece",
+   "denominacion": "Apoyos y cuidados a personas en situación de dependencia y/o con discapacidad para la promoción de su autonomía personal",
+   "modifica_rd": [],
+   "data": "20261124",
+   "titulo": "Real Decreto 1012/2026, de 19 de noviembre, por el que se establece el Certificado profesional en Apoyos y cuidados a personas en situación de dependencia y/o con discapacidad para la promoción de su autonomía personal"
   }
  }
 }
