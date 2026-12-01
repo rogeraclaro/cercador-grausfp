@@ -105,6 +105,26 @@ nginx -t && systemctl reload nginx
 > comprimir respostes JSON del proxy. Després d'aplicar el fitxer al VPS, recarrega
 > nginx: `nginx -t && systemctl reload nginx`.
 
+### Pàgines públiques (plans 077 i 101): bloc afegit a mà al vhost
+
+CloudPanel gestiona `/etc/nginx/sites-enabled/grausfp.masellas.info.conf`: si el regenera, cal tornar a
+posar aquest bloc (abans de `location / {`). Les pàgines les genera el backend
+(`grau_page.py`, `especialitat_page.py`):
+
+```nginx
+  # Pàgines públiques per grau i família, sitemap i robots (pla 077, backend/grau_page.py).
+  location ^~ /grau/ { rewrite ^/grau/(.+)$ /api/grau/$1 last; }
+  # Pla 101: pàgina pública per especialitat SEPE (backend/especialitat_page.py).
+  location ^~ /especialitat/ { rewrite ^/especialitat/(.+)$ /api/especialitat/$1 last; }
+  location ^~ /familia/ { rewrite ^/familia/(.+)$ /api/familia/$1 last; }
+  location ~ ^/families/?$ { rewrite ^ /api/families last; }
+  location = /sitemap.xml { rewrite ^ /api/sitemap.xml last; }
+  location = /robots.txt { rewrite ^ /api/robots.txt last; }
+```
+
+Abans de tocar-lo: `cp /etc/nginx/sites-enabled/grausfp.masellas.info.conf /root/grausfp.masellas.info.conf.bak-<data>`.
+Per desfer: restaurar la còpia, `nginx -t && systemctl reload nginx`.
+
 ## 7. Verificació final
 
 ```bash

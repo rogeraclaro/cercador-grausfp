@@ -91,3 +91,20 @@ a pensar que és un títol oficial; si hi ha dubte, no posar-ne.
 - Local i producció: `/especialitat/SSCE22`, una «PO», una transversal (`CTRC0001`), una sense programa.
 - Lighthouse/a11y bàsic com a les de grau. Search Console: enviar el mapa del lloc actualitzat (ho fa el
   propietari).
+
+## Execució (2026-12-01)
+
+- `backend/especialitat_page.py` (`render_especialitat`, reutilitza `_shell`/`_crumbs`/`_e` de `grau_page.py`),
+  `backend/sepe_retirades.py` i `GET /api/especialitat/<codi>` a `app.py`: 200; 301 des del codi antic (també
+  d'una retirada); 410 + `noindex` per a les retirades (un any, `sepe_retirades.json`, l'escriu el refresc del
+  catàleg SEPE a `pipeline.refresh_sepe_especs`); 404 per a la resta.
+- `noindex` quan no hi ha programa llegit de la versió vigent; el sitemap només porta les que en tenen
+  (7.505 de 7.557 en local; 20.547 URL en total), amb `lastmod` = dia de la descàrrega del programa.
+- Decisions preses en executar (revisables): **sense** JSON-LD `Course` (podria fer pensar en un títol
+  oficial); títol en castellà (`titol_mostra`, com la resta de pàgines públiques) i el català del SOC a sota
+  («En catalán: …»); família amb el nom del catàleg de graus quan el codi coincideix; àrea del SEPE amb
+  `display_title`; entitats amb un script en línia que només fa la petició quan es prem el botó.
+- `index.html`: «Fitxa completa» al desplegable SEPE i al panell FPO (només `vinculacio === 'sepe'`);
+  `feedback.js` (v8) accepta `data-report-espec` (pla 098). i18n `20261212`.
+- No fet (opcional al pla): la línia d'especialitats SEPE a les pàgines de família.
+- nginx: bloc documentat a `deploy/DEPLOY.md`; s'aplica en desplegar.
