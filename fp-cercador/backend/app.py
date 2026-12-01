@@ -2579,6 +2579,25 @@ def _expand_token(t: str) -> list[str]:
     return [t]
 
 
+def _number_variants(words: list[str]) -> list[str]:
+    """Pla 109: cada paraula + el seu plural i singular castellans, perquè «gerocultor» trobi
+    «Gerocultores y gerocultoras» (C LOMLOE, en plural) i «camareros» trobi «Camarero» (C LOE).
+    Regla de cerca: el text desat de les ocupacions no canvia."""
+    out = []
+    for w in words:
+        forms = [w, w + 's', w + 'es']
+        if w.endswith('z'):
+            forms.append(w[:-1] + 'ces')
+        if w.endswith('ces') and len(w) > 5:
+            forms.append(w[:-3] + 'z')
+        if w.endswith('es') and len(w) > 5:
+            forms.append(w[:-2])
+        if w.endswith('s') and len(w) > 4:
+            forms.append(w[:-1])
+        out += [f for f in forms if f not in out]
+    return out
+
+
 @app.route('/api/ca-es-terms')
 def api_ca_es_terms():
     """Taules d'expansió CA→ES (mateixa font que la cerca d'ocupació).
@@ -2689,7 +2708,8 @@ def api_ocupaciones():
     entries = _get_ocupaciones()
     # Match per paraula completa: cada token ha de ser una paraula del 'norm'.
     # Cada token s'expandeix a [original, equivalent_ES] (si és terme en català).
-    token_groups = [_expand_token(t) for t in tokens]
+    # Pla 109: i cada variant, amb el seu plural i singular (els C LOMLOE diuen «Cocineros/as»).
+    token_groups = [_number_variants(_expand_token(t)) for t in tokens]
     # Compile patterns per grup: per a cada grup, almenys una variant ha de coincidir.
     compiled_groups = [
         [_re_ocup.compile(r'\b' + _re_ocup.escape(v) + r'\b') for v in grp]

@@ -3,8 +3,9 @@
 generate_ocupaciones.py — Genera backend/data/ocupaciones.json: l'índex de cerca
 per ocupació de F6.
 
-DUES fonts (validades a .planning/spikes/001-003):
+TRES fonts (validades a .planning/spikes/001-003 i plans/outputs/ocupacions-c-lomloe-2026-12-01.md):
   - Graus C LOE: POST /buscadorcertificados/pdfPT → PDF amb "puestos de trabajo".
+  - Graus C LOMLOE (pla 109): el reial decret de cada certificat (boe_ocupaciones.py); camp `font`.
   - Graus D i E: pàgina ficha_url (que-estudiar) → secció "Salidas profesionales".
 
 Execució única manual (~2-3 min). Necessita xarxa, pdfplumber i beautifulsoup4.
@@ -32,6 +33,8 @@ import pdfplumber
 _REPO_ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), '..'))
 sys.path.insert(0, os.path.join(_REPO_ROOT, 'backend'))
 from scrapers import certificados_scraper as cs  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import boe_ocupaciones  # noqa: E402
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s %(levelname)s %(message)s', datefmt='%H:%M:%S')
 logger = logging.getLogger(__name__)
@@ -112,6 +115,18 @@ def occupations_for_ficha(url: str) -> list[str]:
     return []
 
 
+def build_lomloe_entries(den_c: dict, found: dict) -> list[dict]:
+    """Entries of the LOMLOE C: same shape as the LOE ones plus `font` (BOE id of the decree)."""
+    out = []
+    for codigo, (boe_id, occs) in sorted(found.items()):
+        rec = den_c[codigo]
+        for occ in occs:
+            out.append({'ocupacio': occ, 'norm': norm(occ), 'grado': 'C', 'codigo': codigo,
+                        'id': rec.get('id'), 'denominacion': rec['denominacion'],
+                        'ficha_url': None, 'familia': rec.get('familia', ''), 'font': boe_id})
+    return out
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument('--dry-run', type=int, metavar='N', help='Primers N de cada grau')
@@ -160,6 +175,24 @@ def main() -> None:
     if fora_cataleg:
         logger.info("Font C: %d certs del buscador que no són al catàleg, saltats: %s",
                     len(fora_cataleg), ', '.join(sorted(fora_cataleg)))
+
+    # --- Font C LOMLOE (pla 109): el reial decret de cada certificat ---
+    lomloe = sorted(c for c in den_c if boe_ocupaciones.LOMLOE_C_RE.match(c))
+    if args.dry_run:
+        lomloe = lomloe[:args.dry_run]
+    try:
+        found, without_decree, without_occ = boe_ocupaciones.read_all(lomloe)
+    except Exception as exc:  # the BOE being down must not cost the rest of the index
+        logger.warning("Font C LOMLOE: error llegint els decrets: %s", exc)
+        found, without_decree, without_occ = {}, [], []
+    entries += build_lomloe_entries(den_c, found)
+    logger.info("Font C LOMLOE: %d/%d certs amb ocupacions", len(found), len(lomloe))
+    if without_decree:
+        logger.warning("Font C LOMLOE: %d sense decret localitzat (afegir-lo a "
+                       "boe_certificados_individuales.json): %s", len(without_decree), ', '.join(without_decree))
+    if without_occ:
+        logger.warning("Font C LOMLOE: %d amb decret però sense ocupacions llegides: %s",
+                       len(without_occ), ', '.join(without_occ))
 
     # --- Font D/E ---
     de_items = de[:args.dry_run] if args.dry_run else de
