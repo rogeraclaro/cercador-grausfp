@@ -337,6 +337,32 @@ def notify_sepe_entity_alerts(data_dir: str) -> int:
         return 0
 
 
+def _read_previous_sepe(path: str) -> tuple[list, float | None]:
+    """Rows and mtime of the catalogue about to be replaced ([], None if there is none)."""
+    try:
+        with open(path, encoding='utf-8') as f:
+            rows = json.load(f)
+        return (rows if isinstance(rows, list) else []), os.path.getmtime(path)
+    except (OSError, ValueError):
+        return [], None
+
+
+def _record_sepe_retirades(data_dir: str, old_rows: list, new_rows: list, old_mtime: float | None) -> None:
+    """Pla 101: specialties that leave the catalogue keep their page for a while. Not fatal."""
+    import sepe_retirades
+    try:
+        path = os.path.join(data_dir, sepe_retirades.REGISTRY_FILE)
+        vist = date.fromtimestamp(old_mtime).isoformat() if old_mtime else None
+        before = sepe_retirades.load(path)
+        after = sepe_retirades.update(before, old_rows, new_rows, vist, date.today())
+        if after != before:
+            sepe_retirades.write(path, after)
+            logger.info("pipeline: %d especialitats SEPE retirades registrades (%d noves)",
+                        len(after), len(set(after) - set(before)))
+    except Exception as exc:
+        logger.warning("pipeline: registre d'especialitats SEPE retirades ha fallat (no fatal): %s", exc)
+
+
 def refresh_sepe_especs(data_dir: str, *, max_age_days: int = 7) -> int | None:
     """Catàleg d'especialitats del SEPE -> sepe_especs.json (Pla 081).
 
@@ -354,8 +380,11 @@ def refresh_sepe_especs(data_dir: str, *, max_age_days: int = 7) -> int | None:
     try:
         from scrapers import sepe_scraper
         rows = sepe_scraper.build_sepe_data()
+        old_rows, old_mtime = _read_previous_sepe(path)
         sepe_scraper.write_sepe_data(rows, data_dir)
         logger.info("pipeline: sepe_especs.json escrit (%d especialitats)", len(rows))
+        if old_rows:
+            _record_sepe_retirades(data_dir, old_rows, rows, old_mtime)
         return len(rows)
     except Exception as exc:
         logger.warning("pipeline: refresc del catàleg SEPE ha fallat (no fatal): %s", exc)

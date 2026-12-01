@@ -18,10 +18,10 @@ import json
 from urllib.parse import quote
 
 # Versions dels recursos compartits: les mateixes que a les subpàgines (fonts.html).
-I18N_VERSION = '20261211'
+I18N_VERSION = '20261212'
 SITE_CSS_VERSION = '6'
 FOOTER_VERSION = '4'
-FEEDBACK_VERSION = '7'
+FEEDBACK_VERSION = '8'
 
 # Sister site with the accredited-centres search (same host as the topbar link).
 CENTRES_URL = 'https://centres.grausfp.es'

@@ -66,8 +66,10 @@ import fpo_alerts_service
 import fpo_ext
 import feed
 import og_page
+import especialitat_page
 import grau_page
 import graus_retirats
+import sepe_retirades
 import history
 import itinerary
 import itinerary_graph
@@ -126,6 +128,7 @@ SEPE_ESPECS_PATH = os.path.join(_DATA_DIR, "sepe_especs.json")  # Pla 081: catà
 SEPE_PROGRAMES_DIR = os.path.join(_DATA_DIR, "sepe_programes")  # Pla 082: cache dels PDF de programa
 SEPE_ENTITATS_DIR = os.path.join(_DATA_DIR, "sepe_entitats")  # Pla 099: cache de les entitats per especialitat
 SEPE_PROGRAMES_PATH = os.path.join(_DATA_DIR, "sepe_programes.json")  # Pla 100: programes i ocupacions extrets
+SEPE_RETIRADES_PATH = os.path.join(_DATA_DIR, sepe_retirades.REGISTRY_FILE)  # Pla 101: especialitats que surten del catàleg
 EXT_CURSOS_PATH = os.path.join(_DATA_DIR, "ext_cursos.json")   # Pla 062: cursos FPO de PIMEC i Foment
 _SOC_STALE_DAYS = 7  # llindar per avisar de dades FPO velles
 OCUPACIONES_PATH = os.path.join(_DATA_DIR, "ocupaciones.json")
@@ -2360,6 +2363,12 @@ def _sepe_programa_public(programa):
     return out
 
 
+def _sepe_programa_vigent(sepe: dict) -> dict | None:
+    """Entrada de sepe_programes.json d'una especialitat, només si és de la versió vigent."""
+    entry = _get_sepe_programes().get(sepe.get('codi'))
+    return entry if isinstance(entry, dict) and entry.get('versio') == sepe.get('versio') else None
+
+
 @app.route('/api/sepe/especialitat/<path:codi>')
 def api_sepe_especialitat(codi):
     """Pla 100: detall d'una especialitat — catàleg + programa extret + ocupacions.
@@ -3048,7 +3057,8 @@ def _get_seo_data() -> dict | None:
         return os.path.getmtime(path) if os.path.exists(path) else None
 
     key = (_catalog_cache["key"], _mt(OCUPACIONES_PATH), _mt(BC_LOE_PATH), _mt(CE_ACCES_PATH),
-           SITE_URL, _mt(_OFERTA_CENTRES_PATH), _mt(_CENTRES_PATH), _mt(history.HISTORY_PATH))
+           SITE_URL, _mt(_OFERTA_CENTRES_PATH), _mt(_CENTRES_PATH), _mt(history.HISTORY_PATH),
+           _mt(SEPE_ESPECS_PATH), _mt(SEPE_PROGRAMES_PATH))
     if _seo_cache["key"] == key and _seo_cache["data"] is not None:
         return _seo_cache["data"]
 
@@ -3086,6 +3096,12 @@ def _get_seo_data() -> dict | None:
     entries = [(SITE_URL + path, lastmod) for path in grau_page.STATIC_PAGES]
     entries += [(f'{SITE_URL}/familia/{p}', lastmod) for p, _, _ in families_list]
     entries += [(SITE_URL + grau_page.grau_path(r['ref']), lastmod) for r in catalog["records"]]
+    # Pla 101: només les especialitats SEPE amb el programa llegit (la resta porten noindex).
+    for codi, sepe in sorted(_sepe_index().items()):
+        entry = _sepe_programa_vigent(sepe)
+        if entry and entry.get('programa'):
+            entries.append((SITE_URL + especialitat_page.especialitat_path(codi),
+                            (entry.get('baixat') or '')[:10] or lastmod))
 
     data = {
         'ocupacions': ocupacions,
@@ -3226,6 +3242,62 @@ def grau_publica(ref):
             return _seo_response(grau_page.render_retirat(info, SITE_URL, prefix), 410)
         return _seo_error(404)
     return _seo_response(grau_page.render_grau(rec, _grau_context(rec, seo), SITE_URL))
+
+
+def _especialitat_compacta(fila: dict) -> dict:
+    """Pla 101: fila de sepe_especs.json → format de /api/sepe/especialitats (per a les retirades)."""
+    return {'c': fila.get('codi'), 't': fila.get('titol_es'),
+            'tm': fila.get('titol_mostra') or titols.display_title(fila.get('titol_es') or ''),
+            'ca': fila.get('codiAntic'), 'sx': fila.get('sufix'), 'n': fila.get('nivell'),
+            'm': fila.get('modalitat') or '', 'h': fila.get('hores'), 'ct': fila.get('competenciaTransversal'),
+            'vi': fila.get('vigenciaInici'), 'vf': fila.get('vigenciaFi'), 'nc': 0,
+            'av': fila.get('aulaVirtual')}
+
+
+@app.route('/api/especialitat/<path:codi>')
+def especialitat_publica(codi):
+    """Pla 101: pàgina pública d'una especialitat SEPE (/especialitat/<codi>). El codi antic
+    redirigeix (301) al net; una especialitat que ha sortit del catàleg es serveix amb 410 i
+    noindex durant un any (sepe_retirades.json); la resta, 404."""
+    sepe = _sepe_lookup(codi)
+    if sepe and sepe['codi'] != codi:
+        return redirect(especialitat_page.especialitat_path(sepe['codi']), code=301)
+    if not sepe:
+        ret = sepe_retirades.find(_cached_json_dict(SEPE_RETIRADES_PATH), codi)
+        fila = (ret or {}).get('fila') or {}
+        if not fila.get('codi'):
+            return _seo_error(404)
+        if fila['codi'] != codi:
+            return redirect(especialitat_page.especialitat_path(fila['codi']), code=301)
+        ctx = {'familia': {'es': titols.display_title(fila['familia_es']) if fila.get('familia_es') else None},
+               'area': {'es': titols.display_title(fila['area_es']) if fila.get('area_es') else None},
+               'retirada': ret, 'indexable': False}
+        return _seo_response(especialitat_page.render_especialitat(
+            _especialitat_compacta(fila), ctx, SITE_URL), 410)
+
+    llista = _sepe_llista()
+    esp = next((e for e in llista['especialitats'] if e['c'] == codi), None) or _especialitat_compacta(sepe)
+    entry = _sepe_programa_vigent(sepe) or {}
+    seo = _get_seo_data()
+    fam_graus = (seo or {}).get('families', {}).get(esp.get('f') or sepe.get('familia_codi'))
+    def _nom(desc):   # el SEPE dona les famílies i àrees en majúscules
+        return titols.display_title(desc) if desc and desc == desc.upper() else desc
+
+    familia_es = fam_graus[0] if fam_graus else _nom(sepe.get('familia_es')
+                                                    or (llista['families'].get(esp.get('f')) or {}).get('es'))
+    ctx = {
+        'familia': {'es': familia_es},
+        'area': {'es': _nom(sepe.get('area_es'))},   # la de la llista pot ser la del SOC, en català
+        'programa': _sepe_programa_public(entry.get('programa')),
+        'ocupacions': [{'codi': o.get('codi'), 'nom': titols.display_title(o.get('nom') or '')}
+                       for o in (entry.get('ocupacions') or []) if isinstance(o, dict)],
+        'baixat': entry.get('baixat'),
+        'id_sepe': bool(sepe.get('idSepe')),
+        'graus_familia': fam_graus[0] if fam_graus else None,
+        'retirada': None,
+        'indexable': bool(entry.get('programa')),
+    }
+    return _seo_response(especialitat_page.render_especialitat(esp, ctx, SITE_URL))
 
 
 @app.route('/api/graus-retirats')

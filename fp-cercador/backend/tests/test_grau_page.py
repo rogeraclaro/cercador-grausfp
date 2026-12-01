@@ -131,6 +131,14 @@ def _setup(tmp_path, monkeypatch, skip=()):
         monkeypatch.setattr(app_module, attr, str(tmp_path / name))
     for cache in ('_soc_cursos_cache', '_soc_especs_cache', '_ext_cursos_cache'):
         monkeypatch.setattr(app_module, cache, {'mtime': None, 'index': None})
+    # Pla 101: el sitemap hi suma les especialitats SEPE; mai les de backend/data.
+    for attr, name in (('SEPE_ESPECS_PATH', 'sepe_especs.json'), ('SEPE_PROGRAMES_PATH', 'sepe_programes.json'),
+                       ('SEPE_RETIRADES_PATH', 'sepe_retirades.json')):
+        monkeypatch.setattr(app_module, attr, str(tmp_path / name))
+    monkeypatch.setattr(app_module, '_sepe_especs_cache', {'mtime': None, 'index': None})
+    monkeypatch.setattr(app_module, '_sepe_programes_cache', {'mtime': None, 'data': None})
+    for cache in ('_sepe_index_cache', '_sepe_llista_cache', '_soc_espec_index_cache'):
+        monkeypatch.setattr(app_module, cache, {'key': None, 'data': None})
     monkeypatch.setattr(app_module, '_fpo_agenda_cache', {})
     monkeypatch.setattr(app_module, '_fpo_today', lambda: '2026-11-15')
     monkeypatch.setattr(app_module, 'SITE_URL', SITE)
@@ -348,7 +356,7 @@ def test_topbar_enllaca_al_cercador_de_centres(client):
             'data-lang-href="https://centres.grausfp.es/" target="_blank" rel="noopener" '
             'data-i18n="nav.centres">') in body
     assert '/site.css?v=6"' in body
-    assert '/i18n.js?v=20261211"' in body
+    assert '/i18n.js?v=20261212"' in body
 
 
 CENTRES_SEARCH = 'centres.grausfp.es/es/search'
@@ -614,7 +622,7 @@ def test_la_pagina_del_grau_porta_el_ref_per_reportar_un_error(client):
     body = _page(client, 'ADG_B_3999')
     assert 'data-report-ref="ADG_B_3999"' in body
     assert 'data-report-label="&lt;script&gt;alert(1)&lt;/script&gt; &amp; &quot;cometes&quot;"' in body
-    assert '/feedback.js?v=7"' in body
+    assert '/feedback.js?v=8"' in body
     assert 'error en esta ficha' not in body       # sense JavaScript, l'enllaç no surt
     assert 'data-report-ref' not in client.get('/api/familia/ADG').get_data(as_text=True)
 
