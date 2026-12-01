@@ -252,7 +252,8 @@
 
   /* Public grado pages (/grau/<ref>) work without JavaScript, so their link is added here,
      at the end of the content, instead of living in the static HTML. */
-  var grauMain = document.querySelector('main[data-report-ref]');
+  /* Plan 101: public specialty pages (/especialitat/<codi>) report about the specialty. */
+  var grauMain = document.querySelector('main[data-report-ref], main[data-report-espec]');
   if (grauMain) {
     var reportLine = document.createElement('p');
     reportLine.className = 'note';
@@ -261,7 +262,9 @@
     reportBtn.className = 'fb-report-link';
     reportBtn.textContent = tr('index.report');
     reportBtn.addEventListener('click', function () {
-      open({ ref: grauMain.dataset.reportRef, label: grauMain.dataset.reportLabel });
+      open(grauMain.dataset.reportRef
+        ? { ref: grauMain.dataset.reportRef, label: grauMain.dataset.reportLabel }
+        : { espec: grauMain.dataset.reportEspec, label: grauMain.dataset.reportLabel });
     });
     reportLine.appendChild(reportBtn);
     grauMain.appendChild(reportLine);
