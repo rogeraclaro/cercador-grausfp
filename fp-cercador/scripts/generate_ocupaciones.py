@@ -181,15 +181,16 @@ def main() -> None:
     if args.dry_run:
         lomloe = lomloe[:args.dry_run]
     try:
-        found, without_decree, without_occ = boe_ocupaciones.read_all(lomloe)
+        found, without_decree, without_occ = boe_ocupaciones.read_all(
+            lomloe, denoms={c: den_c[c]["denominacion"] for c in lomloe})
     except Exception as exc:  # the BOE being down must not cost the rest of the index
         logger.warning("Font C LOMLOE: error llegint els decrets: %s", exc)
         found, without_decree, without_occ = {}, [], []
     entries += build_lomloe_entries(den_c, found)
     logger.info("Font C LOMLOE: %d/%d certs amb ocupacions", len(found), len(lomloe))
     if without_decree:
-        logger.warning("Font C LOMLOE: %d sense decret localitzat (afegir-lo a "
-                       "boe_certificados_individuales.json): %s", len(without_decree), ', '.join(without_decree))
+        logger.warning("Font C LOMLOE: %d sense decret localitzat (ni al registre ni als sumaris del BOE): %s",
+                       len(without_decree), ', '.join(without_decree))
     if without_occ:
         logger.warning("Font C LOMLOE: %d amb decret però sense ocupacions llegides: %s",
                        len(without_occ), ', '.join(without_occ))

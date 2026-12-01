@@ -76,11 +76,66 @@ def test_neteja_nomes_marcador_i_punt_final(raw, occ):
 
 
 def test_read_all_separa_els_c_sense_decret(monkeypatch):
-    monkeypatch.setattr(bo, 'decree_map', lambda codes, cache_dir: {'SSC_C_004_4B': 'BOE-A-2026-24616'})
+    monkeypatch.setattr(bo, 'decree_map', lambda codes, cache_dir, denoms: {'SSC_C_004_4B': 'BOE-A-2026-24616'})
     monkeypatch.setattr(bo, 'fetch_xml', lambda boe_id, cache_dir: _xml('rd1012_2026_ssc_c_004_4b.xml'))
     found, without_decree, without_occ = bo.read_all(['SSC_C_004_4B', 'XXX_C_001_4B'], cache_dir='unused')
     assert list(found) == ['SSC_C_004_4B'] and found['SSC_C_004_4B'][0] == 'BOE-A-2026-24616'
     assert without_decree == ['XXX_C_001_4B'] and without_occ == []
+
+
+# ── decrets nous: sumaris del BOE ─────────────────────────────────────────────
+
+RD_1012 = ('Real Decreto 1012/2026, de 19 de noviembre, por el que se establece el Certificado profesional '
+           'en Apoyos y cuidados a personas en situación de dependencia y/o con discapacidad para la promoción '
+           'de su autonomía personal, de la familia profesional Servicios Socioculturales y a la Comunidad, se '
+           'fija su currículo y las ofertas de grados B y A incluidas en este certificado profesional.')
+DENOM_SSC_C_004 = ('Apoyos y cuidados a personas en situación de dependencia y/o con discapacidad para la '
+                   'promoción de su autonomía personal')
+
+
+@pytest.fixture
+def sumaris(monkeypatch):
+    """Sumaris de tres dies: un decret nou, una correcció d'errors i un anunci (BOE-B)."""
+    import datetime
+    days = {
+        datetime.date(2026, 11, 24): [{'id': 'BOE-A-2026-24616', 'titulo': RD_1012}],
+        datetime.date(2026, 11, 25): [{'id': 'BOE-A-2026-99999', 'titulo': 'Corrección de errores del ' + RD_1012},
+                                      {'id': 'BOE-B-2026-1', 'titulo': 'Anuncio de certificado profesional'}],
+    }
+    calls = {'xml': [], 'cache': []}
+    monkeypatch.setattr(bo.audit, 'fetch_sumario',
+                        lambda day, cache_dir: calls['cache'].append((day, cache_dir)) or days.get(day, []))
+
+    def fake_xml(boe_id, cache_dir):
+        calls['xml'].append(boe_id)
+        return _xml('rd1012_2026_ssc_c_004_4b.xml') if boe_id == 'BOE-A-2026-24616' else '<p class="parrafo">res</p>'
+    monkeypatch.setattr(bo, 'fetch_xml', fake_xml)
+    return calls
+
+
+def test_descobreix_el_decret_pel_codi_del_text(sumaris):
+    import datetime
+    found = bo.discover_decrees(['SSC_C_004_4B'], {}, 'cache', until=datetime.date(2026, 11, 26))
+    assert found == {'SSC_C_004_4B': 'BOE-A-2026-24616'}
+    assert sumaris['xml'] == ['BOE-A-2026-24616']          # ni la correcció ni l'anunci
+    assert sumaris['cache'][-1] == (datetime.date(2026, 11, 24), 'cache')  # para quan ja no falta cap
+
+
+def test_descobreix_pel_nom_exacte_del_catalog_si_el_codi_no_hi_es(sumaris, monkeypatch):
+    import datetime
+    monkeypatch.setattr(bo, 'fetch_xml', lambda boe_id, cache_dir: '<p class="parrafo">sense codi</p>')
+    until = datetime.date(2026, 11, 26)
+    assert bo.discover_decrees(['SSC_C_004_4B'], {'SSC_C_004_4B': DENOM_SSC_C_004}, 'c', until=until) == \
+        {'SSC_C_004_4B': 'BOE-A-2026-24616'}
+    # Un nom semblant no n'hi ha prou: cap deducció.
+    assert bo.discover_decrees(['SSC_C_004_4B'], {'SSC_C_004_4B': 'Apoyos y cuidados'}, 'c', until=until) == {}
+
+
+def test_el_sumari_d_avui_no_es_desa(sumaris):
+    import datetime
+    bo.discover_decrees(['XXX_C_001_4B'], {}, 'cache', until=datetime.date(2026, 11, 26))
+    assert sumaris['cache'][-1] == (datetime.date(2026, 11, 26), None)
+    assert all(c == 'cache' for d, c in sumaris['cache'][:-1])
 
 
 # ── ocupaciones.json ──────────────────────────────────────────────────────────

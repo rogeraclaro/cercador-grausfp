@@ -9,6 +9,8 @@ Where each certificate's decree is (plan 078/080, reused here):
   - individual decrees and grade D title decrees: plans/outputs/boe_certificados_individuales.json
     (`audit_c_modulos_boe.py --discover`). A title decree has a list for the title and another one
     for each C: only the C's own list is used.
+  - a C in none of them: the daily BOE summaries since DISCOVER_FROM (discover_decrees). Each
+    decree found is logged so it can be added to the registry.
 
 Each occupation is one paragraph of the list. Only the list marker, the final full stop or colon
 and the HTML tags are removed; nothing else is rewritten. A certificate whose decree is not
@@ -16,6 +18,7 @@ located is reported apart and never inferred from anywhere else.
 
 Used by generate_ocupaciones.py. Standalone: python3 scripts/boe_ocupaciones.py [CODE ...]
 """
+import datetime
 import html
 import json
 import logging
@@ -33,6 +36,8 @@ import audit_c_modulos_boe as audit  # noqa: E402
 logger = logging.getLogger(__name__)
 
 CACHE_DIR = os.path.join(_REPO_ROOT, 'backend', 'data', 'boe_xml')
+# Day of the newest decree in the registry (RD 1012/2026): new ones are looked for from here on.
+DISCOVER_FROM = datetime.date(2026, 11, 24)
 INDIVIDUALS_PATH = audit.DISCOVER_PATH
 LOMLOE_C_RE = re.compile(r'^[A-Z]{3}_C_\d{3}_\d[A-Z]$')
 
@@ -132,24 +137,63 @@ def occupations_for(xml: str, code: str) -> list[str] | None:
     return None
 
 
-def decree_map(codes: list[str], cache_dir: str = CACHE_DIR) -> dict[str, str]:
-    """{code: BOE id} of the certificates whose decree is located."""
+def _codes_in(xml: str) -> set[str]:
+    return set(_CODE_RE.findall(re.sub(r'<[^>]+>', '', xml)))
+
+
+def discover_decrees(codes: list[str], denoms: dict, cache_dir: str = CACHE_DIR,
+                     until: datetime.date | None = None) -> dict[str, str]:
+    """{code: BOE id} for certificates missing from the registry, from the daily BOE summaries
+    since DISCOVER_FROM. A decree is taken only when its text has "Código: <code>" or, for a
+    decree establishing one certificate, its title names exactly the catalogue denomination.
+    Summaries and decrees are cached on disk: each BOE day is downloaded once (today's is never
+    cached, the BOE may not be out yet)."""
+    until = until or datetime.date.today()
+    pending = set(codes)
+    found: dict[str, str] = {}
+    day = DISCOVER_FROM
+    while day <= until and pending:
+        for item in audit.fetch_sumario(day, cache_dir if day < until else None):
+            if not item['id'].startswith('BOE-A-') or item['titulo'].startswith('Corrección de errores'):
+                continue
+            in_text = _codes_in(fetch_xml(item['id'], cache_dir)) & pending
+            titol = audit.parse_titol(item['titulo']) or {}
+            if titol.get('tipus') == 'establece' and titol.get('denominacion'):
+                in_text |= {c for c in pending
+                            if audit.norm(denoms.get(c) or '') == audit.norm(titol['denominacion'])}
+            for code in in_text:
+                found[code] = item['id']
+            pending -= in_text
+        day += datetime.timedelta(days=1)
+    return found
+
+
+def decree_map(codes: list[str], cache_dir: str = CACHE_DIR, denoms: dict | None = None) -> dict[str, str]:
+    """{code: BOE id} of the certificates whose decree is located: family decrees, the registry
+    of individual decrees and, for the rest, the BOE summaries (discover_decrees)."""
     with open(INDIVIDUALS_PATH, encoding='utf-8') as f:
         individuals = {c: v['boe_id'] for c, v in json.load(f)['aparellats'].items()}
     out = {}
-    group = {boe_id: set(_CODE_RE.findall(re.sub(r'<[^>]+>', '', fetch_xml(boe_id, cache_dir))))
-             for boe_id in audit.DECRETS.values()}
+    group = {boe_id: _codes_in(fetch_xml(boe_id, cache_dir)) for boe_id in audit.DECRETS.values()}
     for code in codes:
         boe_id = individuals.get(code) or next((b for b, cs in group.items() if code in cs), None)
         if boe_id:
             out[code] = boe_id
+    missing = [c for c in codes if c not in out]
+    if missing:
+        discovered = discover_decrees(missing, denoms or {}, cache_dir)
+        for code, boe_id in sorted(discovered.items()):
+            logger.info('Decree found in the BOE summaries: %s → %s (add it to %s)',
+                        code, boe_id, os.path.basename(INDIVIDUALS_PATH))
+        out.update(discovered)
     return out
 
 
-def read_all(codes: list[str], cache_dir: str = CACHE_DIR) -> tuple[dict, list[str], list[str]]:
+def read_all(codes: list[str], cache_dir: str = CACHE_DIR,
+             denoms: dict | None = None) -> tuple[dict, list[str], list[str]]:
     """({code: (boe_id, [occupations])}, [codes without located decree], [codes whose decree has
-    no occupations for them])."""
-    decrees = decree_map(codes, cache_dir)
+    no occupations for them]). denoms: {code: catalogue denomination}, to find new decrees."""
+    decrees = decree_map(codes, cache_dir, denoms)
     found, without_occ = {}, []
     for code in codes:
         boe_id = decrees.get(code)
@@ -171,7 +215,9 @@ def main() -> int:
         with open(os.path.join(_REPO_ROOT, 'backend', 'data', 'ofertes.json'), encoding='utf-8') as f:
             codes = sorted({r['codigo'] for r in json.load(f)
                             if r.get('grado') == 'C' and LOMLOE_C_RE.match(r.get('codigo') or '')})
-    found, without_decree, without_occ = read_all(codes)
+    with open(os.path.join(_REPO_ROOT, 'backend', 'data', 'ofertes.json'), encoding='utf-8') as f:
+        denoms = {r['codigo']: r['denominacion'] for r in json.load(f) if r.get('grado') == 'C'}
+    found, without_decree, without_occ = read_all(codes, denoms=denoms)
     for code, (boe_id, occs) in found.items():
         print(f'{code} {boe_id} {len(occs)}: ' + ' | '.join(occs))
     print(f'{len(found)}/{len(codes)} with occupations; without decree: {without_decree}; '
