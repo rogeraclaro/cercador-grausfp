@@ -27,7 +27,7 @@ def test_preserve_phrases():
 
 def test_roman_numerals():
     assert display_title('NÓMINAS Y SEGURIDAD SOCIAL II') == 'Nóminas y seguridad social II'
-    assert display_title('BASILEA II Y III: EVOLUCIÓN') == 'Basilea II y III: Evolución'
+    assert display_title('BASILEA II Y III: EVOLUCIÓN') == 'Basilea II y III: evolución'
     assert display_title('RIESGOS DE CRÉDITO I') == 'Riesgos de crédito I'
 
 
@@ -38,7 +38,7 @@ def test_catalan_conjunction_i_and_elisions():
 
 
 def test_capital_after_colon_and_full_stop():
-    assert display_title('F.E.V.S.: VIGILANCIA EN BUQUES') == 'F.E.V.S.: Vigilancia en buques'
+    assert display_title('F.E.V.S.: VIGILANCIA EN BUQUES') == 'F.E.V.S.: vigilancia en buques'
     assert display_title('DORA. REGLAMENTO DE RESILIENCIA') == 'DORA. Reglamento de resiliencia'
     # una sigla amb punts no tanca frase
     assert display_title('F.E.V.S. QUE PRESTEN SERVICIO') == 'F.E.V.S. que presten servicio'

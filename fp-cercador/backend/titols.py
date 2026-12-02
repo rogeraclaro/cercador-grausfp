@@ -6,7 +6,7 @@ Passar-los a minúscules a seques perd sigles i noms propis («azure», «html»
 `display_title()` és una funció pura que:
 
   1. passa cada paraula a minúscules i posa majúscula a l'inici del títol i
-     després de «. » i «: »;
+     després de «. » (després de «: », minúscula: norma general de la RAE);
   2. conserva tal qual les paraules sense vocals (PRL, CNC, SQL), les que porten
      xifres (3D, HTML5, B2) i els números romans;
   3. aplica PRESERVE per als casos ambigus: sigles amb vocals (BIM, SAP, IA) i
@@ -83,7 +83,7 @@ _RE_DOTTED = re.compile(r'(?<![^\W_])(?:[^\W\d_]\.){2,}')    # F.E.V.S., I.T.
 _ROMAN = re.compile(r'^(?:X{0,3})(?:IX|IV|V?I{0,3})$')
 _VOWELS = set('AEIOUÁÉÍÓÚÀÈÒÏÜaeiouáéíóúàèòïü')
 # Inici de títol o després de «. »/«: », però no després d'una sigla amb punts («F.E.V.S. que»).
-_SENTENCE_GAP = re.compile(r'(?:^|(?<!\.[^\W\d_])[.:]\s+)[\W_]*$')
+_SENTENCE_GAP = re.compile(r'(?:^|(?<!\.[^\W\d_])[.]\s+)[\W_]*$')
 
 
 def _is_roman(word: str, before: str, after: str) -> bool:
