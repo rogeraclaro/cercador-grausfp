@@ -29,13 +29,13 @@ SEED_TERMS: dict[str, str] = {
     'esport': 'deporte', 'esports': 'deportes',
     # Finances i assegurances
     'assegurances': 'seguros', 'asseguranca': 'seguro',  # ç→c
-    'inmobiliaria': 'inmobiliaria',  # immobiliària→inmobiliaria (doble m→m)
+    'immobiliaria': 'inmobiliaria',  # immobiliària→inmobiliaria (doble m→m)
     # Imatge i so
     'imatge': 'imagen',
     # Seguretat i emergències
     'bombers': 'bomberos',
     # Arts i espectacle
-    'dansa': 'danza', 'teatre': 'teatro', 'cinema': 'cine',
+    'dansa': 'danza', 'teatre': 'teatro',  # sense cinema→cine: «cine» també troba les activitats cinegètiques
     'arts': 'artes', 'art': 'arte',
     'grafic': 'grafico',  # gràfic→grafic
     # Transport
