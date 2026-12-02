@@ -40,6 +40,22 @@ La primera vegada, `--discover` triga ~20 min; després va de la memòria cau.
 
 ## Pendent
 
+### Llista numerada (2026-12-02) — el propietari hi dona ordres pel número
+
+1. Diumenge 2026-12-06, després del refresc: `c_ecp.json` porta els C nous (cerca per UC, pla 106) i els
+   títols SEPE surten amb minúscula després de «: » (bf2bcd8).
+2. Pla 033 — Observatori: gràfics addicionals i SEO (ja hi ha prou setmanes de dades).
+3. Pla 064 — Pantalles de l'FPO de PIMEC i Foment (el backend, pla 063, ja és a producció: el refresc
+   escriu `ext_cursos.json`).
+4. Pla 053 — Preferències d'email: opció per deixar de rebre els correus automàtics.
+5. Pla 104 — Cursos fora de Catalunya (Fundae): el propietari ha de confirmar si la teleformació admet
+   alumnes de qualsevol província i donar el vistiplau per escriure el pla.
+6. Política de privacitat marcada com a «provisional» (lligada al registre GDPR).
+7. `grausfp-launch/` (vídeo, 128 MB, amb `.env`) i `pt.log` (buit), fora del git a la carpeta arrel:
+   decidir què se'n fa.
+8. Google Cloud: comprovar que hi ha autoritzat el `redirect_uri` `https://grausfp.es/api/auth/google/callback`
+   (només ho pot veure el propietari).
+
 ### Correspondència certificats ↔ cicles i error a `bc_loe.json` (plans 090–094, escrits el 2026-11-17)
 - Origen: dos correus d'un usuari (docent d'FPO) que demanava enllaçar els MF dels certificats amb els
   mòduls dels cicles i poder-ho baixar en Excel. En contrastar dades amb els annexos oficials va sortir
