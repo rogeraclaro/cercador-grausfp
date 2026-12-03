@@ -8,3 +8,6 @@
 
 # Independent project with its own git repo
 /fp-centres-cercador/
+
+# Launch video project (HyperFrames): 128 MB and its own .env; kept local, never committed
+/grausfp-launch/

@@ -51,8 +51,8 @@ La primera vegada, `--discover` triga ~20 min; després va de la memòria cau.
 5. Pla 104 — Cursos fora de Catalunya (Fundae): el propietari ha de confirmar si la teleformació admet
    alumnes de qualsevol província i donar el vistiplau per escriure el pla.
 6. Política de privacitat marcada com a «provisional» (lligada al registre GDPR).
-7. `grausfp-launch/` (vídeo, 128 MB, amb `.env`) i `pt.log` (buit), fora del git a la carpeta arrel:
-   decidir què se'n fa.
+7. ~~`grausfp-launch/` i `pt.log`~~: **fet el 2026-12-03**. `pt.log` (buit) esborrat; `grausfp-launch/` es queda
+   en local i ara és al `.gitignore` de l'arrel (té un `.env`).
 8. Google Cloud: comprovar que hi ha autoritzat el `redirect_uri` `https://grausfp.es/api/auth/google/callback`
    (només ho pot veure el propietari).
 
@@ -358,10 +358,8 @@ La primera vegada, `--discover` triga ~20 min; després va de la memòria cau.
 - Refresc manual del 2026-11-26: OK (12.989 registres, 7.557 especialitats SEPE, 94 min). Kuma torna a estar en «correcte».
 - Clau: el catàleg és formació en el treball (RD 438/2024 art. 24), no Grados A–E; els CP ja no hi són.
 
-### Fora del git a la carpeta arrel (no pujat; cal decidir-ho)
-- `grausfp-launch/`: projecte de vídeo (128 MB, amb `.env` propi). No s'ha pujat perquè té un `.env` i
-  pesa molt.
-- `pt.log`: buit.
+### Fora del git a la carpeta arrel
+- Resolt el 2026-12-03: `grausfp-launch/` ignorat al `.gitignore` de l'arrel; `pt.log` (buit) esborrat.
 
 ### Pendents anteriors (de la memòria de Claude; verificar-ne l'estat abans de fer-hi res)
 - Pla 033 (observatori), previst per a ~juliol.
