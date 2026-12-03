@@ -64,6 +64,10 @@ La primera vegada, `--discover` triga ~20 min; després va de la memòria cau.
 8. ~~Google Cloud `redirect_uri`~~: **comprovat el 2026-12-03**. En començar l'inici de sessió des de
    grausfp.es, Google mostra la pantalla d'inici de sessió (no `redirect_uri_mismatch`): l'adreça
    `https://grausfp.es/api/auth/google/callback` està autoritzada.
+9. Pla 111 — Punts oberts de l'auditoria del 2026-11-14 (comprovats el 2026-12-03, tots quatre continuen oberts):
+   Tab als modals i controls sense nom d'`index.html`, llindars dels lectors secundaris i fitxers de centres a
+   mitges, `canonical`/`hreflang`/`noindex` de les pàgines estàtiques, purga de sessions i tokens caducats.
+   **Escrit: `plans/111-punts-oberts-auditoria-20261114.md`.** Pendent d'executar.
 
 ### Correspondència certificats ↔ cicles i error a `bc_loe.json` (plans 090–094, escrits el 2026-11-17)
 - Origen: dos correus d'un usuari (docent d'FPO) que demanava enllaçar els MF dels certificats amb els
