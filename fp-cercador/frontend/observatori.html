@@ -162,6 +162,22 @@
       position: relative; /* àncora de la còpia aria-hidden que compta (animateBars) */
     }
 
+    /* Pla 033 */
+    .chart-note {
+      font-size: var(--fs-small);
+      color: var(--warm);
+      margin: -8px 0 12px;
+      max-width: 75ch;
+    }
+
+    .altes-chart {
+      overflow-x: auto;
+    }
+
+    .altes-chart svg text {
+      font-family: 'Geist Mono', monospace;
+    }
+
     /* Llista novetats */
     .novetats-list {
       list-style: none;
@@ -266,7 +282,7 @@
       }
     }
   </style>
-  <script src="i18n.js?v=20261212"></script>
+  <script src="i18n.js?v=20261213"></script>
   <script src="auth.js?v=20261117b"></script>
   <script defer src="https://analytics.masellas.info/script.js" data-exclude-search="true" data-exclude-hash="true" data-website-id="ddb6c664-550b-4e2d-848f-796a676e4036"></script>
 </head>
@@ -318,6 +334,27 @@
       </div>
     </section>
 
+    <!-- Pla 033: canvi acumulat per grau (les xifres absolutes de A i E no caben al mateix eix) -->
+    <section class="chart-section">
+      <h2 data-i18n="obs.section.delta">Canvi per grau</h2>
+      <p class="chart-note" id="chart-delta-note"></p>
+      <div class="chart-wrap" id="chart-delta-wrap">
+        <div class="loading-state" id="chart-delta-loading" data-i18n="obs.loading">Carregant dades...</div>
+        <div id="chart-delta" style="display:none"></div>
+      </div>
+    </section>
+
+    <!-- Pla 033: titulacions noves a cada actualització -->
+    <section class="chart-section">
+      <h2 data-i18n="obs.section.altes">Titulacions noves a cada actualització</h2>
+      <p class="chart-note" data-i18n="obs.altes.note">Només surten les actualitzacions que han portat alguna titulació nova.</p>
+      <div class="chart-wrap">
+        <div class="altes-chart" id="chart-altes">
+          <div class="loading-state" data-i18n="obs.loading.short">Carregant...</div>
+        </div>
+      </div>
+    </section>
+
     <section class="chart-section">
       <h2 data-i18n="obs.section.novetats">Darreres novetats</h2>
       <ul class="novetats-list" id="novetats-list">
@@ -340,7 +377,8 @@
   <script src="motion.js?v=1"></script>
 
   <noscript>
-    <p>Observatori de l'oferta FP espanyola. Activa JavaScript per veure les estadístiques interactives.</p>
+    <p class="footer-note">Observatori de l'oferta FP espanyola: per veure les estadístiques cal activar JavaScript.
+      Les dades s'actualitzen cada setmana des del Ministerio de Educación (todofp.es).</p>
   </noscript>
 
   <script>
@@ -492,11 +530,96 @@
       new uPlot(opts, [timestamps, totals], container);
     }
 
+    // Pla 033: la primera instantània (una prova amb 100 registres) i la càrrega inicial («+12.208 altes»)
+    // no són canvis del catàleg. Regla general: el catàleg mai es redueix a la meitat, així que es descarten
+    // les instantànies amb menys de la meitat del màxim, i la primera que queda és el punt de partida.
+    function cleanSeries(series) {
+      const max = Math.max(0, ...series.map(s => s.total || 0));
+      return series.filter(s => (s.total || 0) >= max / 2)
+        .map((s, i) => (i === 0 ? Object.assign({}, s, { n_altes: 0, n_baixes: 0 }) : s));
+    }
+
+    const GRAUS = ['A', 'B', 'C', 'D', 'E'];
+    // Color i traç per grau: les línies es distingeixen també sense color.
+    const GRAU_STYLE = {
+      A: { stroke: '#1c1410', dash: [] }, B: { stroke: '#8a7060', dash: [8, 4] },
+      C: { stroke: '#4a7c59', dash: [2, 3] }, D: { stroke: '#6b7fb8', dash: [12, 4, 2, 4] },
+      E: { stroke: '#c07a5a', dash: [4, 4] },
+    };
+
+    function renderDeltaChart(series) {
+      const wrap = document.getElementById('chart-delta-wrap');
+      const loading = document.getElementById('chart-delta-loading');
+      const container = document.getElementById('chart-delta');
+      if (series.length < 2) {
+        loading.textContent = t('obs.few.data');
+        return;
+      }
+      const base = series[0];
+      document.getElementById('chart-delta-note').textContent = t('obs.delta.note', { data: formatDate(base.ts) });
+      const timestamps = series.map(s => new Date(s.ts).getTime() / 1000);
+      const css = getComputedStyle(document.documentElement);
+      const umber = css.getPropertyValue('--warm').trim();
+      const seam = css.getPropertyValue('--border').trim();
+      const locale = getLang() === 'es' ? 'es-ES' : 'ca-ES';
+      const fmtFull = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric' });
+      const fmtMonth = new Intl.DateTimeFormat(locale, { month: 'short' });
+      const signed = v => (v == null ? '--' : (v > 0 ? '+' : '') + v.toLocaleString(locale));
+
+      loading.style.display = 'none';
+      container.style.display = 'block';
+      new uPlot({
+        width: wrap.clientWidth - 40,
+        height: 240,
+        series: [
+          { label: t('obs.chart.date'), value: (u, v) => (v == null ? '--' : fmtFull.format(new Date(v * 1000))) },
+          ...GRAUS.map(g => ({ label: t('obs.delta.grau', { g }), stroke: GRAU_STYLE[g].stroke,
+                               dash: GRAU_STYLE[g].dash, width: 2, value: (u, v) => signed(v) })),
+        ],
+        axes: [
+          { stroke: umber, ticks: { stroke: seam }, space: 110,
+            values: (u, splits) => splits.map(v => fmtMonth.format(new Date(v * 1000))) },
+          { stroke: umber, ticks: { stroke: seam }, size: 60, values: (u, splits) => splits.map(signed) },
+        ],
+        scales: { x: { time: true } },
+        legend: { show: true },
+      }, [timestamps, ...GRAUS.map(g => series.map(s => (s[g] || 0) - (base[g] || 0)))], container);
+    }
+
+    function renderAltesChart(series) {
+      const container = document.getElementById('chart-altes');
+      const altes = series.filter(s => s.n_altes > 0);
+      if (!altes.length) {
+        container.innerHTML = '<p class="empty-state">' + esc(t('obs.altes.empty')) + '</p>';
+        return;
+      }
+      const locale = getLang() === 'es' ? 'es-ES' : 'ca-ES';
+      const max = Math.max(...altes.map(s => s.n_altes));
+      const barW = 44, gap = 16, chartH = 120, top = 18;
+      const svgW = altes.length * (barW + gap);
+      const bars = altes.map((s, i) => {
+        const h = Math.max(2, Math.round((s.n_altes / max) * chartH));
+        const x = i * (barW + gap);
+        const y = top + chartH - h;
+        const date = formatDate(s.ts);
+        const n = s.n_altes.toLocaleString(locale);
+        return `<g role="img" aria-label="${esc(t('obs.altes.bar', { data: date, n }))}">
+          <rect x="${x}" y="${y}" width="${barW}" height="${h}" fill="var(--dark)" rx="2"></rect>
+          <text x="${x + barW / 2}" y="${y - 5}" text-anchor="middle" font-size="11" fill="var(--dark)">${esc(n)}</text>
+          <text x="${x + barW / 2}" y="${top + chartH + 16}" text-anchor="middle" font-size="10" fill="var(--warm)">${esc(date.slice(0, 5))}</text>
+          <text x="${x + barW / 2}" y="${top + chartH + 29}" text-anchor="middle" font-size="10" fill="var(--warm)">${esc(date.slice(6))}</text>
+        </g>`;
+      }).join('');
+      container.innerHTML = `<svg width="${svgW}" height="${top + chartH + 36}" style="overflow:visible">${bars}
+        <line x1="0" y1="${top + chartH}" x2="${svgW - gap}" y2="${top + chartH}" stroke="var(--border)" stroke-width="1"></line></svg>`;
+    }
+
     async function load() {
       try {
         const res = await fetch(API_BASE + '/api/observatory');
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
+        data.series = cleanSeries(data.series || []);
 
         // Stats strip
         if (data.current && data.current.total) {
@@ -514,6 +637,10 @@
           renderBarChart(data.current);
           window.GFPMotion?.play('bars', animateBars);
         }
+
+        // Pla 033: canvi per grau (V2) i titulacions noves a cada actualització (V4)
+        renderDeltaChart(data.series);
+        renderAltesChart(data.series);
 
         // Novetats V6
         renderNovetats(data.recent_changes || []);

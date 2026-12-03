@@ -208,3 +208,18 @@ git commit -m "feat(F7): gràfics V2+V4 + links observatori des d'index/historia
 
 - El pla 033 és el tancament de F7. Un cop completat, afegir l'entrada de F7 al ROADMAP-FEATURES.md com a DONE.
 - Si en el futur s'afegeixen dades de centres (post-pla 016b), afegir aquí la visualització V7 (centres per família) — només caldrà afegir una nova `<section>` i una nova funció render.
+
+## Execució (2026-12-03)
+
+- Dades: 49 instantànies del 2026-05-05 al 2026-11-29 (producció).
+- Canvis respecte del pla (la pàgina i les dades havien canviat des de juny):
+  - **Neteja de la sèrie** (`cleanSeries`): la primera instantània era una prova (100 registres) i la segona
+    comptava la càrrega inicial com «+12.208 altes». Es descarten les instantànies amb menys de la meitat
+    del màxim i la primera que queda és el punt de partida. Arregla també el gràfic del total, que començava a 100.
+  - **V2 com a canvi acumulat per grau** respecte de la primera actualització completa, no en valors absoluts
+    (A passa de 8.800 i E és 38: al mateix eix E seria una línia plana). Cada grau té color i traç propis.
+  - **V4**: barres SVG només de les actualitzacions amb titulacions noves (avui: 05/07 +113, 26/07 +2, 26/11 +34),
+    amb `aria-label` a cada barra.
+  - Textos CA/ES a `i18n.js` (`obs.section.delta`, `obs.delta.*`, `obs.section.altes`, `obs.altes.*`), i18n `20261213`.
+  - Pas 5 (enllaços des d'`index.html` i `historial.html`): ja fet pel peu compartit (`footer.js`).
+  - Les baixes no es mostren: `n_baixes` no quadra amb la variació del total abans de novembre (p. ex. 05/09: −4 sense baixes).
