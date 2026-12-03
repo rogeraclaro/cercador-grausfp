@@ -53,8 +53,9 @@ La primera vegada, `--discover` triga ~20 min; després va de la memòria cau.
 6. Política de privacitat marcada com a «provisional» (lligada al registre GDPR).
 7. ~~`grausfp-launch/` i `pt.log`~~: **fet el 2026-12-03**. `pt.log` (buit) esborrat; `grausfp-launch/` es queda
    en local i ara és al `.gitignore` de l'arrel (té un `.env`).
-8. Google Cloud: comprovar que hi ha autoritzat el `redirect_uri` `https://grausfp.es/api/auth/google/callback`
-   (només ho pot veure el propietari).
+8. ~~Google Cloud `redirect_uri`~~: **comprovat el 2026-12-03**. En començar l'inici de sessió des de
+   grausfp.es, Google mostra la pantalla d'inici de sessió (no `redirect_uri_mismatch`): l'adreça
+   `https://grausfp.es/api/auth/google/callback` està autoritzada.
 
 ### Correspondència certificats ↔ cicles i error a `bc_loe.json` (plans 090–094, escrits el 2026-11-17)
 - Origen: dos correus d'un usuari (docent d'FPO) que demanava enllaçar els MF dels certificats amb els
