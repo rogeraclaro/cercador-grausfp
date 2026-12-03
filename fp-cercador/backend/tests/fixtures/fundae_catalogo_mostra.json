@@ -1,0 +1,1007 @@
+{
+ "respuesta": [
+  {
+   "idRecursoFormativoBuscador": 1537,
+   "idCatalogo": 3,
+   "idRecursoFormativo": null,
+   "codigoTitulacion": "ADGD0003",
+   "denominacion": "DIRIGIR EQUIPOS DE TRABAJO EN ENTORNOS VIRTUALES",
+   "idModalidad": 2,
+   "descripcionModalidad": "Teleformación",
+   "duracion": 30.0,
+   "rangoDuracion": 2,
+   "idTipoRecurso": 1,
+   "descripcionTipoRecurso": "Curso",
+   "idTipoIdioma": 1,
+   "idNivelDigitalizacion": 1,
+   "rutaImagen": null,
+   "textoAltImagen": null,
+   "meGusta": false,
+   "objetivos": "Identificar la diferencia de necesidades entre los miembros de un equipo presencial y los de un equipo virtual y aplicar los enfoques y técnicas necesarias para que un equipo virtual tenga éxito",
+   "rnK_BusquedaGeneral": 0,
+   "rnK_BusquedaEspecifica": 2,
+   "habilitanteCapacitadora": false,
+   "inscripcionAbierta": true,
+   "listaAreasInteres": [
+    {
+     "idAreaInteres": 21,
+     "descripcionAreasInteres": "Dirección, planificación y organización de empresa",
+     "orden": 0
+    },
+    {
+     "idAreaInteres": 30,
+     "descripcionAreasInteres": "Gestión laboral y RSC",
+     "orden": 0
+    }
+   ],
+   "listaProvincias": [
+    {
+     "idProvincia": "28",
+     "idCCAA": 0,
+     "provincia": "MADRID"
+    },
+    {
+     "idProvincia": "35",
+     "idCCAA": 0,
+     "provincia": "PALMAS (LAS)"
+    }
+   ]
+  },
+  {
+   "idRecursoFormativoBuscador": 1538,
+   "idCatalogo": 3,
+   "idRecursoFormativo": null,
+   "codigoTitulacion": "ADGD0005",
+   "denominacion": "EMPRENDER EN RESTAURACION",
+   "idModalidad": 2,
+   "descripcionModalidad": "Teleformación",
+   "duracion": 50.0,
+   "rangoDuracion": 3,
+   "idTipoRecurso": 1,
+   "descripcionTipoRecurso": "Curso",
+   "idTipoIdioma": 1,
+   "idNivelDigitalizacion": 1,
+   "rutaImagen": null,
+   "textoAltImagen": null,
+   "meGusta": false,
+   "objetivos": "Comprender el origen y ámbito laboral de restauración y los retos que plantea la innovación el sector. ",
+   "rnK_BusquedaGeneral": 0,
+   "rnK_BusquedaEspecifica": 2,
+   "habilitanteCapacitadora": false,
+   "inscripcionAbierta": true,
+   "listaAreasInteres": [
+    {
+     "idAreaInteres": 33,
+     "descripcionAreasInteres": "Hostelería, Turismo y Restauración",
+     "orden": 0
+    }
+   ],
+   "listaProvincias": [
+    {
+     "idProvincia": "28",
+     "idCCAA": 0,
+     "provincia": "MADRID"
+    }
+   ]
+  },
+  {
+   "idRecursoFormativoBuscador": 1539,
+   "idCatalogo": 3,
+   "idRecursoFormativo": null,
+   "codigoTitulacion": "ADGD0006",
+   "denominacion": "SISTEMA DE GESTIÓN MEDIOAMBIENTAL: ISO 14001",
+   "idModalidad": 2,
+   "descripcionModalidad": "Teleformación",
+   "duracion": 60.0,
+   "rangoDuracion": 3,
+   "idTipoRecurso": 1,
+   "descripcionTipoRecurso": "Curso",
+   "idTipoIdioma": 1,
+   "idNivelDigitalizacion": 1,
+   "rutaImagen": null,
+   "textoAltImagen": null,
+   "meGusta": false,
+   "objetivos": "Gestionar e implantar un sistema de calidad en la empresa basado en la Norma ISO 14001.    ",
+   "rnK_BusquedaGeneral": 0,
+   "rnK_BusquedaEspecifica": 2,
+   "habilitanteCapacitadora": false,
+   "inscripcionAbierta": true,
+   "listaAreasInteres": [],
+   "listaProvincias": [
+    {
+     "idProvincia": "29",
+     "idCCAA": 0,
+     "provincia": "MALAGA"
+    }
+   ]
+  },
+  {
+   "idRecursoFormativoBuscador": 1544,
+   "idCatalogo": 3,
+   "idRecursoFormativo": null,
+   "codigoTitulacion": "ADGD0026",
+   "denominacion": "GESTIÓN DE TESORERÍA",
+   "idModalidad": 2,
+   "descripcionModalidad": "Teleformación",
+   "duracion": 40.0,
+   "rangoDuracion": 3,
+   "idTipoRecurso": 1,
+   "descripcionTipoRecurso": "Curso",
+   "idTipoIdioma": 1,
+   "idNivelDigitalizacion": 1,
+   "rutaImagen": null,
+   "textoAltImagen": null,
+   "meGusta": false,
+   "objetivos": "Controlar el día a día de la tesorería y sus necesidades. ",
+   "rnK_BusquedaGeneral": 0,
+   "rnK_BusquedaEspecifica": 2,
+   "habilitanteCapacitadora": false,
+   "inscripcionAbierta": true,
+   "listaAreasInteres": [
+    {
+     "idAreaInteres": 17,
+     "descripcionAreasInteres": "Contabilidad y Fiscalidad",
+     "orden": 0
+    },
+    {
+     "idAreaInteres": 30,
+     "descripcionAreasInteres": "Gestión laboral y RSC",
+     "orden": 0
+    }
+   ],
+   "listaProvincias": [
+    {
+     "idProvincia": "28",
+     "idCCAA": 0,
+     "provincia": "MADRID"
+    },
+    {
+     "idProvincia": "35",
+     "idCCAA": 0,
+     "provincia": "PALMAS (LAS)"
+    }
+   ]
+  },
+  {
+   "idRecursoFormativoBuscador": 1545,
+   "idCatalogo": 3,
+   "idRecursoFormativo": null,
+   "codigoTitulacion": "ADGD0040",
+   "denominacion": "GESTIÓN FISCAL DE LA EMPRESA",
+   "idModalidad": 2,
+   "descripcionModalidad": "Teleformación",
+   "duracion": 40.0,
+   "rangoDuracion": 3,
+   "idTipoRecurso": 1,
+   "descripcionTipoRecurso": "Curso",
+   "idTipoIdioma": 1,
+   "idNivelDigitalizacion": 2,
+   "rutaImagen": null,
+   "textoAltImagen": null,
+   "meGusta": false,
+   "objetivos": "Identificar las obligaciones fiscales cuando se lleva a cabo una actividad empresarial   ",
+   "rnK_BusquedaGeneral": 0,
+   "rnK_BusquedaEspecifica": 2,
+   "habilitanteCapacitadora": false,
+   "inscripcionAbierta": true,
+   "listaAreasInteres": [
+    {
+     "idAreaInteres": 17,
+     "descripcionAreasInteres": "Contabilidad y Fiscalidad",
+     "orden": 0
+    }
+   ],
+   "listaProvincias": [
+    {
+     "idProvincia": "08",
+     "idCCAA": 0,
+     "provincia": "BARCELONA"
+    }
+   ]
+  },
+  {
+   "idRecursoFormativoBuscador": 1546,
+   "idCatalogo": 3,
+   "idRecursoFormativo": null,
+   "codigoTitulacion": "ADGD004PO",
+   "denominacion": "ACTUALIZACIÓN NORMA INTERNACIONAL FOOD STANDARD (IFS)",
+   "idModalidad": 2,
+   "descripcionModalidad": "Teleformación",
+   "duracion": 21.0,
+   "rangoDuracion": 2,
+   "idTipoRecurso": 1,
+   "descripcionTipoRecurso": "Curso",
+   "idTipoIdioma": 1,
+   "idNivelDigitalizacion": 1,
+   "rutaImagen": null,
+   "textoAltImagen": null,
+   "meGusta": false,
+   "objetivos": "Analizar los cambios referidos a la nueva versión de la norma internacional IFS sobre seguridad y calidad alimentaria.",
+   "rnK_BusquedaGeneral": 0,
+   "rnK_BusquedaEspecifica": 2,
+   "habilitanteCapacitadora": false,
+   "inscripcionAbierta": true,
+   "listaAreasInteres": [
+    {
+     "idAreaInteres": 1,
+     "descripcionAreasInteres": "Alimentación",
+     "orden": 0
+    }
+   ],
+   "listaProvincias": [
+    {
+     "idProvincia": "41",
+     "idCCAA": 0,
+     "provincia": "SEVILLA"
+    }
+   ]
+  },
+  {
+   "idRecursoFormativoBuscador": 1547,
+   "idCatalogo": 3,
+   "idRecursoFormativo": null,
+   "codigoTitulacion": "ADGD005PO",
+   "denominacion": "ADJUNTO A LA DIRECCION",
+   "idModalidad": 2,
+   "descripcionModalidad": "Teleformación",
+   "duracion": 40.0,
+   "rangoDuracion": 3,
+   "idTipoRecurso": 1,
+   "descripcionTipoRecurso": "Curso",
+   "idTipoIdioma": 1,
+   "idNivelDigitalizacion": 1,
+   "rutaImagen": null,
+   "textoAltImagen": null,
+   "meGusta": false,
+   "objetivos": "Analizar el papel del Adjunto a Dirección: funciones y competencias clave",
+   "rnK_BusquedaGeneral": 0,
+   "rnK_BusquedaEspecifica": 2,
+   "habilitanteCapacitadora": false,
+   "inscripcionAbierta": true,
+   "listaAreasInteres": [
+    {
+     "idAreaInteres": 31,
+     "descripcionAreasInteres": "Habilidades directivas",
+     "orden": 0
+    }
+   ],
+   "listaProvincias": [
+    {
+     "idProvincia": "28",
+     "idCCAA": 0,
+     "provincia": "MADRID"
+    }
+   ]
+  },
+  {
+   "idRecursoFormativoBuscador": 1548,
+   "idCatalogo": 3,
+   "idRecursoFormativo": null,
+   "codigoTitulacion": "ADGD0070",
+   "denominacion": "CONTRATACIÓN LABORAL",
+   "idModalidad": 2,
+   "descripcionModalidad": "Teleformación",
+   "duracion": 10.0,
+   "rangoDuracion": 2,
+   "idTipoRecurso": 1,
+   "descripcionTipoRecurso": "Curso",
+   "idTipoIdioma": 1,
+   "idNivelDigitalizacion": 1,
+   "rutaImagen": null,
+   "textoAltImagen": null,
+   "meGusta": false,
+   "objetivos": "Adquirir conocimientos con relación a la tipología de contratos y plazos de realización y comunicación a las distintas Administraciones.",
+   "rnK_BusquedaGeneral": 0,
+   "rnK_BusquedaEspecifica": 2,
+   "habilitanteCapacitadora": false,
+   "inscripcionAbierta": true,
+   "listaAreasInteres": [
+    {
+     "idAreaInteres": 30,
+     "descripcionAreasInteres": "Gestión laboral y RSC",
+     "orden": 0
+    },
+    {
+     "idAreaInteres": 39,
+     "descripcionAreasInteres": "Labores administrativas y secretariado",
+     "orden": 0
+    }
+   ],
+   "listaProvincias": [
+    {
+     "idProvincia": "24",
+     "idCCAA": 0,
+     "provincia": "LEON"
+    },
+    {
+     "idProvincia": "28",
+     "idCCAA": 0,
+     "provincia": "MADRID"
+    },
+    {
+     "idProvincia": "35",
+     "idCCAA": 0,
+     "provincia": "PALMAS (LAS)"
+    }
+   ]
+  },
+  {
+   "idRecursoFormativoBuscador": 1550,
+   "idCatalogo": 3,
+   "idRecursoFormativo": null,
+   "codigoTitulacion": "ADGD0071",
+   "denominacion": "NÓMINAS",
+   "idModalidad": 2,
+   "descripcionModalidad": "Teleformación",
+   "duracion": 50.0,
+   "rangoDuracion": 3,
+   "idTipoRecurso": 1,
+   "descripcionTipoRecurso": "Curso",
+   "idTipoIdioma": 1,
+   "idNivelDigitalizacion": 1,
+   "rutaImagen": null,
+   "textoAltImagen": null,
+   "meGusta": false,
+   "objetivos": "Adquirir conocimientos y habilidades en la cumplimentación de los recibos salariales y la normativa de liquidación.",
+   "rnK_BusquedaGeneral": 0,
+   "rnK_BusquedaEspecifica": 2,
+   "habilitanteCapacitadora": false,
+   "inscripcionAbierta": true,
+   "listaAreasInteres": [
+    {
+     "idAreaInteres": 15,
+     "descripcionAreasInteres": "Competencias personales y empresariales",
+     "orden": 0
+    },
+    {
+     "idAreaInteres": 17,
+     "descripcionAreasInteres": "Contabilidad y Fiscalidad",
+     "orden": 0
+    },
+    {
+     "idAreaInteres": 30,
+     "descripcionAreasInteres": "Gestión laboral y RSC",
+     "orden": 0
+    },
+    {
+     "idAreaInteres": 39,
+     "descripcionAreasInteres": "Labores administrativas y secretariado",
+     "orden": 0
+    }
+   ],
+   "listaProvincias": [
+    {
+     "idProvincia": "08",
+     "idCCAA": 0,
+     "provincia": "BARCELONA"
+    },
+    {
+     "idProvincia": "20",
+     "idCCAA": 0,
+     "provincia": "GUIPUZCOA"
+    },
+    {
+     "idProvincia": "24",
+     "idCCAA": 0,
+     "provincia": "LEON"
+    },
+    {
+     "idProvincia": "28",
+     "idCCAA": 0,
+     "provincia": "MADRID"
+    },
+    {
+     "idProvincia": "35",
+     "idCCAA": 0,
+     "provincia": "PALMAS (LAS)"
+    },
+    {
+     "idProvincia": "47",
+     "idCCAA": 0,
+     "provincia": "VALLADOLID"
+    }
+   ]
+  },
+  {
+   "idRecursoFormativoBuscador": 1540,
+   "idCatalogo": 3,
+   "idRecursoFormativo": null,
+   "codigoTitulacion": "ADGD0021",
+   "denominacion": "PRESTACIONES DE LA SEGURIDAD SOCIAL. NIVEL BÁSICO",
+   "idModalidad": 1,
+   "descripcionModalidad": "Presencial",
+   "duracion": 15.0,
+   "rangoDuracion": 2,
+   "idTipoRecurso": 1,
+   "descripcionTipoRecurso": "Curso",
+   "idTipoIdioma": 1,
+   "idNivelDigitalizacion": 2,
+   "rutaImagen": null,
+   "textoAltImagen": null,
+   "meGusta": false,
+   "objetivos": "Analizar las diferentes prestaciones contributivas y no contributivas que ofrece el sistema de la Seguridad Social, así como los requisitos y trámites necesarios para acceder a ellas. ",
+   "rnK_BusquedaGeneral": 0,
+   "rnK_BusquedaEspecifica": 2,
+   "habilitanteCapacitadora": false,
+   "inscripcionAbierta": true,
+   "listaAreasInteres": [
+    {
+     "idAreaInteres": 17,
+     "descripcionAreasInteres": "Contabilidad y Fiscalidad",
+     "orden": 0
+    }
+   ],
+   "listaProvincias": [
+    {
+     "idProvincia": "21",
+     "idCCAA": 0,
+     "provincia": "HUELVA"
+    },
+    {
+     "idProvincia": "47",
+     "idCCAA": 0,
+     "provincia": "VALLADOLID"
+    }
+   ]
+  },
+  {
+   "idRecursoFormativoBuscador": 1542,
+   "idCatalogo": 3,
+   "idRecursoFormativo": null,
+   "codigoTitulacion": "ADGD0022",
+   "denominacion": "IMPUESTO SOBRE LA RENTA DE LAS PERSONAS FÍSICAS (IRPF)",
+   "idModalidad": 1,
+   "descripcionModalidad": "Presencial",
+   "duracion": 20.0,
+   "rangoDuracion": 2,
+   "idTipoRecurso": 1,
+   "descripcionTipoRecurso": "Curso",
+   "idTipoIdioma": 1,
+   "idNivelDigitalizacion": 2,
+   "rutaImagen": null,
+   "textoAltImagen": null,
+   "meGusta": false,
+   "objetivos": "Aplicar el impuesto sobre las rentas de las personas físicas (IRPF) y las obligaciones de la empresa en relación a este.  ",
+   "rnK_BusquedaGeneral": 0,
+   "rnK_BusquedaEspecifica": 2,
+   "habilitanteCapacitadora": false,
+   "inscripcionAbierta": true,
+   "listaAreasInteres": [
+    {
+     "idAreaInteres": 17,
+     "descripcionAreasInteres": "Contabilidad y Fiscalidad",
+     "orden": 0
+    }
+   ],
+   "listaProvincias": [
+    {
+     "idProvincia": "31",
+     "idCCAA": 0,
+     "provincia": "NAVARRA"
+    },
+    {
+     "idProvincia": "47",
+     "idCCAA": 0,
+     "provincia": "VALLADOLID"
+    }
+   ]
+  },
+  {
+   "idRecursoFormativoBuscador": 1549,
+   "idCatalogo": 3,
+   "idRecursoFormativo": null,
+   "codigoTitulacion": "ADGD0070",
+   "denominacion": "CONTRATACIÓN LABORAL",
+   "idModalidad": 1,
+   "descripcionModalidad": "Presencial",
+   "duracion": 10.0,
+   "rangoDuracion": 2,
+   "idTipoRecurso": 1,
+   "descripcionTipoRecurso": "Curso",
+   "idTipoIdioma": 1,
+   "idNivelDigitalizacion": 1,
+   "rutaImagen": null,
+   "textoAltImagen": null,
+   "meGusta": false,
+   "objetivos": "Adquirir conocimientos con relación a la tipología de contratos y plazos de realización y comunicación a las distintas Administraciones.",
+   "rnK_BusquedaGeneral": 0,
+   "rnK_BusquedaEspecifica": 2,
+   "habilitanteCapacitadora": false,
+   "inscripcionAbierta": true,
+   "listaAreasInteres": [
+    {
+     "idAreaInteres": 15,
+     "descripcionAreasInteres": "Competencias personales y empresariales",
+     "orden": 0
+    },
+    {
+     "idAreaInteres": 17,
+     "descripcionAreasInteres": "Contabilidad y Fiscalidad",
+     "orden": 0
+    },
+    {
+     "idAreaInteres": 40,
+     "descripcionAreasInteres": "Legislación",
+     "orden": 0
+    }
+   ],
+   "listaProvincias": [
+    {
+     "idProvincia": "09",
+     "idCCAA": 0,
+     "provincia": "BURGOS"
+    },
+    {
+     "idProvincia": "28",
+     "idCCAA": 0,
+     "provincia": "MADRID"
+    },
+    {
+     "idProvincia": "29",
+     "idCCAA": 0,
+     "provincia": "MALAGA"
+    },
+    {
+     "idProvincia": "31",
+     "idCCAA": 0,
+     "provincia": "NAVARRA"
+    },
+    {
+     "idProvincia": "36",
+     "idCCAA": 0,
+     "provincia": "PONTEVEDRA"
+    },
+    {
+     "idProvincia": "38",
+     "idCCAA": 0,
+     "provincia": "STA.CRUZ DE TENERIFE"
+    },
+    {
+     "idProvincia": "50",
+     "idCCAA": 0,
+     "provincia": "ZARAGOZA"
+    }
+   ]
+  },
+  {
+   "idRecursoFormativoBuscador": 1552,
+   "idCatalogo": 3,
+   "idRecursoFormativo": null,
+   "codigoTitulacion": "ADGD008PO",
+   "denominacion": "ANÁLISIS DE PROBLEMAS Y TOMA DE DECISIONES",
+   "idModalidad": 1,
+   "descripcionModalidad": "Presencial",
+   "duracion": 30.0,
+   "rangoDuracion": 2,
+   "idTipoRecurso": 1,
+   "descripcionTipoRecurso": "Curso",
+   "idTipoIdioma": 1,
+   "idNivelDigitalizacion": 2,
+   "rutaImagen": null,
+   "textoAltImagen": null,
+   "meGusta": false,
+   "objetivos": "Adquirir conocimientos en cuanto a la observación y análisis de problemas, toma de decisiones y comprobación de la marcha normal de las situaciones.",
+   "rnK_BusquedaGeneral": 0,
+   "rnK_BusquedaEspecifica": 2,
+   "habilitanteCapacitadora": false,
+   "inscripcionAbierta": true,
+   "listaAreasInteres": [
+    {
+     "idAreaInteres": 15,
+     "descripcionAreasInteres": "Competencias personales y empresariales",
+     "orden": 0
+    }
+   ],
+   "listaProvincias": [
+    {
+     "idProvincia": "26",
+     "idCCAA": 0,
+     "provincia": "RIOJA (LA)"
+    },
+    {
+     "idProvincia": "28",
+     "idCCAA": 0,
+     "provincia": "MADRID"
+    },
+    {
+     "idProvincia": "29",
+     "idCCAA": 0,
+     "provincia": "MALAGA"
+    }
+   ]
+  },
+  {
+   "idRecursoFormativoBuscador": 1555,
+   "idCatalogo": 3,
+   "idRecursoFormativo": null,
+   "codigoTitulacion": "ADGD029PO",
+   "denominacion": "RENOVACIÓN Y MANTENIMIENTO DE CERTIFICACIONES INTERNACIONALES DE PROJECT MANAGEMENT",
+   "idModalidad": 1,
+   "descripcionModalidad": "Presencial",
+   "duracion": 150.0,
+   "rangoDuracion": 3,
+   "idTipoRecurso": 1,
+   "descripcionTipoRecurso": "Curso",
+   "idTipoIdioma": 1,
+   "idNivelDigitalizacion": 2,
+   "rutaImagen": null,
+   "textoAltImagen": null,
+   "meGusta": false,
+   "objetivos": "Adquirir los conocimientos y habilidades del triángulo del talento del Project Management (Gestión Técnica de proyectos, liderazgo y Estrategia de Negocio) para el mantenimiento del mantenimiento de la certificación en proyectos internacionales PMP",
+   "rnK_BusquedaGeneral": 0,
+   "rnK_BusquedaEspecifica": 2,
+   "habilitanteCapacitadora": false,
+   "inscripcionAbierta": true,
+   "listaAreasInteres": [
+    {
+     "idAreaInteres": 31,
+     "descripcionAreasInteres": "Habilidades directivas",
+     "orden": 0
+    }
+   ],
+   "listaProvincias": [
+    {
+     "idProvincia": "08",
+     "idCCAA": 0,
+     "provincia": "BARCELONA"
+    },
+    {
+     "idProvincia": "20",
+     "idCCAA": 0,
+     "provincia": "GUIPUZCOA"
+    }
+   ]
+  },
+  {
+   "idRecursoFormativoBuscador": 1556,
+   "idCatalogo": 3,
+   "idRecursoFormativo": null,
+   "codigoTitulacion": "ADGD031PO",
+   "denominacion": "CLIMA LABORAL",
+   "idModalidad": 1,
+   "descripcionModalidad": "Presencial",
+   "duracion": 25.0,
+   "rangoDuracion": 2,
+   "idTipoRecurso": 1,
+   "descripcionTipoRecurso": "Curso",
+   "idTipoIdioma": 1,
+   "idNivelDigitalizacion": null,
+   "rutaImagen": null,
+   "textoAltImagen": null,
+   "meGusta": false,
+   "objetivos": "Adquirir conocimiento sobre el clima laboral y su influencia en la organización que permita establecer planes de acción de mejora del clima laboral.",
+   "rnK_BusquedaGeneral": 0,
+   "rnK_BusquedaEspecifica": 2,
+   "habilitanteCapacitadora": false,
+   "inscripcionAbierta": true,
+   "listaAreasInteres": [],
+   "listaProvincias": [
+    {
+     "idProvincia": "29",
+     "idCCAA": 0,
+     "provincia": "MALAGA"
+    }
+   ]
+  },
+  {
+   "idRecursoFormativoBuscador": 1560,
+   "idCatalogo": 3,
+   "idRecursoFormativo": null,
+   "codigoTitulacion": "ADGD038PO",
+   "denominacion": "CONTABILIDAD DE COSTES",
+   "idModalidad": 1,
+   "descripcionModalidad": "Presencial",
+   "duracion": 60.0,
+   "rangoDuracion": 3,
+   "idTipoRecurso": 1,
+   "descripcionTipoRecurso": "Curso",
+   "idTipoIdioma": 1,
+   "idNivelDigitalizacion": 2,
+   "rutaImagen": null,
+   "textoAltImagen": null,
+   "meGusta": false,
+   "objetivos": "Adquirir conocimientos referentes a los principales factores que estructuran e intervienen en la contabilidad de costes y los elementos fundamentales en la aplicación y desarrollo de la misma.",
+   "rnK_BusquedaGeneral": 0,
+   "rnK_BusquedaEspecifica": 2,
+   "habilitanteCapacitadora": false,
+   "inscripcionAbierta": true,
+   "listaAreasInteres": [
+    {
+     "idAreaInteres": 17,
+     "descripcionAreasInteres": "Contabilidad y Fiscalidad",
+     "orden": 0
+    }
+   ],
+   "listaProvincias": [
+    {
+     "idProvincia": "06",
+     "idCCAA": 0,
+     "provincia": "BADAJOZ"
+    },
+    {
+     "idProvincia": "50",
+     "idCCAA": 0,
+     "provincia": "ZARAGOZA"
+    }
+   ]
+  },
+  {
+   "idRecursoFormativoBuscador": 2085,
+   "idCatalogo": 3,
+   "idRecursoFormativo": null,
+   "codigoTitulacion": "FCOI15",
+   "denominacion": "CREACIÓN CONTENIDOS DIGITALES NIVEL BÁSICO",
+   "idModalidad": 3,
+   "descripcionModalidad": "Mixta",
+   "duracion": 40.0,
+   "rangoDuracion": 3,
+   "idTipoRecurso": 1,
+   "descripcionTipoRecurso": "Curso",
+   "idTipoIdioma": 1,
+   "idNivelDigitalizacion": 1,
+   "rutaImagen": null,
+   "textoAltImagen": null,
+   "meGusta": false,
+   "objetivos": "Elaborar contenidos digitales sencillos en diferentes formatos, utilizando las funcionalidades básicas de las herramientas digitales y reconocer el lenguaje computacional y la aplicación de la tecnología digital en la fabricación de objetos.",
+   "rnK_BusquedaGeneral": 0,
+   "rnK_BusquedaEspecifica": 2,
+   "habilitanteCapacitadora": false,
+   "inscripcionAbierta": true,
+   "listaAreasInteres": [
+    {
+     "idAreaInteres": 3,
+     "descripcionAreasInteres": "Análisis de datos, estadística, matemáticas aplicadas",
+     "orden": 0
+    }
+   ],
+   "listaProvincias": [
+    {
+     "idProvincia": "28",
+     "idCCAA": 0,
+     "provincia": "MADRID"
+    }
+   ]
+  },
+  {
+   "idRecursoFormativoBuscador": 2140,
+   "idCatalogo": 3,
+   "idRecursoFormativo": null,
+   "codigoTitulacion": "HOTR0044",
+   "denominacion": "PREPARACIÓN DE BUFFET",
+   "idModalidad": 3,
+   "descripcionModalidad": "Mixta",
+   "duracion": 40.0,
+   "rangoDuracion": 3,
+   "idTipoRecurso": 1,
+   "descripcionTipoRecurso": "Curso",
+   "idTipoIdioma": 1,
+   "idNivelDigitalizacion": 1,
+   "rutaImagen": null,
+   "textoAltImagen": null,
+   "meGusta": false,
+   "objetivos": "Presentar los alimentos para su servicio de buffet, teniendo en cuenta el tipo de buffet, las instalaciones, la cantidad de comensales y el menú a servir.",
+   "rnK_BusquedaGeneral": 0,
+   "rnK_BusquedaEspecifica": 2,
+   "habilitanteCapacitadora": false,
+   "inscripcionAbierta": true,
+   "listaAreasInteres": [
+    {
+     "idAreaInteres": 33,
+     "descripcionAreasInteres": "Hostelería, Turismo y Restauración",
+     "orden": 0
+    }
+   ],
+   "listaProvincias": [
+    {
+     "idProvincia": "05",
+     "idCCAA": 0,
+     "provincia": "AVILA"
+    }
+   ]
+  },
+  {
+   "idRecursoFormativoBuscador": 2271,
+   "idCatalogo": 3,
+   "idRecursoFormativo": null,
+   "codigoTitulacion": "IMAI032PO",
+   "denominacion": "OPERADOR CENTRALES DE ALARMA",
+   "idModalidad": 3,
+   "descripcionModalidad": "Mixta",
+   "duracion": 20.0,
+   "rangoDuracion": 2,
+   "idTipoRecurso": 1,
+   "descripcionTipoRecurso": "Curso",
+   "idTipoIdioma": 1,
+   "idNivelDigitalizacion": 1,
+   "rutaImagen": null,
+   "textoAltImagen": null,
+   "meGusta": false,
+   "objetivos": "Conocer las funciones del Operador de Central de Alarmas; en cuanto al funcionamiento de una central de recepción y control de alarmas, las distintas funciones del personal operativo que pueda participar en un proceso de alarma y los diferentes sistemas de seguridad que se puedan aplicar; empleando las distintas tipologías de las señales de una C.R.A., procediendo de manera adecuada ante el control y gestión de las señales de alarma y controlar y saber manejar un operativo de una C.R.A.",
+   "rnK_BusquedaGeneral": 0,
+   "rnK_BusquedaEspecifica": 2,
+   "habilitanteCapacitadora": true,
+   "inscripcionAbierta": true,
+   "listaAreasInteres": [
+    {
+     "idAreaInteres": 53,
+     "descripcionAreasInteres": "Seguridad y vigilancia",
+     "orden": 0
+    }
+   ],
+   "listaProvincias": [
+    {
+     "idProvincia": "13",
+     "idCCAA": 0,
+     "provincia": "CIUDAD REAL"
+    }
+   ]
+  },
+  {
+   "idRecursoFormativoBuscador": 2328,
+   "idCatalogo": 3,
+   "idRecursoFormativo": null,
+   "codigoTitulacion": "ITADG0006",
+   "denominacion": "GESTIÓN DE COMPRAS",
+   "idModalidad": 2,
+   "descripcionModalidad": "Teleformación",
+   "duracion": 80.0,
+   "rangoDuracion": 3,
+   "idTipoRecurso": 1,
+   "descripcionTipoRecurso": "Curso",
+   "idTipoIdioma": 1,
+   "idNivelDigitalizacion": 1,
+   "rutaImagen": null,
+   "textoAltImagen": null,
+   "meGusta": false,
+   "objetivos": "Utilizar de forma óptima los programas informáticos aplicados a la gestión de compras de la empresa, que permitan agilizar todo el proceso y minimicen determinados errores.Diferenciar las funciones de compras y aprovisionamiento, dentro de la gestión global del negocio.",
+   "rnK_BusquedaGeneral": 0,
+   "rnK_BusquedaEspecifica": 2,
+   "habilitanteCapacitadora": false,
+   "inscripcionAbierta": true,
+   "listaAreasInteres": [
+    {
+     "idAreaInteres": 2,
+     "descripcionAreasInteres": "Almacén, cadena de suministro, provisionamiento",
+     "orden": 0
+    },
+    {
+     "idAreaInteres": 14,
+     "descripcionAreasInteres": "Comercio. Marketing y Venta",
+     "orden": 0
+    },
+    {
+     "idAreaInteres": 30,
+     "descripcionAreasInteres": "Gestión laboral y RSC",
+     "orden": 0
+    }
+   ],
+   "listaProvincias": [
+    {
+     "idProvincia": "04",
+     "idCCAA": 0,
+     "provincia": "ALMERIA"
+    },
+    {
+     "idProvincia": "18",
+     "idCCAA": 0,
+     "provincia": "GRANADA"
+    },
+    {
+     "idProvincia": "28",
+     "idCCAA": 0,
+     "provincia": "MADRID"
+    },
+    {
+     "idProvincia": "29",
+     "idCCAA": 0,
+     "provincia": "MALAGA"
+    },
+    {
+     "idProvincia": "35",
+     "idCCAA": 0,
+     "provincia": "PALMAS (LAS)"
+    },
+    {
+     "idProvincia": "48",
+     "idCCAA": 0,
+     "provincia": "VIZCAYA"
+    }
+   ]
+  },
+  {
+   "idRecursoFormativoBuscador": 1565,
+   "idCatalogo": 3,
+   "idRecursoFormativo": null,
+   "codigoTitulacion": "ADGD050PO",
+   "denominacion": "CONTROL DE QUEJAS Y RECLAMACIONES",
+   "idModalidad": 2,
+   "descripcionModalidad": "Teleformación",
+   "duracion": 20.0,
+   "rangoDuracion": 2,
+   "idTipoRecurso": 1,
+   "descripcionTipoRecurso": "Curso",
+   "idTipoIdioma": 1,
+   "idNivelDigitalizacion": 1,
+   "rutaImagen": null,
+   "textoAltImagen": null,
+   "meGusta": false,
+   "objetivos": "Distinguir los diferentes tipos de incidencias en la venta, así como analizar la información proveniente para lograr un seguimiento y control de calidad.",
+   "rnK_BusquedaGeneral": 0,
+   "rnK_BusquedaEspecifica": 2,
+   "habilitanteCapacitadora": false,
+   "inscripcionAbierta": true,
+   "listaAreasInteres": [
+    {
+     "idAreaInteres": 5,
+     "descripcionAreasInteres": "Atención al Cliente",
+     "orden": 0
+    },
+    {
+     "idAreaInteres": 14,
+     "descripcionAreasInteres": "Comercio. Marketing y Venta",
+     "orden": 0
+    }
+   ],
+   "listaProvincias": [
+    {
+     "idProvincia": "28",
+     "idCCAA": 0,
+     "provincia": "MADRID"
+    },
+    {
+     "idProvincia": "39",
+     "idCCAA": 0,
+     "provincia": "CANTABRIA"
+    },
+    {
+     "idProvincia": "41",
+     "idCCAA": 0,
+     "provincia": "SEVILLA"
+    }
+   ]
+  },
+  {
+   "idRecursoFormativoBuscador": 1566,
+   "idCatalogo": 3,
+   "idRecursoFormativo": null,
+   "codigoTitulacion": "ADGD050PO",
+   "denominacion": "CONTROL DE QUEJAS Y RECLAMACIONES",
+   "idModalidad": 1,
+   "descripcionModalidad": "Presencial",
+   "duracion": 20.0,
+   "rangoDuracion": 2,
+   "idTipoRecurso": 1,
+   "descripcionTipoRecurso": "Curso",
+   "idTipoIdioma": 1,
+   "idNivelDigitalizacion": 1,
+   "rutaImagen": null,
+   "textoAltImagen": null,
+   "meGusta": false,
+   "objetivos": "Distinguir los diferentes tipos de incidencias en la venta, así como analizar la información proveniente para lograr un seguimiento y control de calidad.",
+   "rnK_BusquedaGeneral": 0,
+   "rnK_BusquedaEspecifica": 2,
+   "habilitanteCapacitadora": false,
+   "inscripcionAbierta": true,
+   "listaAreasInteres": [
+    {
+     "idAreaInteres": 5,
+     "descripcionAreasInteres": "Atención al Cliente",
+     "orden": 0
+    }
+   ],
+   "listaProvincias": [
+    {
+     "idProvincia": "28",
+     "idCCAA": 0,
+     "provincia": "MADRID"
+    },
+    {
+     "idProvincia": "31",
+     "idCCAA": 0,
+     "provincia": "NAVARRA"
+    }
+   ]
+  }
+ ],
+ "filtros": {}
+}

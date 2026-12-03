@@ -4,12 +4,14 @@
 (function (root) {
   var SORT_COLS = ['denominacion', 'codigo', 'familia', 'grado', 'nivel'];
   /* Paràmetres de l'adreça que pertanyen a la cerca per nom. */
-  var PARAMS = ['q', 'grado', 'familia', 'nivel', 'pla', 'favs', 'ordre', 'dir', 'p', 'mod', 'hores'];
+  var PARAMS = ['q', 'grado', 'familia', 'nivel', 'pla', 'favs', 'ordre', 'dir', 'p', 'mod', 'hores', 'fu'];
   /* Pla 097: filtres propis de la pestanya «Especialitats SEPE» (grado=SEPE). */
   /* Pla 105: tele = teleformació, av = aula virtual. Els valors antics es tradueixen. */
   var SEPE_MOD = ['tele', 'av', 'part', 'pres'];
   var SEPE_MOD_ANTICS = { dist: 'tele' };
   var SEPE_HORES = ['h30', 'h100', 'h300', 'hmes'];
+  /* Pla 110: amb curs subvencionat obert a Fundae (obert) o, dins d'aquests, de teleformació (linia). */
+  var SEPE_FU = ['obert', 'linia'];
   var MAX_QUERY = 200;
 
   /* Adreça → camps de l'estat. Només torna els que hi són i són vàlids; la resta s'ignora. */
@@ -31,6 +33,8 @@
       if (SEPE_MOD.indexOf(mod) >= 0) state.filterSepeMod = mod;
       var hores = params.get('hores');
       if (SEPE_HORES.indexOf(hores) >= 0) state.filterSepeHores = hores;
+      var fu = params.get('fu');
+      if (SEPE_FU.indexOf(fu) >= 0) state.filterSepeFu = fu;
     }
     var pla = params.get('pla');
     if (pla === 'hide' || pla === 'only') state.filterOld = pla;
@@ -63,6 +67,7 @@
     if (state.filterGrado === 'SEPE') {
       if (state.filterSepeMod) out.push(['mod', state.filterSepeMod]);
       if (state.filterSepeHores) out.push(['hores', state.filterSepeHores]);
+      if (state.filterSepeFu) out.push(['fu', state.filterSepeFu]);
     }
     return out;
   }

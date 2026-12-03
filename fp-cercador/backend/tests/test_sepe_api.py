@@ -67,7 +67,8 @@ def test_llistat_format_compacte(client):
                     'tm': 'Tutorizacion en teleformación', 'ca': None, 'sx': None,
                     'f': 'SSC', 'a': 'SSCE', 'n': None, 'm': 'Presencial y teleformación',
                     'h': 50.0, 'ct': 'Digitales', 'v': 1, 'vi': '2025-04-25', 'vf': '2030-04-25',
-                    'nc': 0, 'av': None, 'tp': None}   # dades d'abans del pla 105
+                    'nc': 0, 'av': None, 'tp': None,   # dades d'abans del pla 105
+                    'fu': 0, 'fut': 0}                 # pla 110: sense fundae_cursos.json
     assert d['actualitzat']
     assert 'warning' not in d
 

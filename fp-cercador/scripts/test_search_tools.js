@@ -70,6 +70,17 @@ test('pla 105: quatre opcions de modalitat i els valors antics es tradueixen', (
   assert.deepStrictEqual(parse('grado=SEPE&mod=AV'), { filterGrado: 'SEPE' });
 });
 
+test('pla 110: filtre de curs subvencionat obert (Fundae), només a la pestanya SEPE', () => {
+  for (const fu of ['obert', 'linia']) {
+    const text = query(paramsFromState({ ...DEFAULTS, filterGrado: 'SEPE', filterSepeFu: fu }));
+    assert.strictEqual(text, 'grado=SEPE&fu=' + fu);
+    assert.deepStrictEqual(parse(text), { filterGrado: 'SEPE', filterSepeFu: fu });
+  }
+  assert.deepStrictEqual(paramsFromState({ ...DEFAULTS, filterGrado: 'D', filterSepeFu: 'obert' }), [['grado', 'D']]);
+  assert.deepStrictEqual(parse('grado=D&fu=obert'), { filterGrado: 'D' });
+  assert.deepStrictEqual(parse('grado=SEPE&fu=toString'), { filterGrado: 'SEPE' });
+});
+
 test('q es retalla a 200 caràcters, també en escriure', () => {
   assert.strictEqual(parse('q=' + 'x'.repeat(500)).search.length, 200);
   assert.strictEqual(paramsFromState({ ...DEFAULTS, search: 'y'.repeat(500) })[0][1].length, 200);

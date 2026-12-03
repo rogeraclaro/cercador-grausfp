@@ -137,6 +137,8 @@ def _setup(tmp_path, monkeypatch, skip=()):
         monkeypatch.setattr(app_module, attr, str(tmp_path / name))
     monkeypatch.setattr(app_module, '_sepe_especs_cache', {'mtime': None, 'index': None})
     monkeypatch.setattr(app_module, '_sepe_programes_cache', {'mtime': None, 'data': None})
+    monkeypatch.setattr(app_module, 'FUNDAE_CURSOS_PATH', str(tmp_path / 'fundae_cursos.json'))  # Pla 110
+    monkeypatch.setattr(app_module, '_fundae_cache', {'mtime': None, 'data': None})
     for cache in ('_sepe_index_cache', '_sepe_llista_cache', '_soc_espec_index_cache'):
         monkeypatch.setattr(app_module, cache, {'key': None, 'data': None})
     monkeypatch.setattr(app_module, '_fpo_agenda_cache', {})
@@ -356,7 +358,7 @@ def test_topbar_enllaca_al_cercador_de_centres(client):
             'data-lang-href="https://centres.grausfp.es/" target="_blank" rel="noopener" '
             'data-i18n="nav.centres">') in body
     assert '/site.css?v=6"' in body
-    assert '/i18n.js?v=20261214"' in body
+    assert '/i18n.js?v=20261215"' in body
 
 
 CENTRES_SEARCH = 'centres.grausfp.es/es/search'

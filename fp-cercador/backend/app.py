@@ -129,6 +129,7 @@ SEPE_PROGRAMES_DIR = os.path.join(_DATA_DIR, "sepe_programes")  # Pla 082: cache
 SEPE_ENTITATS_DIR = os.path.join(_DATA_DIR, "sepe_entitats")  # Pla 099: cache de les entitats per especialitat
 SEPE_PROGRAMES_PATH = os.path.join(_DATA_DIR, "sepe_programes.json")  # Pla 100: programes i ocupacions extrets
 SEPE_RETIRADES_PATH = os.path.join(_DATA_DIR, sepe_retirades.REGISTRY_FILE)  # Pla 101: especialitats que surten del catàleg
+FUNDAE_CURSOS_PATH = os.path.join(_DATA_DIR, "fundae_cursos.json")  # Pla 110: cursos subvencionats de tot l'Estat
 EXT_CURSOS_PATH = os.path.join(_DATA_DIR, "ext_cursos.json")   # Pla 062: cursos FPO de PIMEC i Foment
 _SOC_STALE_DAYS = 7  # llindar per avisar de dades FPO velles
 OCUPACIONES_PATH = os.path.join(_DATA_DIR, "ocupaciones.json")
@@ -2125,18 +2126,56 @@ _SEPE_ENTITATS_RATE_WINDOW = 60
 _SEPE_ENTITAT_PUBLIC = ('id', 'nom', 'tipus', 'provincia', 'adreca', 'telefon', 'web')
 
 
+_fundae_cache: dict = {"mtime": None, "data": None}
+_FUNDAE_URL_PREFIX = 'https://experienciafundae.es/'
+_FUNDAE_MODALITATS = ('teleformacio', 'mixta', 'presencial')
+
+
+def _fundae_index() -> dict:
+    """Pla 110: {'actualitzat', 'cursos': {codi: [{modalitat, hores, provincies, url}]}} de
+    fundae_cursos.json. Cache per mtime; {'actualitzat': None, 'cursos': {}} si falta o és corrupte.
+    Només es tornen els camps permesos (dades de fet + enllaç a Fundae)."""
+    buit = {'actualitzat': None, 'cursos': {}}
+    if not os.path.exists(FUNDAE_CURSOS_PATH):
+        return buit
+    mtime = os.path.getmtime(FUNDAE_CURSOS_PATH)
+    if _fundae_cache["mtime"] == mtime and _fundae_cache["data"] is not None:
+        return _fundae_cache["data"]
+    try:
+        with open(FUNDAE_CURSOS_PATH, encoding='utf-8') as f:
+            raw = json.load(f)
+    except (OSError, ValueError) as exc:
+        logger.warning("_fundae_index: error llegint %s: %s", FUNDAE_CURSOS_PATH, exc)
+        return buit
+    cursos = {}
+    for codi, llista in ((raw.get('cursos') if isinstance(raw, dict) else None) or {}).items():
+        nets = [{'modalitat': c['modalitat'], 'hores': c.get('hores'),
+                 'provincies': [p for p in c.get('provincies') or [] if isinstance(p, str)],
+                 'url': c['url']}
+                for c in (llista if isinstance(llista, list) else [])
+                if isinstance(c, dict) and c.get('modalitat') in _FUNDAE_MODALITATS
+                and isinstance(c.get('url'), str) and c['url'].startswith(_FUNDAE_URL_PREFIX)]
+        if nets:
+            cursos[codi] = nets
+    data = {'actualitzat': raw.get('actualitzat') if isinstance(raw, dict) else None, 'cursos': cursos}
+    _fundae_cache.update(mtime=mtime, data=data)
+    return data
+
+
 def _sepe_llista() -> dict:
     """Llistat compacte del catàleg SEPE + diccionaris de famílies i àrees (CA del SOC si n'hi ha).
     Cache per mtimes del SEPE i dels fitxers SOC (títols en català i nombre de cursos)."""
     def _mt(path):
         return os.path.getmtime(path) if os.path.exists(path) else None
 
-    key = (_mt(SEPE_ESPECS_PATH), _mt(SOC_ESPECS_PATH), _mt(SOC_CURSOS_PATH), _title_overrides_key())
+    key = (_mt(SEPE_ESPECS_PATH), _mt(SOC_ESPECS_PATH), _mt(SOC_CURSOS_PATH), _title_overrides_key(),
+           _mt(FUNDAE_CURSOS_PATH))
     if _sepe_llista_cache["key"] == key and _sepe_llista_cache["data"] is not None:
         return _sepe_llista_cache["data"]
 
     soc_by_codi = {e['codi']: e for e in _get_soc_especs() if isinstance(e, dict) and e.get('codi')}
     cursos_by_espec = _soc_espec_index()['cursos_by_espec']
+    fundae = _fundae_index()['cursos']
     overrides = _title_overrides()
     families: dict = {}
     arees: dict = {}
@@ -2180,6 +2219,9 @@ def _sepe_llista() -> dict:
             'nc': len(cursos_by_espec.get(codi, [])),
             # Pla 105: admet aula virtual / tutoria presencial (None = dada no disponible)
             'av': r.get('aulaVirtual'), 'tp': r.get('tutoriaPresencial'),
+            # Pla 110: cursos subvencionats oberts a Fundae (tot l'Estat) i quants són de teleformació
+            'fu': len(fundae.get(codi, [])),
+            'fut': sum(1 for c in fundae.get(codi, []) if c['modalitat'] == 'teleformacio'),
         })
     families[_SEPE_TRANSVERSAL] = dict(_SEPE_TRANSVERSAL_DESC)
     # Només es retornen les famílies i àrees que surten al catàleg SEPE.
@@ -2390,7 +2432,14 @@ def api_sepe_especialitat(codi):
                        for o in (ocupacions if isinstance(ocupacions, list) else []) if isinstance(o, dict)],
         'baixat': entry.get('baixat') if vigent else None,
         'programaUrl': f'/api/sepe/programa/{codi}' if sepe.get('idSepe') else None,
+        'fundae': _fundae_especialitat(codi),
     })
+
+
+def _fundae_especialitat(codi: str) -> dict:
+    """Pla 110: {'actualitzat', 'cursos'} de Fundae per a una especialitat (cursos [] si no n'hi ha)."""
+    idx = _fundae_index()
+    return {'actualitzat': idx['actualitzat'], 'cursos': idx['cursos'].get(codi, [])}
 
 
 def _sepe_programes_ordres() -> dict:
@@ -3296,6 +3345,7 @@ def especialitat_publica(codi):
         'graus_familia': fam_graus[0] if fam_graus else None,
         'retirada': None,
         'indexable': bool(entry.get('programa')),
+        'fundae': _fundae_especialitat(codi),
     }
     return _seo_response(especialitat_page.render_especialitat(esp, ctx, SITE_URL))
 

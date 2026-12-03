@@ -203,7 +203,7 @@
     }
 
   </style>
-  <script src="i18n.js?v=20261214"></script>
+  <script src="i18n.js?v=20261215"></script>
   <script src="auth.js?v=20261117b"></script>
 </head>
 
@@ -1055,9 +1055,16 @@
           <td data-i18n="fonts.r20.us">Fitxa de cada especialitat SEPE al cercador, en desplegar-la.</td>
           <td data-i18n="fonts.r20.com"><span class="method-tag">Descàrrega periòdica</span> Es llegeixen tots els programes (PDF) i el quadre d'ocupacions de cada especialitat, a poc a poc i fora del servidor del web, i se'n guarda només el text extret. Es repassen sencers cada pocs mesos; entretant, s'hi afegeixen les especialitats noves o que canvien de versió. Si la suma d'hores dels mòduls no quadra amb la del catàleg, els mòduls no es mostren. Si un programa no es pot llegir, la fitxa només ofereix el PDF.</td>
         </tr>
+        <tr>
+          <td data-i18n="fonts.r23.font">Cursos subvencionats oberts (Fundae)</td>
+          <td data-i18n="fonts.r23.detall">Dels cursos de la convocatòria estatal per a persones ocupades (SEPE–Fundae) amb la inscripció oberta, només dades de fet: el codi d'especialitat, la modalitat, les hores, les províncies dels centres i l'enllaç a la fitxa del curs a Fundae. No se'n copien títols, objectius, centres ni contactes.</td>
+          <td data-i18n="fonts.r23.us">Etiqueta «Curs subvencionat obert» i filtre de la pestanya «Especialitats SEPE», i bloc «Cursos subvencionats a tot l'Estat» del desplegable i de la pàgina de cada especialitat.</td>
+          <td data-i18n="fonts.r23.com"><span class="method-tag">API interna</span> El cercador de formació subvencionada de Fundae (experienciafundae.es) carrega tot el catàleg des d'un servei JSON d'agora.fundae.es, sense registre ni captcha. GrausFP el demana sencer un cop per setmana, amb una sola petició.</td>
+        </tr>
       </tbody>
     </table>
     </div>
+    <p data-i18n="fonts.r23.nota"><strong>Avís legal de Fundae.</strong> L'avís legal del web de Fundae no permet reproduir-ne els continguts. Per això GrausFP només en desa dades de fet (que hi ha un curs obert, la modalitat, les hores i les províncies dels centres) i, per a tota la resta (el títol del curs, l'objectiu, els centres, les dates i a qui va dirigit), enllaça a la fitxa de Fundae. El títol que es mostra és el del catàleg del SEPE.</p>
 
     <h2 data-i18n="fonts.s3.h2">Catàleg de famílies professionals</h2>
     <p data-i18n="fonts.s3.p">Les 24 famílies professionals (i les variants històriques del pla anterior) es normalitzen amb una taula de correspondència interna, derivada del catàleg de la Llei Orgànica 3/2022. Serveix per unificar sota un mateix nom les famílies que apareixen amb formats diferents segons la font.</p>
@@ -1066,7 +1073,7 @@
     <p data-i18n="fonts.s4.p">El compte d'usuari (registre, favorits, alertes i seguiments de centres) es desa en una base de dades pròpia i no es comparteix amb cap tercer. L'<a href="historial.html">Historial d'actualitzacions</a> i l'<a href="observatori.html">Observatori</a> es generen a partir dels registres de les actualitzacions periòdiques del mateix cercador.</p>
 
     <h2 data-i18n="fonts.s5.h2">Amb quina freqüència s'actualitza</h2>
-    <p data-i18n="fonts.s5.p">El cercador torna a llegir les fonts automàticament un cop per setmana: el catàleg de graus, les fitxes del Ministeri, el catàleg d'especialitats del SEPE i els cursos FPO (SOC, PIMEC, Foment, Cecot i CCOO). L'índex d'ocupacions es regenera un cop al mes, i els centres del Registre Estatal s'actualitzen a demanda des del panell d'administració. Cada actualització queda registrada, amb el detall dels canvis, a l'<a href="historial.html">Historial d'actualitzacions</a>.</p>
+    <p data-i18n="fonts.s5.p">El cercador torna a llegir les fonts automàticament un cop per setmana: el catàleg de graus, les fitxes del Ministeri, el catàleg d'especialitats del SEPE, els cursos subvencionats oberts de Fundae i els cursos FPO (SOC, PIMEC, Foment, Cecot i CCOO). L'índex d'ocupacions es regenera un cop al mes, i els centres del Registre Estatal s'actualitzen a demanda des del panell d'administració. Cada actualització queda registrada, amb el detall dels canvis, a l'<a href="historial.html">Historial d'actualitzacions</a>.</p>
 
   </main>
 

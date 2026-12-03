@@ -73,6 +73,9 @@ def fpo_data(tmp_path, monkeypatch):
     monkeypatch.setattr(app_module, 'SEPE_ESPECS_PATH', str(tmp_path / 'sepe_especs.json'))
     monkeypatch.setattr(app_module, '_sepe_especs_cache', {'mtime': None, 'index': None})
     monkeypatch.setattr(app_module, '_sepe_index_cache', {'key': None, 'data': None})
+    # Pla 110: mai el fundae_cursos.json de backend/data
+    monkeypatch.setattr(app_module, 'FUNDAE_CURSOS_PATH', str(tmp_path / 'fundae_cursos.json'))
+    monkeypatch.setattr(app_module, '_fundae_cache', {'mtime': None, 'data': None})
     monkeypatch.setattr(app_module, '_soc_cursos_cache', {'mtime': None, 'index': None})
     monkeypatch.setattr(app_module, '_soc_especs_cache', {'mtime': None, 'index': None})
     monkeypatch.setattr(app_module, '_soc_centres_cache', {'mtime': None, 'index': None})

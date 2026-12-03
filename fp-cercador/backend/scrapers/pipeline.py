@@ -393,6 +393,27 @@ def refresh_sepe_especs(data_dir: str, *, max_age_days: int = 7) -> int | None:
         return None
 
 
+def refresh_fundae_cursos(data_dir: str) -> int | None:
+    """Open state-wide subsidised courses (Fundae) -> fundae_cursos.json (Pla 110).
+
+    One GET per weekly refresh. Not fatal: if it fails, the previous file is kept (the write
+    validates before replacing) and the admin is e-mailed. Returns the number of courses
+    written, or None if it failed.
+    """
+    try:
+        from scrapers import fundae_scraper
+        data = fundae_scraper.build_fundae_data()
+        fundae_scraper.write_fundae_data(data, data_dir)
+        n = sum(len(v) for v in data['cursos'].values())
+        logger.info("pipeline: fundae_cursos.json escrit (%d cursos, %d especialitats)", n, len(data['cursos']))
+        return n
+    except Exception as exc:
+        logger.warning("pipeline: refresc dels cursos de Fundae ha fallat (no fatal): %s", exc)
+        _notify_admin_soc_failure(data_dir, exc, source='Fundae',
+                                  stamp_name='last_fundae_alert.json')
+        return None
+
+
 # ---------------------------------------------------------------------------
 # API pública
 # ---------------------------------------------------------------------------
@@ -645,6 +666,10 @@ def run(on_progress=None) -> dict:
     # --- Pla 081: catàleg d'especialitats del SEPE (setmanal, no fatal) ---
     _report("Catàleg d'especialitats (SEPE)")
     refresh_sepe_especs(os.path.dirname(DATA_PATH))
+
+    # --- Pla 110: cursos subvencionats oberts de tot l'Estat (Fundae; setmanal, no fatal) ---
+    _report('Cursos subvencionats (Fundae)')
+    refresh_fundae_cursos(os.path.dirname(DATA_PATH))
 
     # --- Pla 102: entitats SEPE noves per a les alertes (setmanal, no fatal) ---
     _report("Alertes d'entitats (SEPE)")

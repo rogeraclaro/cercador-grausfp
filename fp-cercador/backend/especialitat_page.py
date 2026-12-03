@@ -32,6 +32,16 @@ ENT_NOTE = ('Entidades autorizadas a impartir esta especialidad. No significa qu
             'Es la lista que publica el SEPE: puede no incluir todas las entidades que la imparten. La provincia '
             'es la del centro inscrito, no necesariamente donde se hace el curso.')
 
+# Plan 110: same text as i18n.js (sepe.fundae.*), in Spanish. Fixed, based on art. 5 of the call;
+# nothing is deduced per course.
+FUNDAE_NOTE = ('Cursos gratuitos de la formación estatal para personas ocupadas. Pueden apuntarse personas de '
+               'cualquier lugar de España; según el programa, son para trabajadores de un sector, autónomos o '
+               'personas desempleadas, y la entidad hace la selección. En la ficha de Fundae están el sector y '
+               'a quién va dirigido cada curso.')
+FUNDAE_CONVOCATORIA_URL = 'https://www.infosubvenciones.es/bdnstrans/GE/es/convocatoria/782005'
+FUNDAE_MODALITAT = {'teleformacio': 'Teleformación (en línea)', 'presencial': 'Presencial', 'mixta': 'Mixta'}
+
+
 def especialitat_path(codi: str) -> str:
     return f'/especialitat/{_q(codi)}'
 
@@ -52,6 +62,10 @@ _CSS = """
     .ent-list li { padding: 8px 0; border-bottom: 1px solid var(--border); line-height: 1.45;
       color: var(--ink-soft); font-size: var(--fs-small); }
     .ent-list strong { color: var(--dark); font-size: var(--fs-body); font-weight: 600; }
+    .fu-list { list-style: none; max-width: 75ch; border-top: 1px solid var(--border); }
+    .fu-list li { padding: 8px 0; border-bottom: 1px solid var(--border); line-height: 1.45;
+      color: var(--ink-soft); font-size: var(--fs-small); }
+    .fu-list strong { color: var(--dark); font-size: var(--fs-body); font-weight: 600; }
     @media (max-width: 768px) { .dades { grid-template-columns: 1fr; gap: 0 0; } .dades dd { margin-bottom: 8px; } }
 """
 
@@ -165,12 +179,40 @@ def _programa_html(codi: str, ctx: dict) -> str:
     return html + '</section>'
 
 
+def _fundae_html(fundae: dict | None) -> str:
+    """Plan 110: open subsidised courses of the specialty on Fundae (facts + link only)."""
+    cursos = [c for c in (fundae or {}).get('cursos') or [] if isinstance(c, dict) and c.get('url')]
+    if not cursos:
+        return ''
+    lis = ''
+    for c in cursos:
+        linia = _e(FUNDAE_MODALITAT.get(c.get('modalitat'), c.get('modalitat') or ''))
+        if c.get('hores') is not None:
+            linia += f' · {_e(_hores(c["hores"]))}'
+        lis += f'<li><strong>{linia}</strong>'
+        provs = [p for p in c.get('provincies') or [] if isinstance(p, str)]
+        if provs:
+            lis += f'<br>Provincias de los centros: {_e(", ".join(provs))}'
+        lis += (f'<br><a href="{_e(c["url"])}" rel="noopener" target="_blank">Ver el curso en Fundae</a></li>')
+    n = len(cursos)
+    total = '1 curso con la inscripción abierta' if n == 1 else f'{n} cursos con la inscripción abierta'
+    fecha = _fmt_date(((fundae or {}).get('actualitzat') or '')[:10])
+    html = ('\n    <section><h2>Cursos subvencionados en toda España</h2>'
+            f'<p>{_e(FUNDAE_NOTE)} <a href="{_e(FUNDAE_CONVOCATORIA_URL)}" rel="noopener">'
+            'Convocatoria estatal del SEPE (BDNS 782005), art. 5</a>.</p>'
+            f'<p>{_e(total)}:</p><ul class="fu-list">{lis}</ul>')
+    if fecha:
+        html += f'<p class="note">Datos del buscador de Fundae, consultado el {fecha}.</p>'
+    return html + '</section>'
+
+
 def render_especialitat(esp: dict, ctx: dict, site_url: str, today: date | None = None) -> str:
     """
     esp: row of /api/sepe/especialitats (c, t, tca, tm, ca, sx, f, a, n, m, h, ct, vi, vf, nc, av).
     ctx: {'familia': {'ca','es'}, 'area': {'ca','es'}, 'programa': dict | None, 'ocupacions': [{codi, nom}],
           'baixat': str | None, 'id_sepe': bool, 'graus_familia': (name, prefix) | None,
-          'retirada': {'absent_des_de', 'vist_per_ultim_cop'} | None, 'indexable': bool}
+          'retirada': {'absent_des_de', 'vist_per_ultim_cop'} | None, 'indexable': bool,
+          'fundae': {'actualitzat', 'cursos': [{modalitat, hores, provincies, url}]} | None}
     """
     today = today or date.today()
     codi = esp['c']
@@ -250,6 +292,9 @@ def render_especialitat(esp: dict, ctx: dict, site_url: str, today: date | None 
                  '<div class="btns"><a class="btn" href="'
                  + _e(f'/index.html?mode=fpo&esp={quote(codi, safe="")}') + '">Ver los cursos en Cataluña</a></div></section>')
 
+    if not retirada:
+        body += _fundae_html(ctx.get('fundae'))
+
     if ctx.get('id_sepe') and not retirada:
         body += ('\n    <section><h2>Entidades que la imparten</h2>'
                  f'<p class="note">{_e(ENT_NOTE)}</p>'
@@ -264,8 +309,10 @@ def render_especialitat(esp: dict, ctx: dict, site_url: str, today: date | None 
     btns.append(f'<a class="btn" href="{_e(SEPE_SEARCH_URL)}" rel="noopener">Buscador del SEPE</a>')
     btns.append('<a class="btn" href="/index.html?grado=SEPE">Todas las especialidades</a>')
     body += f'\n    <div class="btns">{"".join(btns)}</div>'
-    body += ('\n    <p class="src">Datos del Catálogo de Especialidades Formativas del Servicio Público de '
-             'Empleo Estatal (SEPE). <a href="/fonts.html">Fuentes de los datos</a>.</p>')
+    src = 'Datos del Catálogo de Especialidades Formativas del Servicio Público de Empleo Estatal (SEPE)'
+    if not retirada and (ctx.get('fundae') or {}).get('cursos'):
+        src += ' y del buscador de formación subvencionada de Fundae'
+    body += f'\n    <p class="src">{src}. <a href="/fonts.html">Fuentes de los datos</a>.</p>'
     body += '\n  </main>'
 
     head_extra = f'<style>{_CSS}  </style>'

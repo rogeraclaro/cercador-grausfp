@@ -53,7 +53,11 @@ La primera vegada, `--discover` triga ~20 min; després va de la memòria cau.
 4. Pla 053 — Preferències d'email. **Fet i desplegat el 2026-12-03** (prod `fd21b15`; migració 019 aplicada, 14 usuaris amb avisos activats; còpia BD `/root/fp_cercador.db.bak-20261203-pre053`).
 5. Pla 104 — Cursos fora de Catalunya (Fundae): investigat (`plans/outputs/fundae-teleformacio-2026-12-03.md`,
    teleformació oberta a tot l'Estat). **Pla d'implementació escrit: `plans/110-cursos-subvencionats-fundae.md`**
-   (versió prudent: només dades de fet + enllaç a Fundae; sense alertes). Pendent d'executar.
+   (versió prudent: només dades de fet + enllaç a Fundae; sense alertes). **Executat el 2026-12-03, pendent de
+   desplegar** (998 cursos, 705 en línia, 865 especialitats del catàleg). Fundae ja envia la cadena del certificat;
+   el lector porta igualment l'intermedi TIPO2 G2R i l'arrel G2R creuada de la FNMT (la creuada caduca el
+   2029-12-16). Provat des del VPS: funciona. En desplegar: `/api/refresh-status`, `git pull`, reiniciar i executar
+   una vegada `refresh_fundae_cursos` amb el python del venv.
 6. ~~Política de privacitat «provisional»~~: ja era completa des del 2026-10-26 (`8e34857`). El 2026-12-03 s'hi
    afegeixen les alertes d'entitats SEPE i la casella de Perfil › Compte.
 7. ~~`grausfp-launch/` i `pt.log`~~: **fet el 2026-12-03**. `pt.log` (buit) esborrat; `grausfp-launch/` es queda
