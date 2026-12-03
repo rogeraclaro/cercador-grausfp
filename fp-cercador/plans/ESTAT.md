@@ -50,7 +50,8 @@ La primera vegada, `--discover` triga ~20 min; després va de la memòria cau.
 4. Pla 053 — Preferències d'email. **Fet i desplegat el 2026-12-03** (prod `fd21b15`; migració 019 aplicada, 14 usuaris amb avisos activats; còpia BD `/root/fp_cercador.db.bak-20261203-pre053`).
 5. Pla 104 — Cursos fora de Catalunya (Fundae): el propietari ha de confirmar si la teleformació admet
    alumnes de qualsevol província i donar el vistiplau per escriure el pla.
-6. Política de privacitat marcada com a «provisional» (lligada al registre GDPR).
+6. ~~Política de privacitat «provisional»~~: ja era completa des del 2026-10-26 (`8e34857`). El 2026-12-03 s'hi
+   afegeixen les alertes d'entitats SEPE i la casella de Perfil › Compte.
 7. ~~`grausfp-launch/` i `pt.log`~~: **fet el 2026-12-03**. `pt.log` (buit) esborrat; `grausfp-launch/` es queda
    en local i ara és al `.gitignore` de l'arrel (té un `.env`).
 8. ~~Google Cloud `redirect_uri`~~: **comprovat el 2026-12-03**. En començar l'inici de sessió des de
@@ -374,4 +375,4 @@ La primera vegada, `--discover` triga ~20 min; després va de la memòria cau.
   i les rutes de disc de sempre, que continuen sent vàlides.
 - Pla 053: **fet i desplegat** el 2026-12-03.
 - Pla 064: **fet** el 2026-09-25 i desplegat (verificat el 2026-12-03).
-- Política de privacitat "provisional", lligada al registre GDPR.
+- Política de privacitat: completa (2026-10-26) i actualitzada el 2026-12-03.
