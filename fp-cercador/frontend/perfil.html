@@ -497,8 +497,16 @@
         min-height: 44px;
       }
     }
+    /* Pla 053 */
+    .pref-row { padding: 16px 0; max-width: 75ch; }
+    .pref-label { display: flex; align-items: center; gap: 10px; cursor: pointer; font-weight: 600; }
+    .pref-label input[type="checkbox"] { width: 18px; height: 18px; cursor: pointer; accent-color: var(--dark); }
+    .pref-desc { margin: 8px 0 0 28px; font-size: var(--fs-small); color: var(--warm); line-height: 1.5; }
+    .pref-msg { margin: 10px 0 0 28px; font-size: var(--fs-small); min-height: 1.2em; }
+    .pref-msg.ok { color: var(--ok-ink); }
+    .pref-msg.err { color: var(--alert-ink); }
   </style>
-  <script src="i18n.js?v=20261213"></script>
+  <script src="i18n.js?v=20261214"></script>
   <script src="auth.js?v=20261117b"></script>
   <script src="retirats.js?v=1"></script>
   <script defer src="https://analytics.masellas.info/script.js" data-exclude-search="true" data-exclude-hash="true" data-website-id="ddb6c664-550b-4e2d-848f-796a676e4036"></script>
@@ -529,6 +537,7 @@
     <a href="#alertes" class="section-nav-link" id="tab-alertes" data-i18n="perfil.nav.alertes">Alertes</a>
     <a href="#seguiment" class="section-nav-link" id="tab-seguiment" data-i18n="perfil.nav.seguiment">Seguiment de centres (novetats)</a>
     <a href="#fpo" class="section-nav-link" id="tab-fpo" data-i18n="perfil.nav.fpo">Especialitats FPO</a>
+    <a href="#compte" class="section-nav-link" id="tab-compte" data-i18n="perfil.nav.compte">Compte</a>
     <a href="llistes.html" class="section-nav-link" data-i18n="perfil.nav.llistes">Les meves llistes</a>
   </nav>
 
@@ -555,6 +564,17 @@
         </div>
       </div>
       <div id="fpo-alerts"></div>
+    </div>
+    <!-- Pla 053: preferència global d'emails automàtics -->
+    <div id="section-compte" hidden>
+      <div class="pref-row">
+        <label class="pref-label">
+          <input type="checkbox" id="chk-email-notif" disabled>
+          <span data-i18n="perfil.compte.emails.label">Rebre avisos per correu</span>
+        </label>
+        <p class="pref-desc" id="pref-desc" data-i18n="perfil.compte.emails.desc">Inclou les alertes de graus, el seguiment de centres i les alertes de cursos FPO i d'entitats del SEPE.</p>
+        <p class="pref-msg" id="pref-msg" role="status" aria-live="polite"></p>
+      </div>
     </div>
   </main>
 
@@ -583,7 +603,7 @@
       var fpoLang = getLang() === 'es' ? 'es' : 'ca';
 
       /* ── Tab switching ── */
-      var tabs = ['favorits', 'alertes', 'seguiment', 'fpo'];
+      var tabs = ['favorits', 'alertes', 'seguiment', 'fpo', 'compte'];
 
       function activateTab(name) {
         tabs.forEach(function (tab) {
@@ -1271,6 +1291,37 @@
         }
       }
 
+      /* ── Secció Compte (Pla 053) ── */
+      function initCompte(user) {
+        var chk = document.getElementById('chk-email-notif');
+        var msg = document.getElementById('pref-msg');
+        chk.checked = user.email_notifications !== false;
+        chk.disabled = false;
+        chk.setAttribute('aria-describedby', 'pref-desc');
+        chk.addEventListener('change', async function () {
+          var wanted = chk.checked;
+          chk.disabled = true;
+          msg.className = 'pref-msg';
+          msg.textContent = '';
+          try {
+            var r = await fetch(API_BASE + '/api/auth/email-prefs', {
+              method: 'PATCH', credentials: 'include',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ email_notifications: wanted }),
+            });
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            msg.classList.add('ok');
+            msg.textContent = t(wanted ? 'perfil.compte.emails.on' : 'perfil.compte.emails.off');
+          } catch (e) {
+            chk.checked = !wanted;   // es desfà: el servidor no l'ha desat
+            msg.classList.add('err');
+            msg.textContent = t('perfil.compte.emails.error');
+          } finally {
+            chk.disabled = false;
+          }
+        });
+      }
+
       /* ── Inicialització ── */
       document.addEventListener('DOMContentLoaded', async function () {
         var user = await checkAuth();
@@ -1286,6 +1337,7 @@
         /* perfil.html#fpo (o #alertes, #seguiment) obre directament aquella pestanya */
         var wanted = location.hash.slice(1);
         if (tabs.indexOf(wanted) >= 0) activateTab(wanted);
+        initCompte(user);
         await Promise.all([loadFavorits(), loadAlertes(), loadSeguiment(), loadFpo(), loadFpoAlerts()]);
       });
     })();
