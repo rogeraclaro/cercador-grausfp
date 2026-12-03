@@ -116,6 +116,22 @@ def _run_ocupaciones_job() -> None:
         logger.error("monthly_ocupaciones: error: %s", exc)
 
 
+_PURGE_JOB_ID = "daily_purge_expired"
+
+
+def _run_purge_job() -> None:
+    """Pla 111: job diari que esborra les sessions i els tokens caducats. No fatal."""
+    try:
+        import db
+        conn = db.get_db()
+        try:
+            db.purge_expired(conn)
+        finally:
+            conn.close()
+    except Exception as exc:
+        logger.error("daily_purge_expired: error: %s", exc)
+
+
 def last_success_iso() -> Optional[str]:
     """Data de les últimes dades bones: mtime d'ofertes.json (només l'escriu un refresc correcte)."""
     try:
@@ -325,4 +341,11 @@ def init_scheduler() -> None:
             _run_ocupaciones_job, 'cron',
             day=1, hour=4, minute=0,
             id=_OCUP_JOB_ID, replace_existing=True,
+        )
+    # Pla 111: cada dia a les 04:30 (lluny del refresc del diumenge, que comença a les 11:10).
+    if _scheduler.get_job(_PURGE_JOB_ID) is None:
+        _scheduler.add_job(
+            _run_purge_job, 'cron',
+            hour=4, minute=30,
+            id=_PURGE_JOB_ID, replace_existing=True,
         )

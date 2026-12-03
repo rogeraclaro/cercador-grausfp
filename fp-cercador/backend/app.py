@@ -339,6 +339,7 @@ _db_conn.execute(
     "DELETE FROM login_attempts WHERE attempted_at < datetime('now', '-1 day')"
 )
 _db_conn.commit()
+_db_init.purge_expired(_db_conn)   # Pla 111: sessions i tokens caducats (també cada dia, scheduler_service)
 _db_conn.close()
 del _db_conn, _db_init
 

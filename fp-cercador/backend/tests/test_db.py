@@ -67,3 +67,33 @@ def test_run_migrations_idempotent(mem_db):
         "SELECT COUNT(*) FROM schema_version"
     ).fetchone()[0]
     assert count == LATEST_VERSION
+
+
+# --- Pla 111: purga de sessions i tokens caducats ---
+
+def test_purge_expired_esborra_nomes_els_caducats(mem_db):
+    mem_db.execute("INSERT INTO users (id, email, password_hash) VALUES (1, 'a@b.c', 'x')")
+    for token, exp in (('s-old', "datetime('now', '-1 hour')"), ('s-new', "datetime('now', '+1 day')")):
+        mem_db.execute(f"INSERT INTO sessions (user_id, token, expires_at, ip) VALUES (1, ?, {exp}, '1.2.3.4')", (token,))
+    for token, exp in (('t-old', "datetime('now', '-1 day')"), ('t-new', "datetime('now', '+365 days')")):
+        mem_db.execute(f"INSERT INTO tokens (user_id, token, type, expires_at) VALUES (1, ?, 'email_verify', {exp})", (token,))
+    mem_db.commit()
+    assert db.purge_expired(mem_db) == {'sessions': 1, 'tokens': 1}
+    assert [r[0] for r in mem_db.execute("SELECT token FROM sessions")] == ['s-new']
+    assert [r[0] for r in mem_db.execute("SELECT token FROM tokens")] == ['t-new']
+    assert db.purge_expired(mem_db) == {'sessions': 0, 'tokens': 0}
+
+
+def test_job_diari_de_purga(tmp_path, monkeypatch):
+    import scheduler_service
+    path = str(tmp_path / 'p111.db')
+    conn = db.init_db(db_path=path)
+    conn.execute("INSERT INTO users (id, email, password_hash) VALUES (1, 'a@b.c', 'x')")
+    conn.execute("INSERT INTO sessions (user_id, token, expires_at) VALUES (1, 'old', datetime('now', '-1 day'))")
+    conn.commit()
+    conn.close()
+    monkeypatch.setenv('DB_PATH', path)
+    scheduler_service._run_purge_job()
+    conn = db.get_db(path)
+    assert conn.execute("SELECT count(*) FROM sessions").fetchone()[0] == 0
+    conn.close()

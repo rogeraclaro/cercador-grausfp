@@ -7,6 +7,7 @@ Funcions públiques:
   run_migrations(conn)       → aplica els fitxers SQL de migrations/ no executats
   query_one(conn, sql, params) → fetchone()
   query_all(conn, sql, params) → fetchall()
+  purge_expired(conn)          → esborra sessions i tokens caducats (Pla 111)
 """
 import json
 import logging
@@ -191,3 +192,18 @@ def query_observatory(conn, limit: int = 200):
         """,
         (limit,),
     ).fetchall()
+
+
+def purge_expired(conn) -> dict:
+    """Pla 111: esborra les sessions i els tokens caducats (una sessió porta la IP i el navegador).
+
+    Tots els expires_at es desen en UTC amb el format 'YYYY-MM-DD HH:MM:SS', comparable amb
+    datetime('now'). Retorna {'sessions': n, 'tokens': n}.
+    """
+    sessions = conn.execute("DELETE FROM sessions WHERE expires_at < datetime('now')").rowcount
+    tokens = conn.execute("DELETE FROM tokens WHERE expires_at < datetime('now')").rowcount
+    conn.commit()
+    if sessions or tokens:
+        logging.getLogger(__name__).info("purge_expired: %d sessions i %d tokens caducats esborrats",
+                                         sessions, tokens)
+    return {'sessions': sessions, 'tokens': tokens}
