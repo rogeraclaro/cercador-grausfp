@@ -43,13 +43,18 @@ La primera vegada, `--discover` triga ~20 min; després va de la memòria cau.
 ### Llista numerada (2026-12-02) — el propietari hi dona ordres pel número
 
 1. Diumenge 2026-12-06, després del refresc: `c_ecp.json` porta els C nous (cerca per UC, pla 106) i els
-   títols SEPE surten amb minúscula després de «: » (bf2bcd8).
+   títols SEPE surten amb minúscula després de «: » (bf2bcd8). **Programat al cron de root del VPS** per a les
+   14:05 (`scripts/check_weekly_refresh.py --wait 4 --email`, correu a `ADMIN_ALERT_EMAIL`, log a
+   `/home/masellas-grausfp/logs/check_weekly_refresh.log`). Còpia del crontab: `/root/crontab.bak-20261203`;
+   la línia es pot esborrar després del dia 6.
 2. Pla 033 — Observatori: gràfics addicionals. **Fet i desplegat el 2026-12-03** (prod `bad78d0`).
 3. ~~Pla 064 — Pantalles de l'FPO de PIMEC i Foment~~: **ja fet** (2026-09-25, `aa3a160`..`6d9f014`, i Cecot/CCOO amb el
    066); verificat a producció el 2026-12-03. Era una nota antiga de la memòria.
 4. Pla 053 — Preferències d'email. **Fet i desplegat el 2026-12-03** (prod `fd21b15`; migració 019 aplicada, 14 usuaris amb avisos activats; còpia BD `/root/fp_cercador.db.bak-20261203-pre053`).
-5. Pla 104 — Cursos fora de Catalunya (Fundae): el propietari ha de confirmar si la teleformació admet
-   alumnes de qualsevol província i donar el vistiplau per escriure el pla.
+5. Pla 104 — Cursos fora de Catalunya (Fundae). **Investigat el 2026-12-03**
+   (`plans/outputs/fundae-teleformacio-2026-12-03.md`): la teleformació admet alumnes de tot l'Estat (convocatòria
+   SEPE 2024, art. 5.3: cap límit pel lloc de residència); el límit és de situació laboral i sector. Pendent:
+   vistiplau del propietari per escriure el pla, i decidir sobre l'avís legal de Fundae (prohibeix reproduir continguts).
 6. ~~Política de privacitat «provisional»~~: ja era completa des del 2026-10-26 (`8e34857`). El 2026-12-03 s'hi
    afegeixen les alertes d'entitats SEPE i la casella de Perfil › Compte.
 7. ~~`grausfp-launch/` i `pt.log`~~: **fet el 2026-12-03**. `pt.log` (buit) esborrat; `grausfp-launch/` es queda
