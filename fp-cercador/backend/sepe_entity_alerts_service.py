@@ -164,7 +164,7 @@ def check_new_entities(data_dir: str, base_url: str = "https://grausfp.es", site
             conn,
             "SELECT a.id, a.user_id, a.codi, a.provincia, a.nomes_teleformacio, u.email "
             "FROM sepe_entity_alerts a JOIN users u ON u.id = a.user_id "
-            "WHERE a.active = 1 AND u.verified = 1 AND u.is_active = 1 AND u.deleted_at IS NULL "
+            "WHERE a.active = 1 AND u.verified = 1 AND u.is_active = 1 AND u.deleted_at IS NULL AND u.email_notifications = 1 "
             "ORDER BY a.user_id, a.id",
         )
         codis = {a["codi"]: catalogue[a["codi"]]["idSepe"] for a in alerts

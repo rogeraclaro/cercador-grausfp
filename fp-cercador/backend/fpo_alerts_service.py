@@ -106,7 +106,7 @@ def dispatch(nous_cursos: list, base_url: str = "https://grausfp.es", families: 
             conn,
             "SELECT a.id, a.user_id, a.comarca, a.familia_codi, a.espec_codi, a.inclou_en_linia, u.email "
             "FROM fpo_alerts a JOIN users u ON u.id = a.user_id "
-            "WHERE a.active = 1 AND u.verified = 1 AND u.is_active = 1 AND u.deleted_at IS NULL "
+            "WHERE a.active = 1 AND u.verified = 1 AND u.is_active = 1 AND u.deleted_at IS NULL AND u.email_notifications = 1 "
             "ORDER BY a.user_id, a.id",
         )
         by_user: dict = {}

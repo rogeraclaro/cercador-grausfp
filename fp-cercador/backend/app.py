@@ -3796,14 +3796,37 @@ def auth_me():
     try:
         user = _db.query_one(
             conn,
-            "SELECT id, email, is_admin FROM users WHERE id = ? AND deleted_at IS NULL AND is_active = 1",
+            "SELECT id, email, is_admin, email_notifications FROM users "
+            "WHERE id = ? AND deleted_at IS NULL AND is_active = 1",
             (user_id,),
         )
     finally:
         conn.close()
     if not user:
         return jsonify({"error": "Usuari no trobat"}), 404
-    return jsonify({"id": user["id"], "email": user["email"], "is_admin": bool(user["is_admin"])})
+    return jsonify({"id": user["id"], "email": user["email"], "is_admin": bool(user["is_admin"]),
+                    "email_notifications": bool(user["email_notifications"])})
+
+
+@app.route("/api/auth/email-prefs", methods=["PATCH"])
+def auth_email_prefs():
+    """Pla 053: activa o atura tots els emails automàtics de l'usuari (alertes de graus, seguiment de
+    centres, alertes de cursos FPO i d'entitats SEPE). Els de verificació i contrasenya s'envien sempre."""
+    import db as _db
+    user_id = _get_session_user(request)
+    if not user_id:
+        return jsonify({"error": "No autenticat"}), 401
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict) or not isinstance(data.get("email_notifications"), bool):
+        return jsonify({"error": "Cal email_notifications (true o false)"}), 400
+    value = 1 if data["email_notifications"] else 0
+    conn = _db.get_db()
+    try:
+        conn.execute("UPDATE users SET email_notifications = ? WHERE id = ?", (value, user_id))
+        conn.commit()
+    finally:
+        conn.close()
+    return jsonify({"email_notifications": bool(value)})
 
 
 @app.route("/api/auth/forgot-password", methods=["POST"])
