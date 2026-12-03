@@ -37,6 +37,20 @@ def send_verification_email(to: str, token: str, base_url: str) -> None:
     )
 
 
+def send_existing_account_email(to: str, base_url: str) -> None:
+    """Pla 070: algú ha intentat registrar un email que ja té compte. La pantalla no ho diu (no
+    revela quins emails són usuaris); ho sap només qui rep el correu."""
+    send_email(
+        to,
+        "Ja tens compte — Cercador FP",
+        "Hola,\n\nAlgú (potser tu) ha intentat crear un compte a GrausFP amb aquest email, però ja en tens un.\n\n"
+        f"Inicia sessió: {base_url}/login.html\n"
+        f"Si no recordes la contrasenya: {base_url}/forgot-password.html\n\n"
+        "Si no has estat tu, ignora aquest email: no s'ha canviat res del teu compte.\n\n"
+        "GrausFP",
+    )
+
+
 def send_password_reset_email(to: str, token: str, base_url: str) -> None:
     link = f"{base_url}/reset-password.html?token={token}"
     send_email(

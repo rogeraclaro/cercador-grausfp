@@ -69,13 +69,59 @@ def _login(client, email="user@test.com", password="password123"):
 def test_register_ok(client):
     rv = _register(client)
     assert rv.status_code == 201
-    assert "Compte creat" in rv.get_json()["message"]
+    assert "Revisa el teu correu" in rv.get_json()["message"]
 
 
-def test_register_email_duplicat(client):
-    _register(client)
-    rv = _register(client)
-    assert rv.status_code == 409
+# --- Pla 070: el registre no revela quins emails ja tenen compte ---
+
+def _register_mails(client, email="user@test.com", password="password123"):
+    """Registra i retorna (resposta, correus de verificació, correus «ja tens compte»)."""
+    with patch("email_service.send_verification_email") as verify, \
+         patch("email_service.send_existing_account_email") as existing:
+        rv = client.post("/api/auth/register", data=json.dumps({"email": email, "password": password}),
+                         content_type="application/json")
+    return rv, verify, existing
+
+
+def _users(email="user@test.com"):
+    conn = db.get_db()
+    n = conn.execute("SELECT count(*) FROM users WHERE email = ?", (email,)).fetchone()[0]
+    conn.close()
+    return n
+
+
+def test_register_email_duplicat_respon_igual_i_avisa_per_correu(client):
+    first, _, _ = _register_mails(client)
+    _verify_user()
+    second, verify, existing = _register_mails(client, password="unaaltra123")
+    assert (second.status_code, second.get_json()) == (first.status_code, first.get_json()) == (
+        201, {"message": "Revisa el teu correu: t'hem enviat un missatge per continuar."})
+    assert verify.call_count == 0 and existing.call_count == 1
+    assert existing.call_args[0][0] == "user@test.com"
+    assert _users() == 1
+    assert _login(client).status_code == 200            # la contrasenya no ha canviat
+    _, _, again = _register_mails(client)              # un sol correu per email i hora
+    assert again.call_count == 0
+
+
+def test_register_duplicat_sense_verificar_reenvia_la_verificacio(client):
+    _register_mails(client)
+    _expire_verify_tokens()
+    rv, verify, existing = _register_mails(client)
+    assert rv.status_code == 201 and verify.call_count == 1 and existing.call_count == 0
+    rv, verify, existing = _register_mails(client)      # dins del marge: res
+    assert rv.status_code == 201 and verify.call_count == 0 and existing.call_count == 0
+
+
+def test_register_duplicat_d_un_compte_bloquejat_no_envia_res(client):
+    _register_mails(client)
+    _verify_user()
+    conn = db.get_db()
+    conn.execute("UPDATE users SET is_active = 0 WHERE email = 'user@test.com'")
+    conn.commit()
+    conn.close()
+    rv, verify, existing = _register_mails(client)
+    assert rv.status_code == 201 and verify.call_count == 0 and existing.call_count == 0
 
 
 def test_register_password_curta(client):

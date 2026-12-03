@@ -1,6 +1,6 @@
 # 070 — El registre no hauria de revelar quins emails tenen compte
 
-**Estat:** pendent (decisió de producte). **Prioritat:** baixa.
+**Estat:** fet el 2026-12-03 (opció A; vegeu «Execució»). **Prioritat:** baixa.
 **Origen:** auditoria de seguretat del 2026-10-22, l'única troballa que es va deixar sense arreglar.
 
 ## El problema, en una frase
@@ -54,3 +54,17 @@ Arreglar-ho canvia el que veu l'usuari, i cal decidir com:
 Informe complet de l'auditoria (fora del repo):
 `~/security-audit-skill/cercador-grausfp/run-1/REPORT.md`
 — troballa `backend/app.py:auth_register:409-account-enumeration`.
+
+## Execució (2026-12-03)
+
+Opció A, amb aquests detalls:
+
+- El registre respon sempre `201` i «Revisa el teu correu: t'hem enviat un missatge per continuar.» (abans
+  deia «Compte creat», que seria fals per a qui ja en tenia). Mateix text a `register.msg.ok` (CA/ES).
+- Email ja verificat i actiu → correu «Ja tens compte» (`email_service.send_existing_account_email`, en català
+  com la resta de correus), com a màxim un per email i hora.
+- Email sense verificar → es torna a enviar el correu de verificació, amb el mateix marge que el botó de
+  reenviar (funció compartida `_issue_verification_token`).
+- Compte esborrat o bloquejat → no s'envia res.
+- El hash de la contrasenya es calcula sempre, perquè el temps de resposta no delati si el compte existeix.
+- `register.html` no ha calgut tocar-lo: mostra el missatge del servidor.

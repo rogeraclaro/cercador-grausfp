@@ -1159,7 +1159,7 @@
       'register.btn.submit': 'Crea el compte',
       'register.btn.submitting': 'Creant compte…',
       'register.link.login': 'Ja tens compte? Inicia sessió',
-      'register.msg.ok': 'Compte creat. Revisa el teu email per verificar-lo.',
+      'register.msg.ok': "Revisa el teu correu: t'hem enviat un missatge per continuar.",   // Pla 070: igual si el compte ja existia
       'register.err.pw.match': 'Les contrasenyes no coincideixen.',
       'register.err.default': 'Error en crear el compte.',
       'register.err.network': 'Error de connexió. Torna-ho a intentar.',
@@ -2615,7 +2615,7 @@
       'register.btn.submit': 'Crear la cuenta',
       'register.btn.submitting': 'Creando cuenta…',
       'register.link.login': '¿Ya tienes cuenta? Iniciar sesión',
-      'register.msg.ok': 'Cuenta creada. Revisa tu email para verificarla.',
+      'register.msg.ok': 'Revisa tu correo: te hemos enviado un mensaje para continuar.',
       'register.err.pw.match': 'Las contraseñas no coinciden.',
       'register.err.default': 'Error al crear la cuenta.',
       'register.err.network': 'Error de conexión. Inténtalo de nuevo.',

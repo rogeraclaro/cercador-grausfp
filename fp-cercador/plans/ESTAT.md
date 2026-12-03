@@ -72,6 +72,9 @@ La primera vegada, `--discover` triga ~20 min; després va de la memòria cau.
    20 sessions i 7 tokens caducats. `REFRESH_ALLOW_DROP=1` desbloqueja també els llindars nous. Sitemap reenviat a
    Search Console el 2026-12-03.
 
+10. Pla 070 — El registre ja no revela quins emails tenen compte (opció A). **Executat el 2026-12-03, pendent de
+   desplegar.**
+
 ### Correspondència certificats ↔ cicles i error a `bc_loe.json` (plans 090–094, escrits el 2026-11-17)
 - Origen: dos correus d'un usuari (docent d'FPO) que demanava enllaçar els MF dels certificats amb els
   mòduls dels cicles i poder-ho baixar en Excel. En contrastar dades amb els annexos oficials va sortir

@@ -3508,6 +3508,34 @@ def _auth_rate_blocked(bucket: str, ip: str) -> bool:
     return len(recent) >= _AUTH_EMAIL_IP_LIMIT
 
 
+_REGISTER_OK_MESSAGE = "Revisa el teu correu: t'hem enviat un missatge per continuar."
+_REGISTER_EXISTING_WINDOW = 3600   # un correu «ja tens compte» per email i hora (Pla 070)
+
+
+def _issue_verification_token(conn, user_id: int):
+    """Nou token de verificació si no se n'ha creat cap fa poc (cooldown); None si n'hi ha un de recent."""
+    import secrets as _secrets
+    import db as _db
+    from datetime import datetime, timezone, timedelta
+    recent = _db.query_one(
+        conn,
+        "SELECT 1 FROM tokens WHERE user_id = ? AND type = 'email_verify' "
+        "AND created_at > datetime('now', ?)",
+        (user_id, f"-{_AUTH_VERIFY_RESEND_COOLDOWN_MINUTES} minutes"),
+    )
+    if recent:
+        return None
+    token = _secrets.token_hex(32)
+    expires = (datetime.now(timezone.utc) + timedelta(hours=24)).strftime("%Y-%m-%d %H:%M:%S")
+    conn.execute("DELETE FROM tokens WHERE user_id = ? AND type = 'email_verify'", (user_id,))
+    conn.execute(
+        "INSERT INTO tokens (user_id, token, type, expires_at) VALUES (?, ?, 'email_verify', ?)",
+        (user_id, token, expires),
+    )
+    conn.commit()
+    return token
+
+
 @app.route("/api/auth/register", methods=["POST"])
 def auth_register():
     import secrets as _secrets
@@ -3521,32 +3549,45 @@ def auth_register():
         return jsonify({"error": "Email o contrasenya invàlids"}), 400
     if not _auth_rate_ok("register", _client_ip(request)):
         return jsonify({"error": "Massa intents. Torna-ho a provar més tard."}), 429
+    # Pla 070: la resposta és la mateixa tant si l'email ja té compte com si no (no revela quins
+    # emails són usuaris). El hash es calcula sempre perquè el temps de resposta tampoc ho delati.
+    pw_hash = generate_password_hash(password)
     conn = _db.get_db()
     try:
-        existing = _db.query_one(conn, "SELECT id FROM users WHERE email = ?", (email,))
+        existing = _db.query_one(
+            conn, "SELECT id, verified, is_active, deleted_at FROM users WHERE email = ?", (email,))
         if existing:
-            return jsonify({"error": "Aquest email ja està registrat"}), 409
-        pw_hash = generate_password_hash(password)
-        conn.execute(
-            "INSERT INTO users (email, password_hash) VALUES (?, ?)", (email, pw_hash)
-        )
-        conn.commit()
-        user_id = conn.execute("SELECT last_insert_rowid()").fetchone()[0]
-        token = _secrets.token_hex(32)
-        expires = (datetime.now(timezone.utc) + timedelta(hours=24)).strftime("%Y-%m-%d %H:%M:%S")
-        conn.execute(
-            "INSERT INTO tokens (user_id, token, type, expires_at) VALUES (?, ?, 'email_verify', ?)",
-            (user_id, token, expires),
-        )
-        conn.commit()
+            verify_token = None
+            if existing["deleted_at"] is None and existing["is_active"] and not existing["verified"]:
+                verify_token = _issue_verification_token(conn, existing["id"])
+        else:
+            conn.execute(
+                "INSERT INTO users (email, password_hash) VALUES (?, ?)", (email, pw_hash)
+            )
+            conn.commit()
+            user_id = conn.execute("SELECT last_insert_rowid()").fetchone()[0]
+            token = _secrets.token_hex(32)
+            expires = (datetime.now(timezone.utc) + timedelta(hours=24)).strftime("%Y-%m-%d %H:%M:%S")
+            conn.execute(
+                "INSERT INTO tokens (user_id, token, type, expires_at) VALUES (?, ?, 'email_verify', ?)",
+                (user_id, token, expires),
+            )
+            conn.commit()
     finally:
         conn.close()
     try:
         import email_service
-        email_service.send_verification_email(email, token, BASE_URL)
+        if not existing:
+            email_service.send_verification_email(email, token, BASE_URL)
+        elif verify_token:
+            # Compte sense verificar: el correu útil és el de verificació (amb el mateix cooldown que reenviar)
+            email_service.send_verification_email(email, verify_token, BASE_URL)
+        elif (existing["deleted_at"] is None and existing["is_active"] and existing["verified"]
+              and _auth_rate_ok("register_existing", email, limit=1, window=_REGISTER_EXISTING_WINDOW)):
+            email_service.send_existing_account_email(email, BASE_URL)
     except Exception as exc:
-        logger.error("Error enviant email de verificació: %s", exc)
-    return jsonify({"message": "Compte creat. Revisa el teu email per verificar-lo."}), 201
+        logger.error("Error enviant email de registre: %s", exc)
+    return jsonify({"message": _REGISTER_OK_MESSAGE}), 201
 
 
 @app.route("/api/auth/resend-verification", methods=["POST"])
@@ -3554,11 +3595,9 @@ def auth_resend_verification():
     """Torna a enviar el correu de verificació d'un compte encara no verificat.
 
     Sense això, un compte amb l'enllaç caducat (24 h) o el correu perdut quedava
-    bloquejat: registre 409 i login 403. La resposta no revela si el compte existeix.
+    bloquejat al login (403). La resposta no revela si el compte existeix.
     """
-    import secrets as _secrets
     import db as _db
-    from datetime import datetime, timezone, timedelta
     response = jsonify({"message": "Si el compte està pendent de verificar, rebràs un correu."})
     data = request.get_json(silent=True)
     email = data.get("email") if isinstance(data, dict) else None
@@ -3576,21 +3615,8 @@ def auth_resend_verification():
             "AND deleted_at IS NULL AND is_active = 1",
             (email,),
         )
-        recent = user and _db.query_one(
-            conn,
-            "SELECT 1 FROM tokens WHERE user_id = ? AND type = 'email_verify' "
-            "AND created_at > datetime('now', ?)",
-            (user["id"], f"-{_AUTH_VERIFY_RESEND_COOLDOWN_MINUTES} minutes"),
-        )
-        if user and not recent:
-            token = _secrets.token_hex(32)
-            expires = (datetime.now(timezone.utc) + timedelta(hours=24)).strftime("%Y-%m-%d %H:%M:%S")
-            conn.execute("DELETE FROM tokens WHERE user_id = ? AND type = 'email_verify'", (user["id"],))
-            conn.execute(
-                "INSERT INTO tokens (user_id, token, type, expires_at) VALUES (?, ?, 'email_verify', ?)",
-                (user["id"], token, expires),
-            )
-            conn.commit()
+        if user:
+            token = _issue_verification_token(conn, user["id"])
     finally:
         conn.close()
     if token:
