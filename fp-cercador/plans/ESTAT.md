@@ -44,7 +44,7 @@ La primera vegada, `--discover` triga ~20 min; després va de la memòria cau.
 
 1. Diumenge 2026-12-06, després del refresc: `c_ecp.json` porta els C nous (cerca per UC, pla 106) i els
    títols SEPE surten amb minúscula després de «: » (bf2bcd8).
-2. Pla 033 — Observatori: gràfics addicionals. **Fet el 2026-12-03**, pendent de desplegar (només frontend).
+2. Pla 033 — Observatori: gràfics addicionals. **Fet i desplegat el 2026-12-03** (prod `bad78d0`).
 3. Pla 064 — Pantalles de l'FPO de PIMEC i Foment (el backend, pla 063, ja és a producció: el refresc
    escriu `ext_cursos.json`).
 4. Pla 053 — Preferències d'email: opció per deixar de rebre els correus automàtics.
