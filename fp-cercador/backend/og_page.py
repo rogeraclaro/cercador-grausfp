@@ -55,6 +55,10 @@ def localize_es(page_html, page, site_url):
     out = _set_meta(out, "property", "og:description", description)
     out = _set_meta(out, "property", "og:image", site_url + OG_IMAGE_ES_PATH)
     out = _set_meta(out, "property", "og:image:alt", OG_IMAGE_ALT_ES)
+    # Pla 111: la versió castellana és canònica d'ella mateixa (els hreflang ja apunten a totes dues).
+    canonical = html.escape(f"{site_url}/{page}.html?lang=es", quote=True)
+    out = re.sub(r'(<link rel="canonical" href=")[^"]*(")',
+                 lambda m: m.group(1) + canonical + m.group(2), out, count=1)
     return out
 
 

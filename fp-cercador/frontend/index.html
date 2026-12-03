@@ -2541,7 +2541,7 @@
     }
   </style>
 
-  <script src="i18n.js?v=20261215"></script>
+  <script src="i18n.js?v=20261216"></script>
   <script src="auth.js?v=20261117b"></script>
   <script src="held.js?v=1"></script>
   <script src="retirats.js?v=1"></script>
@@ -2551,6 +2551,19 @@
     const API_BASE = window.location.hostname === 'localhost'
       ? 'http://localhost:5001'
       : '';
+
+    // Pla 111: amb un modal obert, Tab i Maj+Tab no en surten (tornen a l'altre extrem).
+    function trapTab(event, container) {
+      const items = [...container.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), '
+        + 'select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')]
+        .filter(el => el.getClientRects().length);
+      if (!items.length) return;
+      const first = items[0], last = items[items.length - 1], active = document.activeElement;
+      if (event.shiftKey ? active === first : active === last) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      }
+    }
 
     // URLs raspades de tercers: només http(s), mai javascript:/data: dins un href.
     function safeHttpUrl(u) {
@@ -4726,6 +4739,11 @@
   <script defer src="vendor/alpinejs-3.15.11.min.js"></script>
   <link rel="alternate" type="application/rss+xml" title="GrausFP — Novetats" href="/api/feed.rss">
   <script defer src="https://analytics.masellas.info/script.js" data-exclude-search="true" data-exclude-hash="true" data-website-id="ddb6c664-550b-4e2d-848f-796a676e4036"></script>
+  <!-- Pla 111. La versió ?lang=es la serveix backend/og_page.py, que hi canvia el canonical. -->
+  <link rel="canonical" href="https://grausfp.es/">
+  <link rel="alternate" hreflang="ca" href="https://grausfp.es/">
+  <link rel="alternate" hreflang="es" href="https://grausfp.es/index.html?lang=es">
+  <link rel="alternate" hreflang="x-default" href="https://grausfp.es/">
 </head>
 
 <body>
@@ -4840,6 +4858,7 @@
             <path d="m21 21-4.35-4.35" />
           </svg>
           <input type="search" x-model="ocupQuery" @input="onOcupInput()" :placeholder="t('ocup.search.placeholder')"
+            :aria-label="t('ocup.search.placeholder')"
             autocomplete="off">
         </div>
       </template>
@@ -5013,7 +5032,7 @@
     </div>
 
     <div class="filter-bar filter-bar--fpo" x-show="searchMode === 'fpo' && fpoVista === 'especialitat'">
-      <input type="search" x-model="fpoFilters.text" :placeholder="t('fpo.filter.text')" autocomplete="off"
+      <input type="search" x-model="fpoFilters.text" :placeholder="t('fpo.filter.text')" :aria-label="t('fpo.filter.text')" autocomplete="off"
         style="padding:5px 12px;border-radius:4px;border:1px solid var(--border);font-size:var(--fs-small);font-family:inherit;">
 
       <label class="sr-only" for="fpo-familia" x-text="t('fpo.filter.familia')"></label>
@@ -5687,14 +5706,14 @@
                       <div class="centres-header">
                         <span
                           x-text="centresVisibles(row).length + ' / ' + (centresData[row.id] || []).length + ' ' + t('index.centres.word')"></span>
-                        <select x-model="centresCCAA[row.id]">
+                        <select x-model="centresCCAA[row.id]" :aria-label="t('index.centres.ccaa.aria')">
                           <template x-for="ccaa in ccaasDisponibles(row)" :key="ccaa">
                             <option :value="ccaa" x-text="ccaa === '' ? t('index.centres.all.ccaa') : tc(ccaa)">
                             </option>
                           </template>
                         </select>
                         <input type="search" x-model="centresSearch[row.id]"
-                          :placeholder="t('index.centres.placeholder')"
+                          :placeholder="t('index.centres.placeholder')" :aria-label="t('index.centres.placeholder')"
                           class="centres-search-input" @click.stop>
                         <template x-if="loggedIn">
                           <button class="watch-btn"
@@ -5705,7 +5724,7 @@
                               ? (watchSaved[row.ref] ? t('index.centres.saved') : t('index.centres.watching'))
                               : t('index.centres.watch')"></button>
                         </template>
-                        <button @click.stop="centresVisible[row.id] = false">✕</button>
+                        <button type="button" @click.stop="centresVisible[row.id] = false" :aria-label="t('modal.close.aria')"><span aria-hidden="true">✕</span></button>
                       </div>
                       <template x-if="row.grado === 'C'">
                         <p class="centres-extern">
@@ -6590,7 +6609,7 @@
       class="centres-modal-overlay" x-cloak role="dialog" aria-modal="true" data-i18n-aria="modal.alert.aria"
       aria-label="Confirmació d'alerta"
       x-transition:enter.opacity.duration.150ms x-transition:leave.opacity.duration.100ms>
-      <div class="centres-modal" x-ref="alertBox" @click.stop>
+      <div class="centres-modal" x-ref="alertBox" @click.stop @keydown.tab="trapTab($event, $el)">
         <button class="centres-modal-close" x-ref="alertModalClose" @click="alertModalVisible = false"
           data-i18n-aria="modal.close.aria" aria-label="Tanca"><span aria-hidden="true">✕</span></button>
         <template x-if="!alertSaveError">
@@ -6625,7 +6644,7 @@
       x-effect="if (titleFix.open) { $data._prevFocusTfix = document.activeElement; $nextTick(() => $refs.tfixClose && $refs.tfixClose.focus()); } else if ($data._prevFocusTfix) { $data._prevFocusTfix.focus(); $data._prevFocusTfix = null; }"
       class="centres-modal-overlay" x-cloak role="dialog" aria-modal="true" aria-labelledby="tfix-title"
       x-transition:enter.opacity.duration.150ms x-transition:leave.opacity.duration.100ms>
-      <div class="centres-modal tfix-modal" @click.stop>
+      <div class="centres-modal tfix-modal" @click.stop @keydown.tab="trapTab($event, $el)">
         <button class="centres-modal-close" x-ref="tfixClose" @click="titleFix.open = false"
           data-i18n-aria="modal.close.aria" aria-label="Tanca"><span aria-hidden="true">✕</span></button>
         <h2 class="gate-modal-title" id="tfix-title" x-text="t('tfix.title', {codi: titleFix.codi})"></h2>
@@ -6657,7 +6676,7 @@
       x-effect="if (centresModalVisible) { $data._prevFocusCentres = document.activeElement; $nextTick(() => $refs.centresModalClose && $refs.centresModalClose.focus()); } else if ($data._prevFocusCentres) { $data._prevFocusCentres.focus(); $data._prevFocusCentres = null; }"
       class="centres-modal-overlay" x-cloak role="dialog" aria-modal="true" aria-labelledby="gate-modal-title"
       x-transition:enter.opacity.duration.150ms x-transition:leave.opacity.duration.100ms>
-      <div class="centres-modal gate-modal" @click.stop>
+      <div class="centres-modal gate-modal" @click.stop @keydown.tab="trapTab($event, $el)">
         <button class="centres-modal-close" x-ref="centresModalClose" @click="centresModalVisible = false"
           data-i18n-aria="modal.close.aria" aria-label="Tanca"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"
             stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>

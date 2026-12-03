@@ -553,6 +553,7 @@
       'index.centres.loading': 'Carregant centres…',
       'index.centres.word': 'centres',
       'index.centres.all.ccaa': 'Totes',
+      'index.centres.ccaa.aria': 'Comunitat autònoma',   // Pla 111
       'index.centres.watch': "Avisa'm quan hi hagi nous centres",
       'index.centres.watching': 'Llistat de seguiments',
       'index.centres.saved': '✓ Avís guardat',
@@ -2009,6 +2010,7 @@
       'index.centres.loading': 'Cargando centros…',
       'index.centres.word': 'centros',
       'index.centres.all.ccaa': 'Todos',
+      'index.centres.ccaa.aria': 'Comunidad autónoma',
       'index.centres.watch': 'Avísame cuando haya nuevos centros',
       'index.centres.watching': 'Listado de seguimientos',
       'index.centres.saved': '✓ Aviso guardado',

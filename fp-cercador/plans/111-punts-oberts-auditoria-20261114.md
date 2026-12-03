@@ -137,3 +137,17 @@ navegador); `tokens` té 7 `email_verify` caducats des del juny. Els tokens de b
 
 - Revisar l'accessibilitat de la resta de pàgines (només `index.html` i el diàleg d'`itinerari.html`).
 - Canviar els llindars del catàleg principal i de les fonts FPO externes, que ja funcionen.
+
+## Execució (2026-12-03)
+
+- Bloc 4 `6ab5c3b`, bloc 2 `ceab063`, blocs 1 i 3 junts (toquen els mateixos HTML).
+- Canvis respecte del pla:
+  - `itinerari.html` **sense `canonical` ni `hreflang`**: el contingut depèn de `?ref=` i un canonical sense
+    paràmetre faria creure a Google que tots els itineraris són la mateixa pàgina (tampoc és al sitemap).
+  - El diàleg d'`itinerari.html` tenia el mateix problema de Tab: arreglat amb la mateixa funció `trapTab`.
+  - El `canonical` d'`index` és `https://grausfp.es/` (el del sitemap); la versió castellana és
+    `/index.html?lang=es` (la regla nginx només reescriu `/<pàgina>.html?lang=es`).
+  - Els blocs de `d_modulos` i `b_contingut` dins de `pipeline.run()` no tenen test propi (`test_pipeline.py` fa
+    xarxa i queda exclòs); criden la mateixa `require_plausible`, que sí que està provada.
+- Verificat al navegador: Tab i Maj+Tab no surten dels modals d'`index.html` i d'`itinerari.html`; els cinc
+  controls tenen nom accessible; `og_page` dona el `canonical` castellà.
