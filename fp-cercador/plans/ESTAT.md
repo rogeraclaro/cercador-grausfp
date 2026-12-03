@@ -69,8 +69,8 @@ La primera vegada, `--discover` triga ~20 min; després va de la memòria cau.
    mitges, `canonical`/`hreflang`/`noindex` de les pàgines estàtiques, purga de sessions i tokens caducats.
    **Escrit: `plans/111-punts-oberts-auditoria-20261114.md`.** **Executat i desplegat el 2026-12-03** (prod `02bbb5f`;
    vegeu «Execució» al pla). Còpia BD: `/root/fp_cercador.db.bak-20261203-pre111`. La purga en arrencar va esborrar
-   20 sessions i 7 tokens caducats. `REFRESH_ALLOW_DROP=1` desbloqueja també els llindars nous. Pendent del
-   propietari: reenviar el sitemap a Search Console.
+   20 sessions i 7 tokens caducats. `REFRESH_ALLOW_DROP=1` desbloqueja també els llindars nous. Sitemap reenviat a
+   Search Console el 2026-12-03.
 
 ### Correspondència certificats ↔ cicles i error a `bc_loe.json` (plans 090–094, escrits el 2026-11-17)
 - Origen: dos correus d'un usuari (docent d'FPO) que demanava enllaçar els MF dels certificats amb els
