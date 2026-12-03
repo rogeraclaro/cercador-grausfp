@@ -46,6 +46,16 @@ def test_require_plausible_message(tmp_path):
     pl.require_plausible(str(path), 5, 'x.json')
 
 
+
+def test_refresh_allow_drop_turns_the_guard_off(tmp_path, monkeypatch):
+    """Same switch as the main catalogue, for a real drop at the source."""
+    path = _write(tmp_path / 'x.json', list(range(10)))
+    monkeypatch.setenv('REFRESH_ALLOW_DROP', '1')
+    pl.require_plausible(str(path), 1, 'x.json')
+    monkeypatch.setenv('REFRESH_ALLOW_DROP', '0')
+    with pytest.raises(pl.ImplausibleDataError):
+        pl.require_plausible(str(path), 1, 'x.json')
+
 # --- SOC ---
 
 def _soc(n):
