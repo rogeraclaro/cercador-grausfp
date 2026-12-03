@@ -9,13 +9,17 @@ Checks:
   3. SEPE titles use lowercase after ": " (commit bf2bcd8, applied by the SEPE catalogue refresh).
 
 Exit code: 0 all OK, 1 something to look at, 2 refresh still running (try again later).
-Usage: python3 scripts/check_weekly_refresh.py [--api http://127.0.0.1:8033]
+Usage: python3 scripts/check_weekly_refresh.py [--api http://127.0.0.1:8033] [--wait N] [--email]
+  --wait N  if the refresh is still running, retry every 30 min, at most N times
+  --email   also send the result to ADMIN_ALERT_EMAIL through email_service (Brevo), reading
+            backend/.env; needs the venv (python-dotenv). For the VPS cron.
 """
 import argparse
 import json
 import os
 import re
 import sys
+import time
 import urllib.request
 from datetime import date
 
@@ -35,23 +39,18 @@ def _mdate(name):
     return date.fromtimestamp(os.path.getmtime(os.path.join(DATA, name)))
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser()
-    parser.add_argument('--api', default='http://127.0.0.1:8033')
-    args = parser.parse_args()
+def check(api: str) -> tuple[int, list[str]]:
     today = date.today()
     lines, problems = [f'GrausFP · comprovació del refresc ({today:%d/%m/%Y})'], 0
 
     try:
-        with urllib.request.urlopen(args.api + '/api/refresh-status', timeout=20) as r:
+        with urllib.request.urlopen(api + '/api/refresh-status', timeout=20) as r:
             status = json.load(r)
     except OSError as exc:
-        print('\n'.join(lines + [f'❌ L\'API no respon: {exc}']))
-        return 1
+        return 1, lines + [f'❌ L\'API no respon: {exc}']
     if status.get('status') == 'running':
-        print('\n'.join(lines + [f"⏳ El refresc encara és en marxa (fase: {status.get('phase') or '?'}). "
-                                 'Torna-ho a provar més tard.']))
-        return 2
+        return 2, lines + [f"⏳ El refresc encara és en marxa (fase: {status.get('phase') or '?'}). "
+                           'Torna-ho a provar més tard.']
     last = (status.get('last_success') or '')[:10]
     ok = last == today.isoformat()
     problems += not ok
@@ -85,8 +84,39 @@ def main() -> int:
                  f"«{coaching}» · {n_caps} encara amb majúscula després de «: »")
 
     lines.append('Tot correcte.' if not problems else f'{problems} punt(s) per revisar.')
-    print('\n'.join(lines))
-    return 1 if problems else 0
+    return (1 if problems else 0), lines
+
+
+def send(code: int, text: str) -> None:
+    backend = os.path.dirname(DATA)
+    from dotenv import load_dotenv          # the venv has it (backend requirement)
+    load_dotenv(os.path.join(backend, '.env'))
+    sys.path.insert(0, backend)
+    import email_service                    # reads the SMTP settings from the environment on import
+    to = os.environ.get('ADMIN_ALERT_EMAIL')
+    if not to:
+        raise SystemExit('ADMIN_ALERT_EMAIL no és al .env: no s\'ha enviat cap correu')
+    subject = {0: 'tot correcte', 2: 'el refresc encara és en marxa'}.get(code, 'hi ha punts per revisar')
+    email_service.send_email(to, f'GrausFP · comprovació del refresc: {subject}', text)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--api', default='http://127.0.0.1:8033')
+    parser.add_argument('--wait', type=int, default=0, metavar='N')
+    parser.add_argument('--email', action='store_true')
+    args = parser.parse_args()
+    code, lines = check(args.api)
+    for _ in range(args.wait):
+        if code != 2:
+            break
+        time.sleep(30 * 60)
+        code, lines = check(args.api)
+    text = '\n'.join(lines)
+    print(text)
+    if args.email:
+        send(code, text)
+    return code
 
 
 if __name__ == '__main__':
