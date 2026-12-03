@@ -45,8 +45,8 @@ La primera vegada, `--discover` triga ~20 min; després va de la memòria cau.
 1. Diumenge 2026-12-06, després del refresc: `c_ecp.json` porta els C nous (cerca per UC, pla 106) i els
    títols SEPE surten amb minúscula després de «: » (bf2bcd8).
 2. Pla 033 — Observatori: gràfics addicionals. **Fet i desplegat el 2026-12-03** (prod `bad78d0`).
-3. Pla 064 — Pantalles de l'FPO de PIMEC i Foment (el backend, pla 063, ja és a producció: el refresc
-   escriu `ext_cursos.json`).
+3. ~~Pla 064 — Pantalles de l'FPO de PIMEC i Foment~~: **ja fet** (2026-09-25, `aa3a160`..`6d9f014`, i Cecot/CCOO amb el
+   066); verificat a producció el 2026-12-03. Era una nota antiga de la memòria.
 4. Pla 053 — Preferències d'email: opció per deixar de rebre els correus automàtics.
 5. Pla 104 — Cursos fora de Catalunya (Fundae): el propietari ha de confirmar si la teleformació admet
    alumnes de qualsevol província i donar el vistiplau per escriure el pla.
@@ -374,5 +374,5 @@ La primera vegada, `--discover` triga ~20 min; després va de la memòria cau.
   Search Console i que Google Cloud tingui aquest `redirect_uri` autoritzat. `deploy/` fa servir `DOMINI_AQUI`
   i les rutes de disc de sempre, que continuen sent vàlides.
 - Pla 053: preferències d'email (TODO).
-- Pla 064: UI de l'FPO extern (PIMEC/Foment). El 063 (backend) és fet.
+- Pla 064: **fet** el 2026-09-25 i desplegat (verificat el 2026-12-03).
 - Política de privacitat "provisional", lligada al registre GDPR.
