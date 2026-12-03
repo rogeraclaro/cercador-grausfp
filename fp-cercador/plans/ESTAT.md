@@ -51,10 +51,9 @@ La primera vegada, `--discover` triga ~20 min; després va de la memòria cau.
 3. ~~Pla 064 — Pantalles de l'FPO de PIMEC i Foment~~: **ja fet** (2026-09-25, `aa3a160`..`6d9f014`, i Cecot/CCOO amb el
    066); verificat a producció el 2026-12-03. Era una nota antiga de la memòria.
 4. Pla 053 — Preferències d'email. **Fet i desplegat el 2026-12-03** (prod `fd21b15`; migració 019 aplicada, 14 usuaris amb avisos activats; còpia BD `/root/fp_cercador.db.bak-20261203-pre053`).
-5. Pla 104 — Cursos fora de Catalunya (Fundae). **Investigat el 2026-12-03**
-   (`plans/outputs/fundae-teleformacio-2026-12-03.md`): la teleformació admet alumnes de tot l'Estat (convocatòria
-   SEPE 2024, art. 5.3: cap límit pel lloc de residència); el límit és de situació laboral i sector. Pendent:
-   vistiplau del propietari per escriure el pla, i decidir sobre l'avís legal de Fundae (prohibeix reproduir continguts).
+5. Pla 104 — Cursos fora de Catalunya (Fundae): investigat (`plans/outputs/fundae-teleformacio-2026-12-03.md`,
+   teleformació oberta a tot l'Estat). **Pla d'implementació escrit: `plans/110-cursos-subvencionats-fundae.md`**
+   (versió prudent: només dades de fet + enllaç a Fundae; sense alertes). Pendent d'executar.
 6. ~~Política de privacitat «provisional»~~: ja era completa des del 2026-10-26 (`8e34857`). El 2026-12-03 s'hi
    afegeixen les alertes d'entitats SEPE i la casella de Perfil › Compte.
 7. ~~`grausfp-launch/` i `pt.log`~~: **fet el 2026-12-03**. `pt.log` (buit) esborrat; `grausfp-launch/` es queda
