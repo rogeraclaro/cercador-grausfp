@@ -47,7 +47,7 @@ La primera vegada, `--discover` triga ~20 min; després va de la memòria cau.
 2. Pla 033 — Observatori: gràfics addicionals. **Fet i desplegat el 2026-12-03** (prod `bad78d0`).
 3. ~~Pla 064 — Pantalles de l'FPO de PIMEC i Foment~~: **ja fet** (2026-09-25, `aa3a160`..`6d9f014`, i Cecot/CCOO amb el
    066); verificat a producció el 2026-12-03. Era una nota antiga de la memòria.
-4. Pla 053 — Preferències d'email: opció per deixar de rebre els correus automàtics.
+4. Pla 053 — Preferències d'email. **Fet el 2026-12-03**, pendent de desplegar (migració 019 + reinici).
 5. Pla 104 — Cursos fora de Catalunya (Fundae): el propietari ha de confirmar si la teleformació admet
    alumnes de qualsevol província i donar el vistiplau per escriure el pla.
 6. Política de privacitat marcada com a «provisional» (lligada al registre GDPR).

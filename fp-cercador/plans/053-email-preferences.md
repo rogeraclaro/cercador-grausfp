@@ -619,3 +619,15 @@ cd backend && python -m pytest tests/ -v 2>&1 | grep -E "passed|failed"
 - **El notifier.py (newsletter Brevo)** usa la seva pròpia llista de subscriptors de Brevo — si es vol que el toggle afecti també les newsletters, cal un pla separat que cridi la Brevo API per afegir/treure l'usuari de la llista.
 - **RGPD**: aquest toggle implementa opt-out (actiu per defecte). Si cal opt-in explícit (usuaris nous han de marcar activament que volen rebre notificacions), cal canviar el `DEFAULT 1` de la migració a `DEFAULT 0` i afegir la casella al formulari de registre. Decisió de negoci, fora d'àmbit aquí.
 - Si en el futur es volen preferències granulars per tipus (alertes sí, centres no), el toggle global d'aquest pla és el primer pas — es pot estendre amb columnes addicionals (`alert_emails`, `centres_emails`) sense trencar res.
+
+## Execució (2026-12-03)
+
+- Migració **019** (no 007: entremig se n'han fet 12): `users.email_notifications INTEGER NOT NULL DEFAULT 1`.
+- Filtre `AND u.email_notifications = 1` als **quatre** serveis d'avisos (el pla en tenia dos): alertes de graus,
+  seguiment de centres, alertes de cursos FPO (pla 086) i alertes d'entitats SEPE (pla 102). Un test comprova que
+  tots quatre el porten.
+- `GET /api/auth/me` retorna `email_notifications`; `PATCH /api/auth/email-prefs` només accepta un booleà (400 si no).
+- `perfil.html`: pestanya «Compte» (`#compte`) amb la casella; si no es pot desar, es desfà i ho diu.
+- Sense canvis: verificació i contrasenya (sempre s'envien), avisos a l'administrador i `notifier.py`.
+- Comportament: amb els avisos aturats, les alertes es conserven; el seguiment de centres no actualitza la
+  instantània d'aquell usuari, així que en tornar-los a activar el primer correu porta tots els canvis acumulats.
