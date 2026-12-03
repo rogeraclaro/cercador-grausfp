@@ -26,6 +26,7 @@ from dotenv import load_dotenv
 from oferta_ref import assign_refs
 from scrapers.buscador_scraper import parse_buscador_all
 from scrapers.families import FAMILY_ALIASES, PREFIX_MAP
+from scrapers.plausibility import require_plausible
 from scrapers.html_scraper import (
     parse_grado_d_basico,
     parse_grado_d_medio,
@@ -590,7 +591,9 @@ def run(on_progress=None) -> dict:
             all_records,
             on_progress=lambda phase, i, n: _report(f'{phase} {i}/{n}'),
         )
-        write_d_modulos(d_modulos, os.path.join(os.path.dirname(DATA_PATH), 'd_modulos.json'))
+        _d_path = os.path.join(os.path.dirname(DATA_PATH), 'd_modulos.json')
+        require_plausible(_d_path, len(d_modulos), 'd_modulos.json')   # Pla 111
+        write_d_modulos(d_modulos, _d_path)
         logger.info("pipeline: d_modulos.json escrit (%d cicles D)", len(d_modulos))
     except Exception as exc:
         logger.warning("pipeline: build_d_modulos ha fallat (no fatal): %s", exc)
@@ -607,10 +610,13 @@ def run(on_progress=None) -> dict:
             all_records,
             on_progress=lambda phase, i, n: _report(f'{phase} {i}/{n}'),
         )
-        write_b_contingut(b_contingut, os.path.join(os.path.dirname(DATA_PATH), 'b_contingut.json'))
+        _b_path = os.path.join(os.path.dirname(DATA_PATH), 'b_contingut.json')
+        require_plausible(_b_path, len(b_contingut), 'b_contingut.json')   # Pla 111
+        write_b_contingut(b_contingut, _b_path)
         logger.info("pipeline: b_contingut.json escrit (%d fitxes B)", len(b_contingut))
     except Exception as exc:
         logger.warning("pipeline: build_b_contingut ha fallat (no fatal): %s", exc)
+        warnings.append(f"b_contingut.json no actualitzat: es conserva l'anterior: {exc}")
 
     # --- Ampliació 068: pares reals dels A LOE via les seves fitxes (no fatal) ---
     # La fitxa de l'A no porta el seu codi: només és fiable amb ficha_id acabats de refrescar.

@@ -255,6 +255,10 @@ def build_soc_data() -> dict:
 
 def write_soc_data(data: dict, data_dir: str) -> None:
     os.makedirs(data_dir, exist_ok=True)
+    # Pla 111: un snapshot buit o que perd més de la meitat dels cursos no substitueix res
+    # (ImplausibleDataError abans d'escriure cap dels tres fitxers; els dos cridadors l'avisen).
+    from scrapers.plausibility import require_plausible
+    require_plausible(os.path.join(data_dir, 'soc_cursos.json'), len(data['cursos']), 'SOC')
     for name, key in (('soc_cursos.json', 'cursos'), ('soc_especs.json', 'especs'),
                       ('soc_centres.json', 'centres')):
         path = os.path.join(data_dir, name)

@@ -302,15 +302,31 @@ def scrape_centres(on_progress=None) -> tuple[dict, dict]:
 
 # ── escriptura ───────────────────────────────────────────────────────────────
 
-def _save(centres_by_id: dict, oferta_centres: dict):
+PARTIAL_SUFFIX = '.partial'
+
+
+def _save(centres_by_id: dict, oferta_centres: dict, final: bool = False):
+    """Pla 111: els desaments de mig raspat van a <fitxer>.partial (només per poder-hi mirar); els
+    fitxers que llegeix l'app només se substitueixen amb final=True, al final d'un raspat sencer, i
+    si oferta_centres té almenys la meitat de refs de l'anterior (si no, ImplausibleDataError)."""
     os.makedirs(_DATA_DIR, exist_ok=True)
+    if final:
+        from scrapers.plausibility import require_plausible
+        require_plausible(_OFERTA_CENTRES_PATH, len(oferta_centres), 'oferta_centres.json')
     centres_list = sorted(centres_by_id.values(), key=lambda c: c['id'])
     # Escriptura atòmica: l'app llegeix aquests fitxers mentre el scraper corre.
     for path, payload in ((_CENTRES_PATH, centres_list), (_OFERTA_CENTRES_PATH, oferta_centres)):
-        tmp_path = path + '.tmp'
+        target = path if final else path + PARTIAL_SUFFIX
+        tmp_path = target + '.tmp'
         with open(tmp_path, 'w', encoding='utf-8') as f:
             json.dump(payload, f, ensure_ascii=False, indent=2)
-        os.replace(tmp_path, path)
+        os.replace(tmp_path, target)
+    if final:
+        for path in (_CENTRES_PATH, _OFERTA_CENTRES_PATH):
+            try:
+                os.remove(path + PARTIAL_SUFFIX)
+            except FileNotFoundError:
+                pass
 
 
 def _load_previous_url_web() -> dict:
@@ -329,14 +345,14 @@ def build_centres_data(on_progress=None):
         level=logging.INFO,
         format='%(asctime)s %(levelname)s %(message)s',
     )
-    # Abans de raspar: els desats parcials de scrape_centres sobreescriuen el fitxer.
+    # Abans de raspar (el fitxer de producció només canvia al final, però el raspat triga hores).
     previous_url_web = _load_previous_url_web()
     centres_by_id, oferta_centres = scrape_centres(on_progress=on_progress)
     for centre_id, url_web in previous_url_web.items():
         centre = centres_by_id.get(centre_id)
         if centre is not None and not centre.get('url_web'):
             centre['url_web'] = url_web
-    _save(centres_by_id, oferta_centres)
+    _save(centres_by_id, oferta_centres, final=True)
 
     total_c = len(centres_by_id)
     total_o = len(oferta_centres)

@@ -16,7 +16,8 @@ EXT_FILE = 'ext_cursos.json'
 
 def is_plausible(prev_font: list, fresh: list) -> bool:
     """Una font es dóna per bona si retorna algun curs i no menys de la meitat dels anteriors."""
-    return bool(fresh) and len(fresh) >= len(prev_font) / 2
+    from scrapers.plausibility import is_plausible as _plausible
+    return _plausible(len(prev_font), len(fresh))
 
 
 def write_ext(cursos: list, data_dir: str) -> None:

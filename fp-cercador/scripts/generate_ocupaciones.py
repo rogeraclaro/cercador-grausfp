@@ -212,10 +212,26 @@ def main() -> None:
         time.sleep(0.2)
     logger.info("Font D/E: %d/%d amb ocupacions", de_ok, len(de_items))
 
-    json.dump(entries, open(OUT_PATH, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    from scrapers.plausibility import ImplausibleDataError
+    try:
+        write_entries(entries, OUT_PATH)
+    except ImplausibleDataError as exc:
+        logger.error("%s", exc)
+        sys.exit(1)
     logger.info("═══ ocupaciones.json escrit: %d entrades, %d bytes ═══",
                 len(entries), os.path.getsize(OUT_PATH))
 
+
+
+def write_entries(entries: list, out_path: str) -> None:
+    """Pla 111: substitueix l'índex només si és plausible (ImplausibleDataError si no), de manera
+    atòmica: l'app el llegeix mentre es regenera."""
+    from scrapers.plausibility import require_plausible
+    require_plausible(out_path, len(entries), 'ocupaciones.json')
+    tmp_path = out_path + '.tmp'
+    with open(tmp_path, 'w', encoding='utf-8') as f:
+        json.dump(entries, f, ensure_ascii=False, separators=(',', ':'))
+    os.replace(tmp_path, out_path)
 
 if __name__ == '__main__':
     main()
