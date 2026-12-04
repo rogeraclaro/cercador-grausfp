@@ -18,7 +18,7 @@ import json
 from urllib.parse import quote
 
 # Versions dels recursos compartits: les mateixes que a les subpàgines (fonts.html).
-I18N_VERSION = '20261218'
+I18N_VERSION = '20261219'
 SITE_CSS_VERSION = '7'
 FOOTER_VERSION = '4'
 TOPBAR_VERSION = '1'
@@ -229,6 +229,9 @@ _CSS = """
       .fam-stats a { min-width: 0; height: 100%; padding: 8px 12px; }
       .news li { grid-template-columns: 1fr; }
     }
+    /* Literal quote of a norm (retired grades, plan 108; equivalences, plan 113) */
+    .cita { margin: 8px 0 12px; padding: 10px 14px; border-left: 3px solid var(--border);
+      background: var(--white); font-size: var(--fs-small); line-height: 1.6; max-width: 75ch; }
 """
 
 
@@ -446,6 +449,22 @@ def _itinerari_html(rec: dict, ctx: dict) -> str:
     return h + '</section>'
 
 
+def _equivalencies_html(entries: list) -> str:
+    """Pla 113: certificats derogats equivalents a aquest, amb les paraules i la cita de la norma."""
+    if not entries:
+        return ''
+    h = '\n    <section><h2>Certificados anteriores equivalentes</h2>'
+    for e in entries:
+        old = ' '.join(x for x in (
+            f'<strong>{_e(e["old_code"])}</strong>' if e.get('old_code') else '',
+            f'«{_e(e["old_name"])}»' if e.get('old_name') else '',
+            f'({_e(e["old_norma"])})' if e.get('old_norma') else '') if x)
+        h += (f'<p>Según {_norma_html(e["norma"], e["on"], e["boe_id"])}, el certificado de profesionalidad '
+              f'derogado {old} se considera equivalente a todos los efectos a este certificado:</p>'
+              f'<blockquote class="cita">«{_e(e["cita"])}»</blockquote>')
+    return h + '</section>\n'
+
+
 def render_grau(rec: dict, ctx: dict, site_url: str) -> str:
     """
     HTML de la pàgina d'un grau.
@@ -488,6 +507,7 @@ def render_grau(rec: dict, ctx: dict, site_url: str) -> str:
     body += f'    <p class="lead">{_e(GRADO_TEXT.get(grado, ""))}</p>\n'
     if rec.get('plan_antiguo'):
         body += f'    <p>{_e(PLAN_ANTIGUO_TEXT_C if grado == "C" else PLAN_ANTIGUO_TEXT)}</p>\n'
+    body += _equivalencies_html(ctx.get('equivalencies') or [])
     body += _contingut_html(rec, ctx.get('contingut') or {})
     if rec.get('observaciones'):
         body += f'\n    <section><h2>Observaciones</h2><p>{_e(rec["observaciones"])}</p></section>'
@@ -529,8 +549,6 @@ def render_grau(rec: dict, ctx: dict, site_url: str) -> str:
 _RETIRAT_CSS = """
     .badge-gone { display: inline-block; font-size: var(--fs-label); font-weight: 700; padding: 2px 6px;
       border-radius: 3px; background: var(--amber-bg); color: var(--amber-ink); white-space: nowrap; }
-    .cita { margin: 8px 0 12px; padding: 10px 14px; border-left: 3px solid var(--border);
-      background: var(--white); font-size: var(--fs-small); line-height: 1.6; max-width: 75ch; }
     .deduit { margin: 8px 0 16px; padding: 12px 16px; border: 1px dashed var(--warm); border-radius: 4px;
       max-width: 75ch; }
     .deduit p { line-height: 1.6; color: var(--ink-soft); margin-bottom: 8px; }

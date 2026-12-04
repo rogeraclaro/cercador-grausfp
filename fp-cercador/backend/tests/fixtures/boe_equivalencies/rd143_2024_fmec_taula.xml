@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<documento>
+<metadatos><titulo>Real Decreto 143/2024, de 6 de febrero, por el que se establece el Curso de especialización de Formación Profesional de Grado Superior en Posicionamiento en buscadores (SEO/SEM) y comunicación en redes sociales y se fijan los aspectos básicos del currículo, y se modifican el Real Decreto 546/2023, de 27 de junio, y el Real Decreto 569/2023, de 4 de julio.</titulo></metadatos>
+<texto>
+<p class="articulo">Disposición final segunda. Modificación del Real Decreto 569/2023, de 4 de julio, por el que se establecen tres certificados de profesionalidad de la familia profesional Fabricación Mecánica, que se incluyen en el Repertorio Nacional de certificados de profesionalidad.</p>
+    <p class="parrafo">Se modifica el Real Decreto 569/2023, de 4 de julio, en los siguientes términos:</p>
+    <p class="parrafo_2">Uno. Se añade una disposición adicional única, con la siguiente redacción:</p>
+    <blockquote class="sangrado">
+      <p class="articulo">«Disposición adicional única. Equivalencia de los certificados de profesionalidad.</p>
+      <table class="tabla">
+        <colgroup>
+          <col/>
+          <col/>
+        </colgroup>
+        <thead>
+          <tr>
+            <th class="cabeza_tabla">Certificados de profesionalidad que se derogan</th>
+            <th class="cabeza_tabla">Certificados de profesionalidad equivalentes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="cuerpo_tabla_izq">Soldadura con electrodo revestido y TIG (FMEC0110).</td>
+            <td class="cuerpo_tabla_izq">Soldadura por arco bajo gas protector con electrodo no consumible, soldeo “TIG” (FMEC0219_2).</td>
+          </tr>
+          <tr>
+            <td class="cuerpo_tabla_izq">Soldadura oxigás y soldadura MIG/MAG (FMEC0210).</td>
+            <td class="cuerpo_tabla_izq">Soldadura por arco bajo gas protector con electrodo consumible, soldeo “MIG/MAG” (FMEC0119_2).»</td>
+          </tr>
+        </tbody>
+      </table>
+    </blockquote>
+    
+</texto>
+</documento>

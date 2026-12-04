@@ -137,6 +137,9 @@ def _setup(tmp_path, monkeypatch, skip=()):
         monkeypatch.setattr(app_module, attr, str(tmp_path / name))
     monkeypatch.setattr(app_module, '_sepe_especs_cache', {'mtime': None, 'index': None})
     monkeypatch.setattr(app_module, '_sepe_programes_cache', {'mtime': None, 'data': None})
+    # Pla 113: equivalències dels certificats derogats; sense fitxer, cap (mai les de backend/data).
+    monkeypatch.setattr(app_module, 'C_EQUIVALENCIES_PATH', str(tmp_path / 'c_equivalencies.json'))
+    monkeypatch.setattr(app_module, '_equivalencies_cache', {'mtime': None, 'data': []})
     monkeypatch.setattr(app_module, 'FUNDAE_CURSOS_PATH', str(tmp_path / 'fundae_cursos.json'))  # Pla 110
     monkeypatch.setattr(app_module, '_fundae_cache', {'mtime': None, 'data': None})
     for cache in ('_sepe_index_cache', '_sepe_llista_cache', '_soc_espec_index_cache'):
@@ -360,7 +363,7 @@ def test_topbar_es_la_compartida(client):
     assert '<script src="/topbar.js?v=1"></script>' in body
     assert 'lang-selector' not in body
     assert '/site.css?v=7"' in body
-    assert '/i18n.js?v=20261218"' in body
+    assert '/i18n.js?v=20261219"' in body
 
 
 CENTRES_SEARCH = 'centres.grausfp.es/es/search'

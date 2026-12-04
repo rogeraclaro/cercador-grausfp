@@ -135,6 +135,9 @@ _SOC_STALE_DAYS = 7  # llindar per avisar de dades FPO velles
 OCUPACIONES_PATH = os.path.join(_DATA_DIR, "ocupaciones.json")
 GRAUS_RETIRATS_PATH = graus_retirats.REGISTRY_PATH      # Pla 108: {ref: {registre, vist_per_ultim_cop, absent_des_de}}
 GRAUS_SUBSTITUTS_PATH = graus_retirats.SUBSTITUTS_PATH  # Pla 108: fitxer versionat, revisat a mà
+# Pla 113: [{old_code, old_name, old_norma, ref, norma, boe_id, on, cita}], equivalències oficials
+# «certificat derogat → certificat nou» llegides del BOE (scripts/boe_equivalencies.py)
+C_EQUIVALENCIES_PATH = os.path.join(_DATA_DIR, "c_equivalencies.json")
 _CENTRES_PATH = os.path.join(_DATA_DIR, "centres.json")
 _OFERTA_CENTRES_PATH = os.path.join(_DATA_DIR, "oferta_centres.json")
 _CENTRES_NOUS_PATH = os.path.join(_DATA_DIR, "centres_nous_per_oferta.json")
@@ -3246,6 +3249,9 @@ def _grau_context(rec: dict, seo: dict) -> dict:
         'seguents': seguents,
         'familia_prefix': oferta_ref.family_prefix(rec.get('familia')),
         'lastmod': seo['lastmod'],
+        # Pla 113: certificats derogats que una norma declara equivalents a aquest
+        'equivalencies': [e for e in _get_equivalencies()
+                          if isinstance(e, dict) and e.get('ref') in {ref, codigo}],
     }
 
 
@@ -3349,6 +3355,37 @@ def especialitat_publica(codi):
         'fundae': _fundae_especialitat(codi),
     }
     return _seo_response(especialitat_page.render_especialitat(esp, ctx, SITE_URL))
+
+
+_equivalencies_cache: dict = {"mtime": None, "data": []}
+
+
+def _get_equivalencies() -> list:
+    """Pla 113: c_equivalencies.json (cache per mtime); [] si no hi és o és illegible."""
+    path = C_EQUIVALENCIES_PATH
+    mtime = os.path.getmtime(path) if os.path.exists(path) else None
+    if _equivalencies_cache["mtime"] != mtime:
+        data = []
+        if mtime:
+            try:
+                with open(path, encoding="utf-8") as f:
+                    data = json.load(f)
+            except (OSError, json.JSONDecodeError) as exc:
+                logger.warning("c_equivalencies.json illegible: %s", exc)
+        _equivalencies_cache.update(mtime=mtime, data=data if isinstance(data, list) else [])
+    return _equivalencies_cache["data"]
+
+
+@app.route('/api/equivalencies')
+def equivalencies_api():
+    """
+    Pla 113: equivalències oficials dels certificats derogats, per a la cerca per codi o nom antic:
+    [{old_code, old_name, old_norma, ref, norma, boe_id, on}]. La cita literal només surt a /grau/<ref>.
+    """
+    keys = ('old_code', 'old_name', 'old_norma', 'ref', 'norma', 'boe_id', 'on')
+    resp = jsonify([{k: e.get(k) for k in keys} for e in _get_equivalencies() if isinstance(e, dict)])
+    resp.headers['Cache-Control'] = 'public, max-age=3600'
+    return resp
 
 
 @app.route('/api/graus-retirats')

@@ -150,3 +150,17 @@ Informe a `plans/outputs/equivalencies-certificats-<data>.md`:
 - Equivalències de mòduls (B) i unitats (A): les normes no les donen una per una (informe del pla 108, §3).
 - Títols de grau D derogats o renovats.
 - Canviar el registre de retirats o `graus_substituts.json`.
+
+## Execució (2026-12-05)
+
+- Pas 0: informe a `plans/outputs/equivalencies-certificats-2026-12-05.md`. 11 equivalències (les 10 del pla 108 i
+  «Auxiliar de ayuda a domicilio», sense codi). Decisió del propietari: **incloure també les que no tenen codi**
+  (es troben per la denominació antiga).
+- Per això el fitxer és una **llista** (`[{old_code|null, old_name, old_norma, ref, norma, boe_id, on, cita}]`) i no
+  un diccionari per codi antic.
+- `EXTRA_DECREES = ('BOE-A-2024-3537',)`: el RD 143/2024 (taula de soldadura) no estableix cap C del pla nou i el
+  lector d'ocupacions no el baixa mai.
+- El cercador carrega `/api/equivalencies` un cop en arrencar (unes desenes d'entrades, ~3 KB), no en mandra: cal
+  per trobar les denominacions antigues.
+- Pas 5: les 10 entrades de `graus_substituts.json` coincideixen amb les llegides del BOE (mateix equivalent i
+  decret). No s'hi ha tocat res.

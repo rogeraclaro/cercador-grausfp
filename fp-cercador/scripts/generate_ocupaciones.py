@@ -35,6 +35,7 @@ sys.path.insert(0, os.path.join(_REPO_ROOT, 'backend'))
 from scrapers import certificados_scraper as cs  # noqa: E402
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import boe_ocupaciones  # noqa: E402
+import boe_equivalencies  # noqa: E402
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s %(levelname)s %(message)s', datefmt='%H:%M:%S')
 logger = logging.getLogger(__name__)
@@ -220,6 +221,15 @@ def main() -> None:
         sys.exit(1)
     logger.info("═══ ocupaciones.json escrit: %d entrades, %d bytes ═══",
                 len(entries), os.path.getsize(OUT_PATH))
+
+    # Pla 113: equivalències oficials dels certificats derogats, dels mateixos decrets del BOE (ja a la
+    # memòria cau). Un error aquí no ha de fer perdre l'índex d'ocupacions, ja escrit.
+    if not args.dry_run:
+        try:
+            n = boe_equivalencies.build_and_write(records)
+            logger.info("c_equivalencies.json escrit: %d equivalències", n)
+        except Exception as exc:
+            logger.warning("Equivalències (pla 113): no s'han actualitzat: %s", exc)
 
 
 

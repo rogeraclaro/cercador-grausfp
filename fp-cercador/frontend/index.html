@@ -2540,7 +2540,7 @@
     }
   </style>
 
-  <script src="i18n.js?v=20261218"></script>
+  <script src="i18n.js?v=20261219"></script>
   <script src="auth.js?v=20261204"></script>
   <script src="held.js?v=1"></script>
   <script src="retirats.js?v=1"></script>
@@ -2603,10 +2603,12 @@
     // Memòria de filteredRecords. Alpine no memoritza els getters i la taula el llegeix desenes de
     // vegades per render (paginació, recomptes...): sense això, cada canvi de pàgina refiltrava i
     // reordenava els ~13.000 registres moltes vegades. Fora d'Alpine perquè desar-la no dispari renders.
-    let filteredMemo = { inputs: null, result: null, ucNotes: new Map() };
+    let filteredMemo = { inputs: null, result: null, ucNotes: new Map(), equivNotes: new Map() };
     // Pla 106: índex codi UC/ECP → graus (/api/uc-index), carregat el primer cop que es cerca un codi.
     // Fora d'Alpine: té uns 4.000 codis i no cal que sigui reactiu (ucIndexState sí que ho és).
     let ucIndexData = null;
+    // Pla 113: equivalències oficials dels certificats derogats (unes desenes, ~3 KB), normalitzades.
+    let equivData = [];
     // Pla 087 — «Volies dir…»: vocabulari de les denominacions (es fa el primer cop que cal) i
     // l'últim suggeriment calculat. Fora d'Alpine pel mateix motiu que filteredMemo.
     let didYouMeanVocab = { records: null, vocab: null };
@@ -2618,6 +2620,7 @@
       Alpine.data('cercador', () => ({
         state: 'loading',
         ucIndexState: 'idle',   // Pla 106: 'idle' | 'loading' | 'ready' | 'error'
+        equivReady: false,      // Pla 113: equivalències carregades
         allRecords: [],
         families: [],
 
@@ -2925,6 +2928,7 @@
               if (r.grado === 'B' && r.codigo) this._bByCode[r.codigo] = r;
             }
             this.state = 'ready';
+            this.loadEquivalencies();
             fetch(API_BASE + '/api/a-loe-pares')
               .then(r => r.json())
               .then(d => { this.aLoePares = d || {}; })
@@ -3213,7 +3217,7 @@
           // Llegir totes les entrades cada cop fa que Alpine en continuï seguint els canvis.
           const inputs = [this.allRecords, this.search, this.filterOld, this.filterGrado, this.filterFamilia,
             this.filterNivel, this.filterFavs, this.favorites, this.sortCol, this.sortDir, this.caEs,
-            this.ucIndexState];
+            this.ucIndexState, this.equivReady];
           if (filteredMemo.inputs && sameInputs(filteredMemo.inputs, inputs)) return filteredMemo.result;
           const q = this.search.normalize('NFD')
             .replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
@@ -3223,6 +3227,16 @@
           if (ucq && this.ucIndexState === 'idle') queueMicrotask(() => this.loadUcIndex());
           const ucHits = ucq && ucIndexData ? GFPSearch.ucMatches(ucq, ucIndexData) : null;
           const ucNotes = new Map();
+          // Pla 113: un codi o una denominació antics troben el grau que una norma declara equivalent.
+          const equivHits = new Map();
+          if (q.length >= 4) {
+            for (const e of equivData) {
+              if (!equivHits.has(e.ref) && ((e._code && e._code.includes(q)) || (e._name && e._name.includes(q)))) {
+                equivHits.set(e.ref, e);
+              }
+            }
+          }
+          const equivNotes = new Map();
           const result = this.allRecords.filter(r => {
             if (this.filterOld === 'hide' && r.plan_antiguo) return false;
             if (this.filterOld === 'only' && !r.plan_antiguo) return false;
@@ -3236,8 +3250,10 @@
                 : r._normDen.includes(q);
               if (!hitDen && !r._normCod.includes(q)) {
                 const ucHit = ucHits && ucHits.get(r.ref);
-                if (!ucHit) return false;
-                ucNotes.set(r.ref, ucHit);
+                const equivHit = equivHits.get(r.ref) || equivHits.get(r.codigo);
+                if (ucHit) ucNotes.set(r.ref, ucHit);
+                else if (equivHit) equivNotes.set(r.ref, equivHit);
+                else return false;
               }
             }
             return true;
@@ -3251,7 +3267,7 @@
               return va < vb ? -dir : va > vb ? dir : 0;
             });
           }
-          filteredMemo = { inputs, result, ucNotes };
+          filteredMemo = { inputs, result, ucNotes, equivNotes };
           return result;
         },
 
@@ -3270,6 +3286,35 @@
             console.warn('uc-index:', e);
             this.ucIndexState = 'error';
           }
+        },
+
+        // Pla 113: si falla, la cerca es comporta com abans (cap equivalència).
+        async loadEquivalencies() {
+          try {
+            const resp = await fetch(API_BASE + '/api/equivalencies');
+            if (!resp.ok) throw new Error('HTTP ' + resp.status);
+            const norm = v => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+            equivData = (await resp.json()).map(e => ({ ...e, _code: norm(e.old_code), _name: norm(e.old_name) }));
+            this.equivReady = true;
+          } catch (e) {
+            console.warn('equivalencies:', e);
+          }
+        },
+
+        // Per què surt un resultat trobat pel codi o el nom d'un certificat derogat: el que diu la norma.
+        equivNote(row) {
+          if (this.searchMode !== 'nom') return null;
+          const e = this.filteredRecords && filteredMemo.equivNotes.get(row.ref);
+          if (!e) return null;
+          const old = e.old_code
+            ? e.old_code + (e.old_name ? ' «' + e.old_name + '»' : '')
+            : '«' + e.old_name + '»' + (e.old_norma ? ' (' + e.old_norma + ')' : '');
+          return {
+            lead: t('index.equiv.lead', { old }),
+            norma: e.norma,
+            url: 'https://www.boe.es/buscar/doc.php?id=' + encodeURIComponent(e.boe_id),
+            tail: t('index.equiv.tail', { on: e.on }),
+          };
         },
 
         // Mentre l'índex es carrega no es pot dir «Cap resultat» per a un codi d'UC.
@@ -5286,6 +5331,11 @@
                   <span x-text="row.denominacion"></span>
                   <span x-show="row.plan_antiguo" class="badge-old" x-text="t('index.badge.old')"></span>
                   <span class="uc-match" x-show="ucNote(row)" x-text="ucNote(row)"></span>
+                  <template x-if="equivNote(row)">
+                    <span class="uc-match"><span x-text="equivNote(row).lead"></span>
+                      <a :href="equivNote(row).url" target="_blank" rel="noopener" @click.stop
+                        x-text="equivNote(row).norma"></a><span x-text="equivNote(row).tail"></span></span>
+                  </template>
                   <template
                     x-if="searchMode === 'ocupacio' && ocupMatchByRec[row.id] && ocupMatchByRec[row.id].length > 0">
                     <div class="ocup-tags" style="margin-top:4px;">
