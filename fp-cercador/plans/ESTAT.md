@@ -82,6 +82,9 @@ La primera vegada, `--discover` triga ~20 min; després va de la memòria cau.
 12. Pla 113 — Cercar per codis antics: equivalències oficials dels certificats derogats (cas: `SSCE0110` →
    `SSC_C_017_5B`, RD 86/2026, DA 4a). **Escrit el 2026-12-04: `plans/113-codis-antics-equivalencies.md`.
    Pendent d'executar**; el pas 0 s'atura amb un informe.
+13. Pla 114 — Reinici sense tall (`systemctl reload`), pàgina de manteniment automàtica per als 502/503/504 i
+   mode manteniment manual (`manteniment.on`). **Escrit el 2026-12-04: `plans/114-reinici-sense-tall-i-manteniment.md`.
+   Pendent d'executar**; toca systemd i el vhost (còpia i desfer a cada capa).
 
 ### Correspondència certificats ↔ cicles i error a `bc_loe.json` (plans 090–094, escrits el 2026-11-17)
 - Origen: dos correus d'un usuari (docent d'FPO) que demanava enllaçar els MF dels certificats amb els

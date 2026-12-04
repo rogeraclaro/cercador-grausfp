@@ -122,6 +122,7 @@ amb quins prerequisits i quins passos manuals calen al servidor.
 | 105 | Aula virtual i tutoria presencial a les especialitats SEPE: dada del catàleg, filtre de modalitat de 4 opcions, etiqueta, cercador per nom al panell d'entitats | P1 | M | 096, 097, 099 | DONE i desplegat el 2026-11-26 (prod `bb2f6b8` + `sepe_especs.json` copiat al VPS) |
 | 112 | Navegació a la barra superior (`topbar.js` compartit, menú a mòbil, idioma i admin en desplegables, enllaços en context) | P2 | M | — | DONE 2026-12-04 (`ec62c10`), pendent de desplegar |
 | 113 | Cercar per codis antics: equivalències oficials dels certificats derogats (cerca, nota amb la norma, pàgina del grau nou) | P1 | M | 106, 108, 109 | TODO |
+| 114 | Reinici sense tall (`reload`), pàgina de manteniment per a 502/503/504 i mode manteniment manual | P1 | M | — | TODO |
 
 Valors de Status: `TODO` | `IN PROGRESS` | `DONE` | `BLOCKED (motiu en una línia)` | `REJECTED (motiu en una línia)`
 
