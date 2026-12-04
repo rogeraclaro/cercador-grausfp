@@ -338,6 +338,7 @@
       'lists.add.manage': 'Les meves llistes',
       'gap.h1': 'Què em falta?',
       'gap.sub': 'Marca els Graus B, C i D que ja tens i mira quins certificats i cicles tens més a prop.',
+      'nav.src.link': 'D\'on surten les dades: <a href="com-funciona.html">Com funciona</a>.',
       'gap.disclaimer': "Orientatiu: la convalidació la resol l'administració educativa.",
       'gap.held.title': 'El que ja tinc',
       'gap.search.label': 'Afegeix un grau',
@@ -420,6 +421,9 @@
       'auth.google.btn': 'Continua amb Google',
       'auth.google.separator': 'o',
       'nav.profile': 'El meu perfil',
+      'nav.main': 'Navegació principal',
+      'nav.menu': 'Menú',
+      'nav.lang': 'Idioma',
 
       /* ── perfil.html ── */
       'page.title.perfil': 'El meu perfil — Cercador Graus FP',
@@ -521,6 +525,7 @@
       'start.grau.e': 'Per especialitzar-se després d\'un cicle formatiu (D).',
       'start.graus.foot': 'Els graus s\'encadenen: el que acredites en un grau compta per als següents.',
       'start.graus.more': 'Més context a «Per què GrausFP?»',
+      'start.com': 'Com funciona el cercador',
       'index.centres.none_why': 'Les fonts oficials encara no publiquen els centres d\'aquest grau. No vol dir que no s\'imparteixi: consulta la fitxa oficial o el departament d\'educació de la teva comunitat.',
 
       /* ── index.html — taula ── */
@@ -1035,7 +1040,7 @@
       'perque.s5.p2': 'El registre dona accés a: favorits, alertes, seguiment de centres i exportació. L\'ús bàsic (cerca i consulta) no requereix registre.',
       'perque.s6.h2': 'Preguntes freqüents',
       'perque.faq.1.q': 'Les dades són oficials?',
-      'perque.faq.1.a': 'Sí. Totes les dades provenen de les fonts oficials del Ministeri d\'Educació (todofp.es) i dels PDFs normatius publicats al BOE; les especialitats formatives, del catàleg del SEPE. El sistema s\'actualitza automàticament quan el ministeri publica canvis.',
+      'perque.faq.1.a': 'Sí. Totes les dades provenen de les fonts oficials del Ministeri d\'Educació (todofp.es) i dels PDFs normatius publicats al BOE; les especialitats formatives, del catàleg del SEPE. El sistema s\'actualitza automàticament quan el ministeri publica canvis. El detall de cada font és a <a href="fonts.html">Fonts de dades</a>.',
       'perque.faq.2.q': 'Cobreix totes les comunitats autònomes?',
       'perque.faq.2.a': 'Sí, l\'oferta recollida abasta tot el territori estatal. Les competències educatives estan transferides, però el catàleg de títols és nacional.',
       'perque.faq.3.q': 'Els cursos d\'especialització (Grau E) també hi són?',
@@ -1192,6 +1197,7 @@
       /* ── observatori.html ── */
       'obs.hero.h1': "Observatori<br><em>de l'oferta FP</em>",
       'obs.hero.sub': 'Evolució setmanal del catàleg de Formació Professional espanyol',
+      'obs.hero.link': 'El detall de cada actualització és a l\'<a href="historial.html">Historial d\'actualitzacions</a>.',
       'obs.stat.total.label': 'Titulacions actives',
       'obs.stat.graus.label': 'Graus (A–E)',
       'obs.stat.date.label': 'Darrera actualització',
@@ -1217,6 +1223,7 @@
       /* ── historial.html ── */
       'hist.hero.h1': "Historial<br><em>d'actualitzacions</em>",
       'hist.hero.sub': 'Registre de les darreres actualitzacions del catàleg FP',
+      'hist.hero.link': 'L\'evolució del catàleg setmana a setmana, en gràfics, és a l\'<a href="observatori.html">Observatori</a>.',
       'hist.loading': 'Carregant historial...',
       'hist.empty': "Encara no hi ha cap actualització registrada.",
       'hist.col.num': '#',
@@ -1796,6 +1803,7 @@
       'lists.add.manage': 'Mis listas',
       'gap.h1': '¿Qué me falta?',
       'gap.sub': 'Marca los Grados B, C y D que ya tienes y mira qué certificados y ciclos tienes más cerca.',
+      'nav.src.link': 'De dónde salen los datos: <a href="com-funciona.html">Cómo funciona</a>.',
       'gap.disclaimer': 'Orientativo: la convalidación la resuelve la administración educativa.',
       'gap.held.title': 'Lo que ya tengo',
       'gap.search.label': 'Añade un grado',
@@ -1878,6 +1886,9 @@
       'auth.google.btn': 'Continuar con Google',
       'auth.google.separator': 'o',
       'nav.profile': 'Mi perfil',
+      'nav.main': 'Navegación principal',
+      'nav.menu': 'Menú',
+      'nav.lang': 'Idioma',
 
       /* ── perfil.html ── */
       'page.title.perfil': 'Mi perfil — Cercador Graus FP',
@@ -1979,6 +1990,7 @@
       'start.grau.e': 'Para especializarse después de un ciclo formativo (D).',
       'start.graus.foot': 'Los grados se encadenan: lo que acreditas en un grado cuenta para los siguientes.',
       'start.graus.more': 'Más contexto en «¿Por qué GrausFP?»',
+      'start.com': 'Cómo funciona el buscador',
       'index.centres.none_why': 'Las fuentes oficiales aún no publican los centros de este grado. No significa que no se imparta: consulta la ficha oficial o la consejería de educación de tu comunidad.',
 
       /* ── index.html — taula ── */
@@ -2491,7 +2503,7 @@
       'perque.s5.p2': 'El registro da acceso a: favoritos, alertas, seguimiento de centros y exportación. El uso básico (búsqueda y consulta) no requiere registro.',
       'perque.s6.h2': 'Preguntas frecuentes',
       'perque.faq.1.q': '¿Los datos son oficiales?',
-      'perque.faq.1.a': 'Sí. Todos los datos provienen de las fuentes oficiales del Ministerio de Educación (todofp.es) y de los PDFs normativos publicados en el BOE; las especialidades formativas, del catálogo del SEPE. El sistema se actualiza automáticamente cuando el ministerio publica cambios.',
+      'perque.faq.1.a': 'Sí. Todos los datos provienen de las fuentes oficiales del Ministerio de Educación (todofp.es) y de los PDFs normativos publicados en el BOE; las especialidades formativas, del catálogo del SEPE. El sistema se actualiza automáticamente cuando el ministerio publica cambios. El detalle de cada fuente está en <a href="fonts.html">Fuentes de datos</a>.',
       'perque.faq.2.q': '¿Cubre todas las comunidades autónomas?',
       'perque.faq.2.a': 'Sí, la oferta recogida abarca todo el territorio estatal. Las competencias educativas están transferidas, pero el catálogo de títulos es nacional.',
       'perque.faq.3.q': '¿También están los cursos de especialización (Grado E)?',
@@ -2648,6 +2660,7 @@
       /* ── observatori.html ── */
       'obs.hero.h1': 'Observatorio<br><em>de la oferta FP</em>',
       'obs.hero.sub': 'Evolución semanal del catálogo de Formación Profesional español',
+      'obs.hero.link': 'El detalle de cada actualización está en el <a href="historial.html">Historial de actualizaciones</a>.',
       'obs.stat.total.label': 'Titulaciones activas',
       'obs.stat.graus.label': 'Grados (A–E)',
       'obs.stat.date.label': 'Última actualización',
@@ -2673,6 +2686,7 @@
       /* ── historial.html ── */
       'hist.hero.h1': 'Historial<br><em>de actualizaciones</em>',
       'hist.hero.sub': 'Registro de las últimas actualizaciones del catálogo FP',
+      'hist.hero.link': 'La evolución del catálogo semana a semana, en gráficos, está en el <a href="observatori.html">Observatorio</a>.',
       'hist.loading': 'Cargando historial...',
       'hist.empty': 'Todavía no hay ninguna actualización registrada.',
       'hist.col.num': '#',

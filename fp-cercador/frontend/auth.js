@@ -11,16 +11,46 @@
         var data = await res.json();
         widget.innerHTML =
           '<span class="auth-greeting">' + t('nav.greeting', { email: escHtml(data.email) }) + '</span>' +
-          (data.is_admin ? '<a class="auth-btn" href="admin.html">' + t('nav.admin') + '</a>' : '') +
+          (data.is_admin ? adminMenuHtml() : '') +
           '<a class="auth-btn" href="perfil.html">' + t('nav.profile') + '</a>' +
           '<button class="auth-btn auth-btn--logout" id="btn-logout">' + t('nav.logout') + '</button>';
         document.getElementById('btn-logout').addEventListener('click', logout);
+        var adminMenu = widget.querySelector('.bar-menu');
+        if (adminMenu && typeof window.initBarMenu === 'function') window.initBarMenu(adminMenu);
       } else {
         showGuestButtons(widget);
       }
     } catch (_) {
       showGuestButtons(widget);
     }
+  }
+
+  /* Sections of admin.html (its <h2>s). Catalan only, like the admin panel itself.
+     Only drawn for admins: the backend still guards admin.html and /api/admin/*. */
+  var ADMIN_SECTIONS = [
+    ['', 'Panell'],
+    ['section-refresh', 'Refresh manual'],
+    ['section-centres', 'Actualitzar centres'],
+    ['section-fpo', 'Cursos FPO (SOC)'],
+    ['section-sepe-programes', 'Programes del SEPE'],
+    ['section-scheduler', 'Refresh periòdic'],
+    ['section-users', 'Usuaris registrats'],
+    ['section-feedback', 'Comentaris'],
+    ['section-corrections', 'Correccions'],
+    ['section-terms', 'Equivalències de cerca'],
+    ['section-misses', 'Cerques sense resultat']
+  ];
+
+  function adminMenuHtml() {
+    return '<details class="bar-menu">' +
+      '<summary class="auth-btn">' + t('nav.admin') +
+      '<svg class="bar-menu-chevron" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+      'stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>' +
+      '</summary><div class="bar-menu-panel">' +
+      ADMIN_SECTIONS.map(function (section) {
+        return '<a href="admin.html' + (section[0] ? '#' + section[0] : '') + '">' + section[1] + '</a>';
+      }).join('') +
+      '</div></details>';
   }
 
   function showGuestButtons(widget) {

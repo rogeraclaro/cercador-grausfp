@@ -12,7 +12,7 @@
     href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=DM+Serif+Display:ital@0;1&family=Geist+Mono:wght@400;500&display=swap"
     rel="stylesheet">
 
-  <link rel="stylesheet" href="site.css?v=6">
+  <link rel="stylesheet" href="site.css?v=7">
   <style>
     *,
     *::before,
@@ -247,14 +247,16 @@
 <body>
 
   <header class="topbar">
-    <div class="topbar-inner" style="justify-content: space-between;">
+    <div class="topbar-inner">
       <a class="topbar-logo" href="index.html">GrausFP — Administració</a>
-      <span id="admin-identity" style="color:#ccc;font-size:13px;"></span>
+      <nav class="topbar-nav" id="topbar-nav" aria-label="Navegació principal"></nav>
+      <span id="admin-identity" style="color:#ccc;font-size:13px;margin-right:12px;"></span>
       <button id="btn-logout"
         style="background:transparent;border:1px solid #555;color:#ccc;padding:6px 14px;margin-top:0;font-size:13px;"
         onclick="adminLogout()">Sortir</button>
     </div>
   </header>
+  <script src="topbar.js?v=1"></script>
 
   <main class="container">
     <h1>Administració</h1>

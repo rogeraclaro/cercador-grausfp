@@ -20,8 +20,8 @@
   <link
     href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=DM+Serif+Display:ital@0;1&family=Geist+Mono:wght@400;500&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="site.css?v=6">
-  <link rel="stylesheet" href="tour.css?v=1">
+  <link rel="stylesheet" href="site.css?v=7">
+  <link rel="stylesheet" href="tour.css?v=2">
   <style>
     /* ── Hero ── */
     .hero { padding-top: clamp(40px, 6vw, 88px); padding-bottom: clamp(56px, 8vw, 112px); }
@@ -169,7 +169,7 @@
       .demo-steps li, .demo-res li, .src-card.swap { animation: none; }
     }
   </style>
-  <script src="i18n.js?v=20261217"></script>
+  <script src="i18n.js?v=20261218"></script>
   <script defer src="https://analytics.masellas.info/script.js" data-exclude-search="true" data-exclude-hash="true" data-website-id="ddb6c664-550b-4e2d-848f-796a676e4036"></script>
   <!-- Pla 111. La versió ?lang=es la serveix backend/og_page.py, que hi canvia el canonical. -->
   <link rel="canonical" href="https://grausfp.es/com-funciona.html">
@@ -183,14 +183,12 @@
   <header class="topbar">
     <div class="topbar-inner">
       <a href="index.html" class="topbar-logo">GrausFP</a>
-      <span class="topbar-spacer"></span>
+      <nav class="topbar-nav" id="topbar-nav" aria-label="Navegació principal" data-i18n-aria="nav.main"></nav>
       <a class="auth-btn auth-btn--primary" href="index.html" data-i18n="com.open">Obre el cercador</a>
-      <div class="lang-selector" aria-label="Language selector">
-        <button class="lang-btn" data-lang="ca" onclick="setLang('ca')">CA</button>
-        <button class="lang-btn" data-lang="es" onclick="setLang('es')">ES</button>
-      </div>
+      <div class="lang-menu" id="lang-menu"></div>
     </div>
   </header>
+  <script src="topbar.js?v=1"></script>
 
   <main>
     <div class="sheet hero">

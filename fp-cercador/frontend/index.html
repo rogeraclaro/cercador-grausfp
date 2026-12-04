@@ -24,7 +24,7 @@
     href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Serif+Display:ital@0;1&family=Geist+Mono:wght@400&display=swap"
     rel="stylesheet">
 
-  <link rel="stylesheet" href="site.css?v=6">
+  <link rel="stylesheet" href="site.css?v=7">
   <style>
     *,
     *::before,
@@ -2541,8 +2541,8 @@
     }
   </style>
 
-  <script src="i18n.js?v=20261217"></script>
-  <script src="auth.js?v=20261117b"></script>
+  <script src="i18n.js?v=20261218"></script>
+  <script src="auth.js?v=20261204"></script>
   <script src="held.js?v=1"></script>
   <script src="retirats.js?v=1"></script>
   <script src="ics.js?v=1"></script>
@@ -4753,16 +4753,12 @@
     <div class="topbar">
       <div class="topbar-inner">
         <a class="topbar-logo" href="index.html">GrausFP</a>
-        <a class="auth-btn topbar-centres" href="https://centres.grausfp.es/" :href="centresAppHref(getLang())"
-          target="_blank" rel="noopener" data-i18n="nav.centres">Centres</a>
-        <a class="auth-btn topbar-gap" href="que-em-falta.html" data-i18n="nav.gap">Què em falta?</a>
+        <nav class="topbar-nav" id="topbar-nav" aria-label="Navegació principal" data-i18n-aria="nav.main"></nav>
         <div id="auth-widget"></div>
-        <div class="lang-selector" aria-label="Language selector">
-          <button class="lang-btn" data-lang="ca" onclick="setLang('ca')">CA</button>
-          <button class="lang-btn" data-lang="es" onclick="setLang('es')">ES</button>
-        </div>
+        <div class="lang-menu" id="lang-menu"></div>
       </div>
     </div>
+    <script src="topbar.js?v=1"></script>
 
     <main id="main">
 
@@ -4811,7 +4807,7 @@
               </div>
             </template>
           </dl>
-          <p class="g-foot"><span x-text="t('start.graus.foot')"></span> <a href="per-que-grausfp.html" x-text="t('start.graus.more')"></a></p>
+          <p class="g-foot"><span x-text="t('start.graus.foot')"></span> <a href="per-que-grausfp.html" x-text="t('start.graus.more')"></a> · <a href="com-funciona.html" x-text="t('start.com')"></a></p>
           <!-- Pla 097: la mateixa targeta explica també les especialitats del SEPE -->
           <p class="g-foot"><span x-text="t('start.graus.sepe')"></span> <a href="per-que-grausfp.html#sepe" x-text="t('start.graus.sepe.more')"></a></p>
         </div>
@@ -5374,6 +5370,7 @@
                     <span class="row-held" @click.stop @keydown.stop>
                       <button type="button" class="fb-report-link" @click="reportRow(row)"
                         x-text="t('index.report')"></button>
+                      · <a class="fb-report-link" href="fonts.html" x-text="t('footer.fonts')"></a>
                     </span>
                   </template>
                 </td>

@@ -352,13 +352,15 @@ def test_ref_amb_titlla_i_enllacos_absoluts(client):
     assert '<base href="/">' in body  # footer.js i auth.js fan servir enllaços relatius
 
 
-def test_topbar_enllaca_al_cercador_de_centres(client):
+def test_topbar_es_la_compartida(client):
     body = _page(client, 'UF0620~IEX')
-    assert ('<a class="auth-btn topbar-centres" href="https://centres.grausfp.es/" '
-            'data-lang-href="https://centres.grausfp.es/" target="_blank" rel="noopener" '
-            'data-i18n="nav.centres">') in body
-    assert '/site.css?v=6"' in body
-    assert '/i18n.js?v=20261217"' in body
+    # topbar.js draws the links (Centres included) and the language menu into these placeholders
+    assert '<nav class="topbar-nav" id="topbar-nav"' in body
+    assert '<div class="lang-menu" id="lang-menu"></div>' in body
+    assert '<script src="/topbar.js?v=1"></script>' in body
+    assert 'lang-selector' not in body
+    assert '/site.css?v=7"' in body
+    assert '/i18n.js?v=20261218"' in body
 
 
 CENTRES_SEARCH = 'centres.grausfp.es/es/search'

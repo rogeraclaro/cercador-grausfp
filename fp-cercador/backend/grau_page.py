@@ -18,9 +18,10 @@ import json
 from urllib.parse import quote
 
 # Versions dels recursos compartits: les mateixes que a les subpàgines (fonts.html).
-I18N_VERSION = '20261217'
-SITE_CSS_VERSION = '6'
+I18N_VERSION = '20261218'
+SITE_CSS_VERSION = '7'
 FOOTER_VERSION = '4'
+TOPBAR_VERSION = '1'
 FEEDBACK_VERSION = '8'
 
 # Sister site with the accredited-centres search (same host as the topbar link).
@@ -277,15 +278,12 @@ def _shell(*, title: str, description: str, canonical: str | None, body: str,
   <header class="topbar">
     <div class="topbar-inner">
       <a href="/index.html" class="topbar-logo">GrausFP</a>
-      <a class="auth-btn topbar-centres" href="https://centres.grausfp.es/" data-lang-href="https://centres.grausfp.es/" target="_blank" rel="noopener" data-i18n="nav.centres">Centros</a>
-      <a class="auth-btn topbar-gap" href="/que-em-falta.html" data-i18n="nav.gap">¿Qué me falta?</a>
+      <nav class="topbar-nav" id="topbar-nav" aria-label="Navegación principal" data-i18n-aria="nav.main"></nav>
       <div id="auth-widget"></div>
-      <div class="lang-selector" aria-label="Language selector">
-        <button class="lang-btn" data-lang="ca" onclick="setLang('ca')">CA</button>
-        <button class="lang-btn" data-lang="es" onclick="setLang('es')">ES</button>
-      </div>
+      <div class="lang-menu" id="lang-menu"></div>
     </div>
   </header>
+  <script src="/topbar.js?v={TOPBAR_VERSION}"></script>
 
 {body}
 
@@ -509,7 +507,8 @@ def render_grau(rec: dict, ctx: dict, site_url: str) -> str:
              'y ábrela desde el buscador.</p></section>')
     fecha = _fmt_date(ctx.get('lastmod'))
     body += ('\n    <p class="src">Datos oficiales del Ministerio de Educación, Formación Profesional y '
-             'Deportes (todofp.es)' + (f'. Catálogo actualizado el {fecha}.' if fecha else '.') + '</p>')
+             'Deportes (todofp.es)' + (f'. Catálogo actualizado el {fecha}.' if fecha else '.')
+             + ' <a href="/fonts.html">Fuentes de los datos</a>.</p>')
     body += '\n  </main>'
 
     ld = {'@context': 'https://schema.org', '@type': 'Course', 'name': den,
