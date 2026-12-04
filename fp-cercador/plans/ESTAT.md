@@ -78,7 +78,8 @@ La primera vegada, `--discover` triga ~20 min; després va de la memòria cau.
    totes les pàgines (`topbar.js` compartit), menú a mòbil, idioma i seccions de l'admin en desplegables, i
    enllaços en context a Historial, Fonts i Com funciona. **Escrit el 2026-12-04:
    `plans/112-navegacio-barra-superior.md`. Executat i desplegat el 2026-12-04** (prod `feaec3b`, amb l'amplada
-   de les pàgines de text; servei reiniciat). Pendent a part: `/grau/…` enllaça `/favicon.svg`, que no existeix (404).
+   de les pàgines de text; servei reiniciat). `favicon.svg` (esborrat per error a `040dd3e`, 14-11) restaurat i desplegat el
+   2026-12-04 (`0ee7ab1`).
 12. Pla 113 — Cercar per codis antics: equivalències oficials dels certificats derogats (cas: `SSCE0110` →
    `SSC_C_017_5B`, RD 86/2026, DA 4a). **Escrit el 2026-12-04: `plans/113-codis-antics-equivalencies.md`.
    Pendent d'executar**; el pas 0 s'atura amb un informe.
