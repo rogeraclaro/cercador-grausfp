@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Plan 114: nginx serves this page (status 503) when the backend does not answer or during
+       manual maintenance. Self-contained on purpose: no site.css, i18n.js or any other request. -->
+  <meta http-equiv="refresh" content="10">
+  <meta name="robots" content="noindex">
+  <title>GrausFP — Actualització en curs</title>
+  <style>
+    html, body { margin: 0; height: 100%; }
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #fdf8f2;
+      color: #1c1410;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.6;
+    }
+    main { max-width: 520px; padding: 32px 24px; }
+    .logo { font-family: Georgia, "Times New Roman", serif; font-size: 28px; margin: 0 0 32px; }
+    h1 { font-family: Georgia, "Times New Roman", serif; font-size: 26px; font-weight: 400; margin: 0 0 8px; }
+    p { margin: 0 0 24px; color: #3a2c24; }
+    hr { border: 0; border-top: 1px solid #e8ddd4; margin: 0 0 24px; }
+    .small { font-size: 13px; color: #755f51; margin: 0; }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="logo">GrausFP</p>
+    <h1>Estem fent una actualització</h1>
+    <p>Torna-ho a provar en uns segons. La pàgina es tornarà a carregar sola.</p>
+    <hr>
+    <h1 lang="es">Estamos haciendo una actualización</h1>
+    <p lang="es">Vuelve a intentarlo en unos segundos. La página se volverá a cargar sola.</p>
+    <p class="small">grausfp.es</p>
+  </main>
+</body>
+</html>

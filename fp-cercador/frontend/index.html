@@ -2894,8 +2894,15 @@
         async loadCatalog(pendingRequest) {
           this.state = 'loading';
           try {
-            const res = await (pendingRequest || fetch(API_BASE + '/api/ofertes'));
-            if (!res.ok) { this.state = 'error'; return; }
+            // Pla 114: during a deploy or an outage nginx answers 502/503/504 (or the request fails);
+            // retry after 2, 4 and 8 s before showing the error.
+            let res = await (pendingRequest || fetch(API_BASE + '/api/ofertes')).catch(() => null);
+            for (const wait of [2000, 4000, 8000]) {
+              if (res && ![502, 503, 504].includes(res.status)) break;
+              await new Promise(resolve => setTimeout(resolve, wait));
+              res = await fetch(API_BASE + '/api/ofertes').catch(() => null);
+            }
+            if (!res || !res.ok) { this.state = 'error'; return; }
             const data = await res.json();
             const FAMILIA_ALIASES = {
               'Artesan\u00eda': 'Artes y Artesan\u00edas',
