@@ -217,7 +217,8 @@ Recarregar nginx: `nginx -t && systemctl reload nginx`.
 
 ```bash
 systemctl status fp-cercador    # Estat
-systemctl restart fp-cercador   # Reiniciar (p.ex. despres d'actualitzar el codi)
+systemctl reload fp-cercador    # Desplegar codi nou sense tall (pla 114)
+systemctl restart fp-cercador   # Només si canvia la unitat systemd o el .env (talla ~5 s)
 journalctl -u fp-cercador -f    # Logs en temps real
 tail -f /var/log/fp-cercador/error.log
 ```
@@ -230,8 +231,23 @@ git pull
 source venv/bin/activate
 pip install -r fp-cercador/backend/requirements.txt
 deactivate
-systemctl restart fp-cercador
+curl -s localhost:8033/api/refresh-status   # "status":"idle", si no, esperar
+systemctl reload fp-cercador
 ```
+
+### Reload sense tall (pla 114)
+
+`systemctl reload fp-cercador` envia SIGHUP a gunicorn: arrenca un worker nou amb el codi nou i atura
+el vell amb elegància (fins a 30 s, `--graceful-timeout`). El socket no es tanca i nginx no dona cap 502.
+
+`restart` només cal quan canvia `fp-cercador.service` (després de `systemctl daemon-reload`) o el `.env`.
+
+Durant el reload conviuen dos workers fins a 30 s, cadascun amb el seu planificador. **No fer reload ni
+restart:**
+
+- durant un refresc (`/api/refresh-status` ha de dir `idle`);
+- diumenge de 11:09 a 11:12 (refresc setmanal; podria enviar dues vegades novetats i alertes);
+- el dia 1 de 03:59 a 04:02 (índex d'ocupacions) i cada dia de 04:29 a 04:32 (purga de sessions).
 
 ---
 

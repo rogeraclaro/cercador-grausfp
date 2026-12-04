@@ -13,9 +13,13 @@ ExecStart=/home/masellas-grausfp/htdocs/grausfp.masellas.info/venv/bin/gunicorn 
     --threads 4 \
     --bind 127.0.0.1:8033 \
     --timeout 120 \
+    --graceful-timeout 30 \
     --access-logfile /var/log/fp-cercador/access.log \
     --error-logfile /var/log/fp-cercador/error.log \
     app:app
+# Plan 114: `systemctl reload` = SIGHUP. Gunicorn boots a new worker with the new code before
+# stopping the old one, so the socket never closes and nginx never sees a 502.
+ExecReload=/bin/kill -HUP $MAINPID
 Restart=on-failure
 RestartSec=5
 
