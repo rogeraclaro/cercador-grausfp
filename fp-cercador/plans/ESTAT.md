@@ -79,6 +79,9 @@ La primera vegada, `--discover` triga ~20 min; després va de la memòria cau.
    enllaços en context a Historial, Fonts i Com funciona. **Escrit el 2026-12-04:
    `plans/112-navegacio-barra-superior.md`. Executat el 2026-12-04 (`ec62c10`), pendent de desplegar** (només
    frontend + `grau_page.py`: cal reiniciar el servei per les pàgines `/grau`).
+12. Pla 113 — Cercar per codis antics: equivalències oficials dels certificats derogats (cas: `SSCE0110` →
+   `SSC_C_017_5B`, RD 86/2026, DA 4a). **Escrit el 2026-12-04: `plans/113-codis-antics-equivalencies.md`.
+   Pendent d'executar**; el pas 0 s'atura amb un informe.
 
 ### Correspondència certificats ↔ cicles i error a `bc_loe.json` (plans 090–094, escrits el 2026-11-17)
 - Origen: dos correus d'un usuari (docent d'FPO) que demanava enllaçar els MF dels certificats amb els
