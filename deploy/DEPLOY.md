@@ -249,6 +249,33 @@ restart:**
 - diumenge de 11:09 a 11:12 (refresc setmanal; podria enviar dues vegades novetats i alertes);
 - el dia 1 de 03:59 a 04:02 (índex d'ocupacions) i cada dia de 04:29 a 04:32 (purga de sessions).
 
+### Pàgina de manteniment i mode manteniment (pla 114)
+
+- **Automàtica:** si el backend no respon, nginx serveix `frontend/manteniment.html` (503) a les pàgines
+  que passen pel backend (`/grau/…`, `/especialitat/…`, `?lang=es`…) i `{"error":"maintenance"}` (503) a
+  `/api/*`. `/health` continua retornant l'error real (Uptime Kuma). El cercador reintenta la càrrega del
+  catàleg 3 cops (2, 4 i 8 s) abans de mostrar l'error.
+- **Manual**, per a canvis llargs: tothom veu la pàgina de manteniment menys qui té la galeta
+  `grausfp_bypass` amb el secret (el secret és només al vhost de CloudPanel i al gestor de contrasenyes
+  del propietari; mai al repo). Let's Encrypt (`/.well-known/`) i `/health` no queden bloquejats.
+
+Canvi urgent en hora punta:
+
+```bash
+cd /home/masellas-grausfp/htdocs/grausfp.masellas.info
+curl -s localhost:8033/api/refresh-status   # "status":"idle"
+sh deploy/manteniment-on.sh                 # només si el canvi és llarg
+git pull --ff-only
+systemctl reload fp-cercador                # o restart si cal
+# comprovar amb la galeta de pas
+sh deploy/manteniment-off.sh
+```
+
+Els blocs són al vhost (editor de CloudPanel): `error_page 502 503 504 =503 @maintenance` i el bloc
+`set $grausfp_maint …` després de `index index.html;`, i `error_page … = @health_down` a `location /health`.
+Còpia anterior: `/root/grausfp.masellas.info.conf.bak-20261205-pre114`. **Desfer:** treure els blocs a
+CloudPanel (o restaurar la còpia) i `nginx -t && systemctl reload nginx`.
+
 ---
 
 ## Sobre les cookies del buscador

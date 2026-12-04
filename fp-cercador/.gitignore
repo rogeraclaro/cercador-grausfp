@@ -35,3 +35,6 @@ backend/data/
 .playwright-mcp/
 .planning/
 .superpowers/
+
+# Plan 114: manual maintenance flag, created and removed on the VPS only (never committed)
+frontend/manteniment.on
