@@ -9,7 +9,8 @@ import og_page
 FRONTEND = os.path.join(os.path.dirname(__file__), '..', '..', 'frontend')
 SITE = 'https://grausfp.es'
 PRIVATE = {'login', 'register', 'forgot-password', 'reset-password', 'alertes', 'seguiment', 'perfil', 'admin',
-           'ocupacions', 'compara', 'llista', 'llistes'}
+           'ocupacions', 'compara', 'llista', 'llistes',
+           'manteniment'}  # plan 114: nginx serves it with 503 when the backend is down; never indexed
 CA_ONLY = {'avis-legal', 'politica-privacitat'}
 # Content depends on the query string (?ref=): no canonical, so itineraries are not collapsed into one URL.
 NO_CANONICAL = {'itinerari'}
