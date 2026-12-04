@@ -84,8 +84,11 @@ La primera vegada, `--discover` triga ~20 min; després va de la memòria cau.
    `SSC_C_017_5B`, RD 86/2026, DA 4a). **Escrit el 2026-12-04: `plans/113-codis-antics-equivalencies.md`.
    Pendent d'executar**; el pas 0 s'atura amb un informe.
 13. Pla 114 — Reinici sense tall (`systemctl reload`), pàgina de manteniment automàtica per als 502/503/504 i
-   mode manteniment manual (`manteniment.on`). **Escrit el 2026-12-04: `plans/114-reinici-sense-tall-i-manteniment.md`.
-   Pendent d'executar**; toca systemd i el vhost (còpia i desfer a cada capa).
+   mode manteniment manual (`manteniment.on`). **Executat i desplegat el 2026-12-05.** Capa 1: 0 errors 502 en
+   73 peticions durant un `reload`. Capes 2 i 3 verificades a producció (servei aturat 8 s; manteniment amb galeta i
+   sense). Còpies: `/root/fp-cercador.service.bak-20261205-pre114`, `/root/grausfp.masellas.info.conf.bak-20261205-pre114`.
+   La plantilla de CloudPanel s'ha posat al dia (li faltaven `/especialitat/` i `que-em-falta|com-funciona`).
+   Procediment: `deploy/DEPLOY.md`.
 
 ### Correspondència certificats ↔ cicles i error a `bc_loe.json` (plans 090–094, escrits el 2026-11-17)
 - Origen: dos correus d'un usuari (docent d'FPO) que demanava enllaçar els MF dels certificats amb els
