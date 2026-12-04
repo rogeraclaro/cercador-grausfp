@@ -77,7 +77,8 @@ La primera vegada, `--discover` triga ~20 min; després va de la memòria cau.
 11. Pla 112 — Navegació a la barra superior: «Com funciona», «Observatori» i «Per què GrausFP?» a la barra de
    totes les pàgines (`topbar.js` compartit), menú a mòbil, idioma i seccions de l'admin en desplegables, i
    enllaços en context a Historial, Fonts i Com funciona. **Escrit el 2026-12-04:
-   `plans/112-navegacio-barra-superior.md`. Pendent d'executar** (sessió nova).
+   `plans/112-navegacio-barra-superior.md`. Executat el 2026-12-04 (`ec62c10`), pendent de desplegar** (només
+   frontend + `grau_page.py`: cal reiniciar el servei per les pàgines `/grau`).
 
 ### Correspondència certificats ↔ cicles i error a `bc_loe.json` (plans 090–094, escrits el 2026-11-17)
 - Origen: dos correus d'un usuari (docent d'FPO) que demanava enllaçar els MF dels certificats amb els
