@@ -510,8 +510,9 @@
 
     .uc-match {
       display: block;
-      margin-top: 2px;
+      margin-top: 8px;
       font-size: var(--fs-small);
+      line-height: 1.55;
       color: var(--warm);
     }
 
@@ -1487,9 +1488,16 @@
     /* «Ja el tinc» (Pla 083): mateix aspecte que el botó de compartir */
     .row-held {
       display: inline-flex;
+      flex-wrap: wrap;
       align-items: baseline;
       gap: 6px;
       margin-left: 6px;
+    }
+
+    /* «Hi ha un error en aquesta fitxa? · Fonts de dades»: each link stays whole, left-aligned. */
+    .row-held .fb-report-link {
+      white-space: nowrap;
+      text-align: left;
     }
 
     .row-held-btn[aria-pressed="true"] {
@@ -5330,12 +5338,6 @@
                   </button>
                   <span x-text="row.denominacion"></span>
                   <span x-show="row.plan_antiguo" class="badge-old" x-text="t('index.badge.old')"></span>
-                  <span class="uc-match" x-show="ucNote(row)" x-text="ucNote(row)"></span>
-                  <template x-if="equivNote(row)">
-                    <span class="uc-match"><span x-text="equivNote(row).lead"></span>
-                      <a :href="equivNote(row).url" target="_blank" rel="noopener" @click.stop
-                        x-text="equivNote(row).norma"></a><span x-text="equivNote(row).tail"></span></span>
-                  </template>
                   <template
                     x-if="searchMode === 'ocupacio' && ocupMatchByRec[row.id] && ocupMatchByRec[row.id].length > 0">
                     <div class="ocup-tags" style="margin-top:4px;">
@@ -5428,6 +5430,13 @@
                         x-text="t('index.report')"></button>
                       · <a class="fb-report-link" href="fonts.html" x-text="t('footer.fonts')"></a>
                     </span>
+                  </template>
+                  <!-- Why the row matched (UC code, plan 106; repealed certificate, plan 113): below the actions. -->
+                  <span class="uc-match" x-show="ucNote(row)" x-text="ucNote(row)"></span>
+                  <template x-if="equivNote(row)">
+                    <span class="uc-match"><span x-text="equivNote(row).lead"></span>
+                      <a :href="equivNote(row).url" target="_blank" rel="noopener" @click.stop
+                        x-text="equivNote(row).norma"></a><span x-text="equivNote(row).tail"></span></span>
                   </template>
                 </td>
                 <td class="col-codi" :class="{ 'cell-empty': row.codigo == null }" x-text="row.codigo ?? '—'"></td>
