@@ -82,13 +82,19 @@ La primera vegada, `--discover` triga ~20 min; després va de la memòria cau.
    2026-12-04 (`0ee7ab1`).
 12. Pla 113 — Cercar per codis antics: equivalències oficials dels certificats derogats (cas: `SSCE0110` →
    `SSC_C_017_5B`, RD 86/2026, DA 4a). **Escrit el 2026-12-04: `plans/113-codis-antics-equivalencies.md`.
-   Pendent d'executar**; el pas 0 s'atura amb un informe.
+   Executat i desplegat el 2026-12-05** (prod `759ecc4`; `c_equivalencies.json` generat al VPS: 11 equivalències,
+   cap sense resoldre). Informe del pas 0: `plans/outputs/equivalencies-certificats-2026-12-05.md`.
 13. Pla 114 — Reinici sense tall (`systemctl reload`), pàgina de manteniment automàtica per als 502/503/504 i
    mode manteniment manual (`manteniment.on`). **Executat i desplegat el 2026-12-05.** Capa 1: 0 errors 502 en
    73 peticions durant un `reload`. Capes 2 i 3 verificades a producció (servei aturat 8 s; manteniment amb galeta i
    sense). Còpies: `/root/fp-cercador.service.bak-20261205-pre114`, `/root/grausfp.masellas.info.conf.bak-20261205-pre114`.
    La plantilla de CloudPanel s'ha posat al dia (li faltaven `/especialitat/` i `que-em-falta|com-funciona`).
    Procediment: `deploy/DEPLOY.md`.
+14. Pla 115 — Equivalències automàtiques per a cada baixa de C: cerca del decret als sumaris del BOE amb un filtre
+   més ample i avís a l'admin si no es troba. **Escrit el 2026-12-05: `plans/115-equivalencies-automatiques-baixes.md`.
+   Pendent d'executar**; el pas 0 s'atura amb un informe.
+15. Test que falla des d'abans del pla 113: `test_sepe_programa::test_script_represa_salta_les_ja_baixades`
+   (sembla que depèn de la data). Pendent de mirar.
 
 ### Correspondència certificats ↔ cicles i error a `bc_loe.json` (plans 090–094, escrits el 2026-11-17)
 - Origen: dos correus d'un usuari (docent d'FPO) que demanava enllaçar els MF dels certificats amb els
