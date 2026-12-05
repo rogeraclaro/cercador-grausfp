@@ -1,0 +1,32 @@
+{
+ "data": {
+  "sumario": {
+   "diario": [
+    {
+     "seccion": [
+      {
+       "departamento": [
+        {
+         "epigrafe": [
+          {
+           "item": [
+            {
+             "identificador": "BOE-A-2024-3542",
+             "titulo": "Orden CLT/160/2024, de 22 de febrero, por la que se nombra Directora del Gabinete del Secretario de Estado de Cultura a doña María Ángeles Albert de León."
+            },
+            {
+             "identificador": "BOE-B-2024-6418",
+             "titulo": "Anuncio de formalización de contratos de: Dirección de Gestión Económica de la Jefatura de Apoyo Logístico de la Armada. Objeto: Suministro de 1920 elementos 100 PGRC para las baterías de torpedos de combate F-17 de los submarinos S-70."
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

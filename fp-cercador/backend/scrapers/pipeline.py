@@ -212,28 +212,35 @@ def _soc_history_append(data_dir: str, entry: dict) -> None:
         logger.warning("pipeline: no s'ha pogut escriure soc_refresh_history.json: %s", exc)
 
 
-def _notify_admin_soc_failure(data_dir: str, exc: Exception, *, source: str = 'SOC',
-                              stamp_name: str = 'last_soc_alert.json') -> None:
-    """Avisa l'admin per email que el snapshot FPO ha fallat (rate-limit 24 h per font)."""
+def notify_admin(data_dir: str, subject: str, body: str, *, stamp_name: str,
+                 interval: float = _SOC_ALERT_INTERVAL) -> None:
+    """Correu a l'admin, com a molt un cada `interval` segons per segell (fitxer `stamp_name`)."""
     stamp_path = os.path.join(data_dir, stamp_name)
     last = _read_json_or(stamp_path, {}) or {}
-    if time.time() - float(last.get('ts', 0)) < _SOC_ALERT_INTERVAL:
+    if time.time() - float(last.get('ts', 0)) < interval:
         return
     try:
         import email_service
         to = os.environ.get('ADMIN_ALERT_EMAIL') or os.environ.get('EMAIL_FROM', 'noreply@grausfp.es')
-        email_service.send_email(
-            to,
-            f'Snapshot FPO ({source}) ha fallat',
-            f"El snapshot de cursos FPO ({source}) ha fallat.\n\n{exc!r}\n\n"
-            f"Hora (UTC): {time.strftime('%Y-%m-%d %H:%M:%S', time.gmtime())}",
-        )
+        email_service.send_email(to, subject, body)
     except Exception as send_exc:  # no bloquejar el pipeline si l'email falla
-        logger.warning("pipeline: no s'ha pogut avisar l'admin del fallo FPO: %s", send_exc)
+        logger.warning("pipeline: no s'ha pogut avisar l'admin (%s): %s", subject, send_exc)
     try:
         _write_atomic({'ts': time.time()}, stamp_path)
     except OSError:
         pass
+
+
+def _notify_admin_soc_failure(data_dir: str, exc: Exception, *, source: str = 'SOC',
+                              stamp_name: str = 'last_soc_alert.json') -> None:
+    """Avisa l'admin per email que el snapshot FPO ha fallat (rate-limit 24 h per font)."""
+    notify_admin(
+        data_dir,
+        f'Snapshot FPO ({source}) ha fallat',
+        f"El snapshot de cursos FPO ({source}) ha fallat.\n\n{exc!r}\n\n"
+        f"Hora (UTC): {time.strftime('%Y-%m-%d %H:%M:%S', time.gmtime())}",
+        stamp_name=stamp_name,
+    )
 
 
 def refresh_ext_cursos(data_dir: str) -> dict:
@@ -688,6 +695,19 @@ def run(on_progress=None) -> dict:
     except Exception as exc:
         logger.warning("pipeline: refresh_ext_cursos ha fallat (no fatal): %s", exc)
     notify_fpo_new_courses(os.path.dirname(DATA_PATH), _fpo_before)
+
+    # --- Pla 115: equivalències oficials de les baixes de C noves (BOE; no fatal) ---
+    # Al final: el catàleg ja és escrit. La primera cerca pot trigar ~20 min; després, memòria cau.
+    _report('Equivalències de les baixes (BOE)')
+    try:
+        import baixes_equivalencia
+        equiv_warning = baixes_equivalencia.after_refresh(all_records, os.path.dirname(DATA_PATH),
+                                                          date.today())
+        if equiv_warning:
+            warnings.append(equiv_warning)
+    except Exception as exc:
+        logger.warning("pipeline: equivalències de les baixes (no fatal): %s", exc)
+        warnings.append(f"Equivalències de les baixes: {exc}")
 
     families = sorted({r['familia'] for r in all_records if r['familia'] != 'Desconeguda'})
     denominacions = sorted({r['denominacion'] for r in all_records if r.get('denominacion')})

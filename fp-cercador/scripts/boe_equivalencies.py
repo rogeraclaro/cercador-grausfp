@@ -13,12 +13,15 @@ plans/outputs/equivalencies-certificats-2026-12-05.md):
 Other "equivalente" clauses (authorised centres, access, teaching) are not read.
 
 The decrees come from the BOE XML cache that boe_ocupaciones.py fills (backend/data/boe_xml/), plus
-EXTRA_DECREES: decrees with equivalences that do not establish a Grado C of the new plan, so the
-occupations reader never downloads them.
+the decrees listed in decrets_equivalencies.json (plan 115): decrees with equivalences that do not
+establish a Grado C of the new plan, so the occupations reader never downloads them. find_decrees_for()
+adds to that list the decree of a retired certificate, searched in the BOE summaries.
 
-Everything here is pure except build() (reads the cache, may download EXTRA_DECREES) and write().
+Everything here is pure except build() (reads the cache, may download the listed decrees),
+find_decrees_for() (BOE summaries and XML, cached), load_decrees() and the writers.
 Used by generate_ocupaciones.py. Standalone: python3 scripts/boe_equivalencies.py [--dry-run]
 """
+import datetime
 import glob
 import html
 import json
@@ -36,9 +39,21 @@ logger = logging.getLogger(__name__)
 
 OUT_PATH = os.path.join(_REPO_ROOT, 'backend', 'data', 'c_equivalencies.json')
 DATA_PATH = os.path.join(_REPO_ROOT, 'backend', 'data', 'ofertes.json')
-# RD 143/2024 establishes a specialisation course (Grado E) and, in a final provision, adds the
-# equivalence table of FMEC0110/FMEC0210 to RD 569/2023.
-EXTRA_DECREES = ('BOE-A-2024-3537',)
+# Plan 115: {boe_id: {"codis": [...], "trobat": "AAAA-MM-DD"}}, not versioned (backend/data/).
+DECREES_PATH = os.path.join(_REPO_ROOT, 'backend', 'data', 'decrets_equivalencies.json')
+# First entry, migrated from the old EXTRA_DECREES constant: RD 143/2024 establishes a specialisation
+# course (Grado E) and, in a final provision, adds the equivalence table of FMEC0110/FMEC0210 to
+# RD 569/2023. Its title never passes the occupations reader's filter.
+SEED_DECREES = {'BOE-A-2024-3537': {'codis': ['FMEC0110', 'FMEC0210'], 'trobat': '2026-12-05'}}
+# Search cache (summaries with the broad filter + candidate decrees), apart from boe_xml/ so that
+# build() reads only decrees that are known to carry equivalences.
+SEARCH_CACHE_DIR = os.path.join(_REPO_ROOT, 'backend', 'data', 'boe_cerca')
+# Royal decrees and orders on vocational training (plan 115 step 0 report: finds the 10 known
+# decrees, RD 143/2024 included; ~120 titles a year). Anchored, so notices and extracts that merely
+# cite an "Orden" stay out.
+SEARCH_TITLE_RE = re.compile(r'^(Real Decreto|Orden)\b.*(certificado|profesionalidad|Formación Profesional|'
+                             r'curso de especialización|título de Técnico)')
+SEARCH_CACHE_PREFIX = 'sumario-fp'
 
 _EQUIV_RE = re.compile(r'se considera equivalente', re.I)
 _OLD_CODE_RE = re.compile(r'\b[A-Z]{4}\d{4}(?:_\d)?\b')
@@ -157,11 +172,67 @@ def equivalences_in(xml: str, boe_id: str) -> list[dict]:
     return out
 
 
+def _write_json_atomic(data, path: str) -> None:
+    tmp_path = path + '.tmp'
+    with open(tmp_path, 'w', encoding='utf-8') as f:
+        json.dump(data, f, ensure_ascii=False, indent=1)
+    os.replace(tmp_path, path)
+
+
+def load_decrees(path: str = DECREES_PATH) -> dict:
+    """The listed decrees. A missing file is created with SEED_DECREES (migration of EXTRA_DECREES)."""
+    if not os.path.exists(path):
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        _write_json_atomic(SEED_DECREES, path)
+        return dict(SEED_DECREES)
+    with open(path, encoding='utf-8') as f:
+        return json.load(f)
+
+
+def add_decrees(found: dict[str, str], today: str, path: str = DECREES_PATH) -> int:
+    """Adds {old_code: boe_id} to the list; returns the number of decrees that were not there."""
+    decrees = load_decrees(path)
+    n_new = 0
+    for code, boe_id in sorted(found.items()):
+        entry = decrees.get(boe_id)
+        if entry is None:
+            entry = decrees[boe_id] = {'codis': [], 'trobat': today}
+            n_new += 1
+        if code not in entry['codis']:
+            entry['codis'].append(code)
+    _write_json_atomic(decrees, path)
+    return n_new
+
+
+def find_decrees_for(codes, since: datetime.date, until: datetime.date,
+                     cache_dir: str = SEARCH_CACHE_DIR) -> dict[str, str]:
+    """{old_code: boe_id} of the decrees that declare an equivalence for one of `codes`, walking the
+    BOE summaries day by day from `since` to `until` (stops once all are found). Only the titles that
+    pass SEARCH_TITLE_RE are read, with equivalences_in. Summaries and decrees are cached in
+    `cache_dir`; the summary of `until` is not (the BOE of the day may not be out yet).
+    Network errors propagate: the caller decides whether they are fatal."""
+    pending, found = set(codes), {}
+    day = since
+    while day <= until and pending:
+        items = bo.audit.fetch_sumario(day, cache_dir if day < until else None,
+                                       title_re=SEARCH_TITLE_RE, cache_prefix=SEARCH_CACHE_PREFIX)
+        for item in items:
+            if not (item.get('id') or '').startswith('BOE-A-'):
+                continue
+            for e in equivalences_in(bo.fetch_xml(item['id'], cache_dir), item['id']):
+                if e['old_code'] in pending:
+                    found[e['old_code']] = item['id']
+            pending -= found.keys()
+        day += datetime.timedelta(days=1)
+    return found
+
+
 def build(cache_dir: str = bo.CACHE_DIR, catalog_refs: set | None = None,
-          extra: tuple = EXTRA_DECREES) -> tuple[list[dict], list[dict]]:
-    """(entries, unresolved) for every decree in the cache. An entry needs an old code or an old name
-    and a `ref` that is in the current catalogue; anything else goes to `unresolved`, never to the file."""
-    for boe_id in extra:
+          decrees_path: str | None = DECREES_PATH) -> tuple[list[dict], list[dict]]:
+    """(entries, unresolved) for every decree in the cache plus the listed ones (decrees_path; None:
+    only the cache). An entry needs an old code or an old name and a `ref` that is in the current
+    catalogue; anything else goes to `unresolved`, never to the file."""
+    for boe_id in (load_decrees(decrees_path) if decrees_path else {}):
         bo.fetch_xml(boe_id, cache_dir)
     entries, unresolved, seen = [], [], set()
     for path in sorted(glob.glob(os.path.join(cache_dir, '*.xml'))):
@@ -182,16 +253,15 @@ def write(entries: list[dict], out_path: str = OUT_PATH) -> None:
     """Replace the file only if plausible (plan 111 guard), atomically: the app reads it meanwhile."""
     from scrapers.plausibility import require_plausible
     require_plausible(out_path, len(entries), 'c_equivalencies.json')
-    tmp_path = out_path + '.tmp'
-    with open(tmp_path, 'w', encoding='utf-8') as f:
-        json.dump(entries, f, ensure_ascii=False, indent=1)
-    os.replace(tmp_path, out_path)
+    _write_json_atomic(entries, out_path)
 
 
-def build_and_write(records: list[dict], cache_dir: str = bo.CACHE_DIR, out_path: str = OUT_PATH) -> int:
-    """Used by generate_ocupaciones.py: returns the number of entries written."""
+def build_and_write(records: list[dict], cache_dir: str = bo.CACHE_DIR, out_path: str = OUT_PATH,
+                    decrees_path: str | None = DECREES_PATH) -> int:
+    """Used by generate_ocupaciones.py and the weekly refresh (plan 115): returns the number of
+    entries written."""
     refs = {r['ref'] for r in records if r.get('ref')} | {r['codigo'] for r in records if r.get('codigo')}
-    entries, unresolved = build(cache_dir, refs)
+    entries, unresolved = build(cache_dir, refs, decrees_path)
     for e in unresolved:
         logger.warning("Equivalència no resolta (%s %s): %s → %s", e['boe_id'], e['on'],
                        e['old_code'] or e['old_name'], e['ref'])

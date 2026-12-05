@@ -443,6 +443,19 @@
       <button id="misses-load-btn">Carregar cerques</button>
       <div id="misses-container" style="margin-top: 16px;"></div>
     </section>
+
+    <!-- ── Secció 9: Baixes sense equivalència (Pla 115) ── -->
+    <section class="section" id="section-baixes">
+      <h2>Baixes sense equivalència</h2>
+      <p style="color: var(--warm); font-size: 13px; margin-bottom: 12px;">
+        Graus C que han sortit del catàleg del ministeri i per als quals no s'ha trobat cap norma que en
+        digui l'equivalència. El refresc setmanal els busca als sumaris del BOE (24 mesos abans de la baixa).
+        Pot ser que no en tinguin: un certificat derogat sense substitut. Marcar-ne un com a revisat fa que
+        deixi d'avisar.
+      </p>
+      <button id="baixes-load-btn">Carregar baixes</button>
+      <div id="baixes-container" style="margin-top: 16px;"></div>
+    </section>
   </main>
 
   <script>
@@ -1301,6 +1314,59 @@
         missesLoadBtn.disabled = false;
       }
     });
+
+    // Baixes sense equivalència (Pla 115)
+    const baixesLoadBtn = document.getElementById('baixes-load-btn');
+    const baixesContainer = document.getElementById('baixes-container');
+
+    function renderBaixes(items) {
+      if (!items.length) {
+        baixesContainer.innerHTML = '<p style="color:var(--warm);font-size:13px;">Cap: totes les baixes de C tenen equivalència o ja s\'han revisat.</p>';
+        return;
+      }
+      const mono = "font-family:'Geist Mono',monospace;font-size:12px;white-space:nowrap;";
+      const rows = items.map(b => `
+        <tr>
+          <td style="${mono}">${escapeHtml(b.codi)}</td>
+          <td>${escapeHtml(b.denominacion || '')}<br><span style="color:var(--warm);font-size:12px;">Cap norma trobada</span></td>
+          <td style="${mono}">${escapeHtml(b.absent_des_de || '')}</td>
+          <td style="${mono}">${escapeHtml(b.cercat_des_de || '')}</td>
+          <td style="white-space:nowrap;">
+            <button class="baixa-rev-btn" data-codi="${escapeHtml(b.codi)}"
+              style="margin-top:0;padding:6px 12px;font-size:12px;">Marca com a revisada</button>
+          </td>
+        </tr>`).join('');
+      baixesContainer.innerHTML = `
+        <div class="table-wrap">
+          <table class="by-grado-table">
+            <thead><tr><th>Codi</th><th>Denominació</th><th>Absent des de</th><th>Cercat des de</th><th></th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>`;
+      baixesContainer.querySelectorAll('.baixa-rev-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          btn.disabled = true;
+          const r = await adminFetch('/api/admin/baixes-sense-equivalencia/' + encodeURIComponent(btn.dataset.codi) + '/revisada', { method: 'POST' });
+          if (!r.ok) { btn.disabled = false; showMsg(baixesContainer, errorText(r), 'error'); return; }
+          loadBaixes();
+        });
+      });
+    }
+
+    async function loadBaixes() {
+      baixesLoadBtn.disabled = true;
+      baixesContainer.innerHTML = '<span class="spinner"></span> Carregant…';
+      try {
+        const r = await adminFetch('/api/admin/baixes-sense-equivalencia');
+        if (!r.ok) { showMsg(baixesContainer, errorText(r), 'error'); return; }
+        renderBaixes(r.data);
+      } catch (e) {
+        showMsg(baixesContainer, 'Error de connexió.', 'error');
+      } finally {
+        baixesLoadBtn.disabled = false;
+      }
+    }
+    baixesLoadBtn.addEventListener('click', loadBaixes);
   </script>
   <footer class="site-footer" id="site-footer"></footer>
   <script src="footer.js?v=4"></script>

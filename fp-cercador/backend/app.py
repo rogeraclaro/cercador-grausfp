@@ -312,6 +312,7 @@ def _needs_auth_cors(path):
             or path.startswith("/api/feedback") or path.startswith("/api/admin/feedback")
             or path.startswith("/api/admin/title-overrides") or path.startswith("/api/admin/search-terms")
             or path.startswith("/api/admin/empty-searches")
+            or path.startswith("/api/admin/baixes-sense-equivalencia")   # Pla 115
             or path.startswith("/api/held") or path.startswith("/api/lists")
             or path.startswith("/api/sepe/entitats")    # Pla 099: l'admin hi envia la sessió
             or path.startswith("/api/sepe/entity-alerts")   # Pla 102
@@ -6047,6 +6048,28 @@ def admin_empty_searches_list():
     finally:
         conn.close()
     return jsonify([dict(r) for r in rows]), 200
+
+
+@app.route("/api/admin/baixes-sense-equivalencia", methods=["GET"])
+def admin_baixes_sense_equivalencia():
+    """Pla 115: Grau C retirats del catàleg sense cap equivalència oficial trobada ni revisats."""
+    if not _check_admin(request):
+        return jsonify({"error": "Unauthorized"}), 401
+    import baixes_equivalencia
+    return jsonify(baixes_equivalencia.list_pending(os.path.dirname(DATA_PATH))), 200
+
+
+@app.route("/api/admin/baixes-sense-equivalencia/<codi>/revisada", methods=["POST"])
+def admin_baixa_revisada(codi):
+    """Marca una baixa com a revisada: deixa d'avisar (cap norma no en diu l'equivalència)."""
+    if not _check_admin(request):
+        return jsonify({"error": "Unauthorized"}), 401
+    import baixes_equivalencia
+    data_dir = os.path.dirname(DATA_PATH)
+    if codi not in {p["codi"] for p in baixes_equivalencia.list_pending(data_dir)}:
+        return jsonify({"error": "Aquesta baixa no és a la llista."}), 404
+    baixes_equivalencia.mark_revisada(data_dir, codi, date.today().isoformat())
+    return "", 204
 
 
 # ---------------------------------------------------------------------------

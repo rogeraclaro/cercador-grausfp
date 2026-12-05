@@ -103,10 +103,12 @@ def parse_titol(titol: str) -> dict | None:
             'modifica_rd': [f'RD {n}' for n in _TITOL_MODIFICA_RE.findall(titol)]}
 
 
-def fetch_sumario(day: datetime.date, cache_dir: str | None) -> list[dict]:
-    """Títols de certificats professionals del sumari del BOE d'un dia ([] si no n'hi ha BOE)."""
+def fetch_sumario(day: datetime.date, cache_dir: str | None, title_re: re.Pattern = _SUMARIO_RE,
+                  cache_prefix: str = 'sumario2') -> list[dict]:
+    """Títols del sumari del BOE d'un dia que passen `title_re` ([] si no n'hi ha BOE).
+    La memòria cau va per `cache_prefix`: un sumari desat amb un filtre no serveix per a un altre."""
     key = day.strftime('%Y%m%d')
-    path = os.path.join(cache_dir, f'sumario2-{key}.json') if cache_dir else None
+    path = os.path.join(cache_dir, f'{cache_prefix}-{key}.json') if cache_dir else None
     if path and os.path.exists(path):
         with open(path, encoding='utf-8') as f:
             return json.load(f)
@@ -118,7 +120,7 @@ def fetch_sumario(day: datetime.date, cache_dir: str | None) -> list[dict]:
 
         def walk(o):
             if isinstance(o, dict):
-                if _SUMARIO_RE.search(o.get('titulo') or ''):
+                if title_re.search(o.get('titulo') or ''):
                     items.append({'id': o.get('identificador'), 'titulo': o['titulo'], 'data': key})
                 for v in o.values():
                     walk(v)

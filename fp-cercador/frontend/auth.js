@@ -38,7 +38,8 @@
     ['section-feedback', 'Comentaris'],
     ['section-corrections', 'Correccions'],
     ['section-terms', 'Equivalències de cerca'],
-    ['section-misses', 'Cerques sense resultat']
+    ['section-misses', 'Cerques sense resultat'],
+    ['section-baixes', 'Baixes sense equivalència']
   ];
 
   function adminMenuHtml() {
