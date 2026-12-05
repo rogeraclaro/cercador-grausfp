@@ -91,8 +91,12 @@ La primera vegada, `--discover` triga ~20 min; després va de la memòria cau.
    La plantilla de CloudPanel s'ha posat al dia (li faltaven `/especialitat/` i `que-em-falta|com-funciona`).
    Procediment: `deploy/DEPLOY.md`.
 14. Pla 115 — Equivalències automàtiques per a cada baixa de C: cerca del decret als sumaris del BOE amb un filtre
-   més ample i avís a l'admin si no es troba. **Escrit el 2026-12-05: `plans/115-equivalencies-automatiques-baixes.md`.
-   Pendent d'executar**; el pas 0 s'atura amb un informe.
+   més ample i avís a l'admin si no es troba. **Fet i desplegat el 2026-12-05** (informe `e3ec652`, codi `1b4a71b`;
+   finestra de 24 mesos, decisió del propietari). A producció: `decrets_equivalencies.json` amb el RD 143/2024 i
+   cap baixa pendent.
+14b. Accés obert temporal (2026-12-05, `cd514c2`): fitxes oficials i cerca per ocupació sense compte; desar
+   (favorits, alertes, llistes, seguiment, CSV) continua demanant-lo. Per tornar la barrera:
+   `window.GFP_OPEN_ACCESS = false` a `frontend/auth.js` (i pujar `auth.js?v=`).
 15. Test que falla des d'abans del pla 113: `test_sepe_programa::test_script_represa_salta_les_ja_baixades`
    (sembla que depèn de la data). Pendent de mirar.
 
