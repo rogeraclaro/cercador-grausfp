@@ -2866,6 +2866,9 @@
           });
           // La petició del catàleg s'inicia en paral·lel amb l'autenticació, com abans amb Promise.all.
           const catalogRequest = fetch(API_BASE + '/api/ofertes');
+          // Pla 113: en paral·lel amb el catàleg; han d'estar carregades abans de restaurar una cerca
+          // (?q=, tornada de l'itinerari), o un codi antic no trobaria res.
+          const equivRequest = fetch(API_BASE + '/api/equivalencies').catch(() => null);
           this.loadCaEs();
           this.loadDataUpdated();
           // Evita un unhandled-rejection mentre /api/auth/me encara està pendent; el rebuig es gestiona dins loadCatalog.
@@ -2896,13 +2899,13 @@
               this.loadWatches();
               this.loadFpoFavorites();
             }
-            await this.loadCatalog(catalogRequest);
+            await this.loadCatalog(catalogRequest, equivRequest);
           } catch (e) {
             this.state = 'error';
           }
         },
 
-        async loadCatalog(pendingRequest) {
+        async loadCatalog(pendingRequest, pendingEquiv) {
           this.state = 'loading';
           try {
             // Pla 114: during a deploy or an outage nginx answers 502/503/504 (or the request fails);
@@ -2935,8 +2938,8 @@
             for (const r of this.allRecords) {
               if (r.grado === 'B' && r.codigo) this._bByCode[r.codigo] = r;
             }
+            if (!this.equivReady) await this.loadEquivalencies(pendingEquiv);
             this.state = 'ready';
-            this.loadEquivalencies();
             fetch(API_BASE + '/api/a-loe-pares')
               .then(r => r.json())
               .then(d => { this.aLoePares = d || {}; })
@@ -3297,10 +3300,10 @@
         },
 
         // Pla 113: si falla, la cerca es comporta com abans (cap equivalència).
-        async loadEquivalencies() {
+        async loadEquivalencies(pending) {
           try {
-            const resp = await fetch(API_BASE + '/api/equivalencies');
-            if (!resp.ok) throw new Error('HTTP ' + resp.status);
+            const resp = await (pending || fetch(API_BASE + '/api/equivalencies'));
+            if (!resp || !resp.ok) throw new Error('HTTP ' + (resp ? resp.status : 'network'));
             const norm = v => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
             equivData = (await resp.json()).map(e => ({ ...e, _code: norm(e.old_code), _name: norm(e.old_name) }));
             this.equivReady = true;
