@@ -298,6 +298,21 @@ def test_script_represa_salta_les_ja_baixades(entorn):
     assert len(_llegeix(entorn['out'])) == 8
 
 
+def test_pendents_compara_en_hora_local(monkeypatch):
+    # 23:30 UTC del 4-12 és el 5-12 a Madrid: amb --des-de 2026-12-05 (data local) ja és baixada.
+    import time
+    monkeypatch.setenv('TZ', 'Europe/Madrid')
+    time.tzset()
+    try:
+        espec = _espec('AAAA0001')
+        prev = {'AAAA0001': {'versio': espec.get('versio'), 'baixat': '2026-12-04T23:30:00+00:00'}}
+        assert script.pendents([espec], prev, False, '2026-12-05') == []
+        assert script.pendents([espec], prev, False, '2026-12-06') == [espec]
+    finally:
+        monkeypatch.undo()
+        time.tzset()
+
+
 def test_script_mode_complet_refa_les_anteriors_a_des_de(entorn):
     script.main(_args(entorn), fetch=_Fetch())
     data = _llegeix(entorn['out'])

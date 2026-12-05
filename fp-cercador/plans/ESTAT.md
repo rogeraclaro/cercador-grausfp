@@ -98,7 +98,8 @@ La primera vegada, `--discover` triga ~20 min; després va de la memòria cau.
    (favorits, alertes, llistes, seguiment, CSV) continua demanant-lo. Per tornar la barrera:
    `window.GFP_OPEN_ACCESS = false` a `frontend/auth.js` (i pujar `auth.js?v=`).
 15. Test que falla des d'abans del pla 113: `test_sepe_programa::test_script_represa_salta_les_ja_baixades`
-   (sembla que depèn de la data). Pendent de mirar.
+   **Resolt el 2026-12-05**: `--des-de` és una data local i `baixat` es desa en UTC; després de mitjanit
+   (hora local) tot semblava anterior i es tornava a baixar. Ara es compara en hora local (`_dia_local`).
 
 ### Correspondència certificats ↔ cicles i error a `bc_loe.json` (plans 090–094, escrits el 2026-11-17)
 - Origen: dos correus d'un usuari (docent d'FPO) que demanava enllaçar els MF dels certificats amb els

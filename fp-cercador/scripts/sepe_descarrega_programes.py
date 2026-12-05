@@ -123,6 +123,15 @@ def grup(espec: dict) -> str:
     return 'altres'
 
 
+def _dia_local(baixat: str | None) -> str:
+    """Local date (AAAA-MM-DD) of a `baixat` timestamp (stored in UTC). `--des-de` and its default are
+    local dates: comparing them with the UTC date re-downloads everything after local midnight."""
+    try:
+        return datetime.fromisoformat(baixat).astimezone().date().isoformat()
+    except (TypeError, ValueError):
+        return ''
+
+
 def pendents(especs: list, existents: dict, nomes_canvis: bool, des_de: str) -> list:
     """Especialitats a baixar. Sempre les noves i les que han canviat de versió; en mode
     complet, també les baixades abans de `des_de` (AAAA-MM-DD)."""
@@ -133,7 +142,7 @@ def pendents(especs: list, existents: dict, nomes_canvis: bool, des_de: str) -> 
         prev = existents.get(e['codi'])
         if not isinstance(prev, dict) or prev.get('versio') != e.get('versio'):
             out.append(e)
-        elif not nomes_canvis and (prev.get('baixat') or '')[:10] < des_de:
+        elif not nomes_canvis and _dia_local(prev.get('baixat')) < des_de:
             out.append(e)
     return out
 
