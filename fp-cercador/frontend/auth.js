@@ -1,3 +1,8 @@
+/* Temporary (2026-12-05): browsing needs no account (official grau pages, full occupation search).
+   An account is still needed to save things: favourites, alerts, lists, follows, CSV.
+   Set to false to put the registration wall back on browsing (index.html canBrowse, itinerari.html). */
+window.GFP_OPEN_ACCESS = true;
+
 (function () {
   var API_BASE = window.location.hostname === 'localhost'
     ? 'http://localhost:5001' : '';

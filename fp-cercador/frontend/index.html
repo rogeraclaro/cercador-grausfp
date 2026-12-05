@@ -3023,6 +3023,10 @@
 
         // Pla 087 — «Volies dir…»: fins a tres cerques semblants quan no hi ha cap resultat, la cerca
         // té 4 lletres o més i no hi ha cap altre filtre (si n'hi ha, ja es proposa treure'ls).
+        // Consulta oberta: fitxes oficials, cerca per ocupació sencera i la seva vista de taula. Sense
+        // sessió, només si auth.js obre l'accés (GFP_OPEN_ACCESS); desar coses sempre demana compte.
+        get canBrowse() { return this.loggedIn || window.GFP_OPEN_ACCESS === true; },
+
         get didYouMean() {
           const q = this.search.trim();
           if (GFPSearch.ucQuery(q)) return [];   // Pla 106: cap suggeriment per a un codi d'UC
@@ -3222,7 +3226,7 @@
         },
 
         get filteredRecords() {
-          if (this.searchMode === 'ocupacio' && this.reprOcup === 'taula' && this.loggedIn) {
+          if (this.searchMode === 'ocupacio' && this.reprOcup === 'taula' && this.canBrowse) {
             return this.ocupMatchedRecords();
           }
           // Llegir totes les entrades cada cop fa que Alpine en continuï seguint els canvis.
@@ -4212,7 +4216,7 @@
 
         // ficha d'un node: A/B/C és relativa (/api/ficha-redirect), D/E és la URL oficial.
         openNodeFicha(nd) {
-          if (!this.loggedIn) return this.showCentresModal();
+          if (!this.canBrowse) return this.showCentresModal();
           const url = (nd.ficha || '').startsWith('/') ? API_BASE + nd.ficha : safeHttpUrl(nd.ficha);
           if (url) window.open(url, '_blank', 'noopener');
         },
@@ -4508,7 +4512,7 @@
             this.fetchChildrenCLoe(row);
             return;
           } else if (['B','C'].includes(row.grado) && row.ficha_id) {
-            this.loggedIn ? window.open(API_BASE + '/api/ficha-redirect?grado=' + row.grado + '&codigo=' + encodeURIComponent(row.codigo), '_blank') : this.showCentresModal();
+            this.canBrowse ? window.open(API_BASE + '/api/ficha-redirect?grado=' + row.grado + '&codigo=' + encodeURIComponent(row.codigo), '_blank') : this.showCentresModal();
           } else if (['D','E'].includes(row.grado)) {
             this.expandedRows = { ...this.expandedRows, [row.id]: !this.expandedRows[row.id] };
             if (this.expandedRows[row.id]) this.fetchItinSummary(row);
@@ -4721,16 +4725,16 @@
         },
 
         ocupVisibleResults() {
-          return this.loggedIn ? this.ocupResults : this.ocupResults.slice(0, 3);
+          return this.canBrowse ? this.ocupResults : this.ocupResults.slice(0, 3);
         },
 
         ocupHasWall() {
-          return !this.loggedIn && this.ocupResults.length > 3;
+          return !this.canBrowse && this.ocupResults.length > 3;
         },
 
         // Pla 103: mateix mur per als anònims que els graus (3 i prou); els registrats en veuen 10 i un botó.
         ocupSepeVisible() {
-          if (!this.loggedIn) return this.ocupSepe.slice(0, 3);
+          if (!this.canBrowse) return this.ocupSepe.slice(0, 3);
           return this.ocupSepeAll ? this.ocupSepe : this.ocupSepe.slice(0, 10);
         },
 
@@ -5208,8 +5212,8 @@
       <button type="button" class="save-alert-btn" @click="loadCatalog()" x-text="t('index.error.retry')"></button>
     </div>
 
-    <!-- Commutador repr. quan mode ocupació+taula+loggedIn (sobre la taula) -->
-    <template x-if="state === 'ready' && searchMode === 'ocupacio' && reprOcup === 'taula' && loggedIn">
+    <!-- Commutador repr. quan mode ocupació+taula+canBrowse (sobre la taula) -->
+    <template x-if="state === 'ready' && searchMode === 'ocupacio' && reprOcup === 'taula' && canBrowse">
       <div style="padding: 16px 48px 0;">
         <div class="repr-toggle">
           <button :class="{ active: reprOcup === 'targetes' }" @click="setRepr('targetes')"
@@ -5220,9 +5224,9 @@
       </div>
     </template>
 
-    <!-- Main content (nom mode or ocupacio+taula+loggedIn) -->
+    <!-- Main content (nom mode or ocupacio+taula+canBrowse) -->
     <div
-      x-show="state === 'ready' && (searchMode === 'nom' || (searchMode === 'ocupacio' && reprOcup === 'taula' && loggedIn))"
+      x-show="state === 'ready' && (searchMode === 'nom' || (searchMode === 'ocupacio' && reprOcup === 'taula' && canBrowse))"
       class="content">
 
       <p class="filters-dropped" x-cloak x-show="droppedState">
@@ -5476,7 +5480,7 @@
                                 <li>
                                   <template x-if="cicle.ficha_url">
                                     <a href="#"
-                                      @click.prevent="loggedIn ? window.open(cicle.ficha_url, '_blank') : showCentresModal()"
+                                      @click.prevent="canBrowse ? window.open(cicle.ficha_url, '_blank') : showCentresModal()"
                                       x-text="cicle.denominacion + (cicle.familia ? ' (' + cicle.familia + ')' : '')"></a>
                                   </template>
                                   <template x-if="!cicle.ficha_url">
@@ -5498,7 +5502,7 @@
                         <ul class="ciclos-d-list">
                           <template x-for="bmod in parentBLoeData[row.codigo]" :key="bmod.codigo">
                             <li><a href="#"
-                                @click.prevent="loggedIn ? window.open(API_BASE + '/api/ficha-redirect?grado=B&codigo=' + bmod.codigo, '_blank') : showCentresModal()"
+                                @click.prevent="canBrowse ? window.open(API_BASE + '/api/ficha-redirect?grado=B&codigo=' + bmod.codigo, '_blank') : showCentresModal()"
                                 x-text="bmod.codigo + ' — ' + bmod.denominacion"></a>
                             </li>
                           </template>
@@ -5538,7 +5542,7 @@
                                 <li>
                                   <template x-if="cicle.ficha_url">
                                     <a href="#"
-                                      @click.prevent="loggedIn ? window.open(cicle.ficha_url, '_blank') : showCentresModal()"
+                                      @click.prevent="canBrowse ? window.open(cicle.ficha_url, '_blank') : showCentresModal()"
                                       x-text="cicle.denominacion + (cicle.familia ? ' (' + cicle.familia + ')' : '') + (cicle.total && cicle.shared < cicle.total ? ' — ' + t('index.itinerari.ciclos_d_parcial', {n: cicle.shared, m: cicle.total}) : '')"></a>
                                   </template>
                                   <template x-if="!cicle.ficha_url">
@@ -5564,7 +5568,7 @@
                             <li>
                               <template x-if="mod.b">
                                 <a href="#"
-                                  @click.prevent="loggedIn ? window.open(API_BASE + '/api/ficha-redirect?grado=B&codigo=' + mod.b.codigo, '_blank') : showCentresModal()"
+                                  @click.prevent="canBrowse ? window.open(API_BASE + '/api/ficha-redirect?grado=B&codigo=' + mod.b.codigo, '_blank') : showCentresModal()"
                                   x-text="mod.b.codigo + ' — ' + mod.b.denominacion"></a>
                               </template>
                               <template x-if="!mod.b">
@@ -5603,7 +5607,7 @@
                         <ul class="ciclos-d-list">
                           <template x-for="bmod in parentBLomloeData[row.codigo]" :key="bmod.codigo">
                             <li><a href="#"
-                                @click.prevent="loggedIn ? window.open(API_BASE + '/api/ficha-redirect?grado=B&codigo=' + bmod.codigo, '_blank') : showCentresModal()"
+                                @click.prevent="canBrowse ? window.open(API_BASE + '/api/ficha-redirect?grado=B&codigo=' + bmod.codigo, '_blank') : showCentresModal()"
                                 x-text="bmod.codigo + ' — ' + bmod.denominacion"></a>
                             </li>
                           </template>
@@ -5612,7 +5616,7 @@
                     </template>
                     <div class="detall-btns">
                       <a class="btn-doc" href="#"
-                        @click.prevent="loggedIn ? window.open(API_BASE + '/api/ficha-redirect?grado=C&codigo=' + encodeURIComponent(row.codigo), '_blank') : showCentresModal()"
+                        @click.prevent="canBrowse ? window.open(API_BASE + '/api/ficha-redirect?grado=C&codigo=' + encodeURIComponent(row.codigo), '_blank') : showCentresModal()"
                         x-text="t('index.detall.ficha_todofp')"></a>
                     </div>
                   </div>
@@ -5655,7 +5659,7 @@
                             <ul class="ciclos-d-list">
                               <template x-for="pb in contingutAData[row.codigo].parents_b" :key="pb.codigo">
                                 <li><a href="#"
-                                    @click.prevent="loggedIn ? window.open(API_BASE + '/api/ficha-redirect?grado=B&codigo=' + encodeURIComponent(pb.codigo), '_blank') : showCentresModal()"
+                                    @click.prevent="canBrowse ? window.open(API_BASE + '/api/ficha-redirect?grado=B&codigo=' + encodeURIComponent(pb.codigo), '_blank') : showCentresModal()"
                                     x-text="pb.codigo + ' — ' + pb.denominacion"></a>
                                 </li>
                               </template>
@@ -5666,7 +5670,7 @@
                     </template>
                     <div class="detall-btns">
                       <a class="btn-doc" href="#"
-                        @click.prevent="loggedIn ? window.open(API_BASE + '/api/ficha-redirect?grado=A&codigo=' + encodeURIComponent(row.codigo), '_blank') : showCentresModal()"
+                        @click.prevent="canBrowse ? window.open(API_BASE + '/api/ficha-redirect?grado=A&codigo=' + encodeURIComponent(row.codigo), '_blank') : showCentresModal()"
                         x-text="t('index.detall.ficha_todofp')"></a>
                     </div>
                   </div>
@@ -5691,7 +5695,7 @@
                         <ul class="ciclos-d-list">
                           <template x-for="cert in childrenCLoeData[row.id]" :key="cert.codigo">
                             <li><a href="#"
-                                @click.prevent="loggedIn ? window.open(API_BASE + '/api/ficha-redirect?grado=C&codigo=' + cert.codigo, '_blank') : showCentresModal()"
+                                @click.prevent="canBrowse ? window.open(API_BASE + '/api/ficha-redirect?grado=C&codigo=' + cert.codigo, '_blank') : showCentresModal()"
                                 x-text="cert.codigo + ' — ' + cert.denominacion"></a>
                             </li>
                           </template>
@@ -5700,7 +5704,7 @@
                     </template>
                     <div class="detall-btns" x-show="row.ficha_id">
                       <a class="btn-doc" href="#"
-                        @click.prevent="loggedIn ? window.open(API_BASE + '/api/ficha-redirect?grado=B&codigo=' + encodeURIComponent(row.codigo), '_blank') : showCentresModal()"
+                        @click.prevent="canBrowse ? window.open(API_BASE + '/api/ficha-redirect?grado=B&codigo=' + encodeURIComponent(row.codigo), '_blank') : showCentresModal()"
                         x-text="t('index.detall.ficha_todofp')"></a>
                     </div>
                   </div>
@@ -5734,7 +5738,7 @@
                       x-text="t(/\(Acceso GM\)/.test(row.denominacion) ? 'index.e.alt_gm' : 'index.e.alt_gs')"></p>
                     <div class="detall-btns" x-show="safeHttpUrl(row.ficha_url)">
                       <a class="btn-doc" href="#"
-                        @click.prevent="loggedIn ? window.open(safeHttpUrl(row.ficha_url), '_blank', 'noopener') : showCentresModal()"
+                        @click.prevent="canBrowse ? window.open(safeHttpUrl(row.ficha_url), '_blank', 'noopener') : showCentresModal()"
                         x-text="t('index.detall.ficha_todofp')"></a>
                     </div>
                   </div>
@@ -6216,10 +6220,10 @@
     </div>
 
     <!-- Resultats d'ocupació (mode ocupació + targetes) -->
-    <template x-if="state === 'ready' && searchMode === 'ocupacio' && (reprOcup === 'targetes' || !loggedIn)">
+    <template x-if="state === 'ready' && searchMode === 'ocupacio' && (reprOcup === 'targetes' || !canBrowse)">
       <div class="ocup-results">
         <!-- Commutador de representació: només registrats -->
-        <template x-if="loggedIn">
+        <template x-if="canBrowse">
           <div class="repr-toggle">
             <button :class="{ active: reprOcup === 'targetes' }" @click="setRepr('targetes')"
               x-text="t('ocup.repr.targetes')"></button>
@@ -6238,7 +6242,7 @@
             <div class="ocup-actions">
               <button class="ocup-btn" @click="veureAlCercador(g)" x-text="t('ocup.veure.cercador') + ' →'"></button>
               <a class="ocup-link" href="#"
-                @click.prevent="loggedIn ? window.open(ocupFichaHref(g), '_blank') : showCentresModal()"
+                @click.prevent="canBrowse ? window.open(ocupFichaHref(g), '_blank') : showCentresModal()"
                 x-text="t('ocup.fitxa') + ' ↗'"></a>
             </div>
           </div>
@@ -6279,13 +6283,13 @@
             </div>
           </div>
         </template>
-        <template x-if="!loggedIn && ocupSepe.length > 3">
+        <template x-if="!canBrowse && ocupSepe.length > 3">
           <div class="ocup-wall" role="button" tabindex="0" @click="showCentresModal()"
             @keydown.enter.prevent="showCentresModal()" @keydown.space.prevent="showCentresModal()">
             <span x-text="t('ocup.sepe.wall')"></span>
           </div>
         </template>
-        <template x-if="loggedIn && !ocupSepeAll && ocupSepe.length > 10">
+        <template x-if="canBrowse && !ocupSepeAll && ocupSepe.length > 10">
           <button type="button" class="ocup-btn ocup-sepe-more" @click="ocupSepeAll = true"
             x-text="t('ocup.sepe.more', {n: ocupSepe.length})"></button>
         </template>
@@ -6747,7 +6751,7 @@
             stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         <h2 class="gate-modal-title" id="gate-modal-title" data-i18n="modal.gate.title">Registra't gratis i treu-li tot el suc</h2>
         <ul class="gate-modal-list">
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span data-i18n="modal.gate.b1">Obre la fitxa oficial de cada grau.</span></li>
+          <li x-show="window.GFP_OPEN_ACCESS !== true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span data-i18n="modal.gate.b1">Obre la fitxa oficial de cada grau.</span></li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span data-i18n="modal.gate.b2">Marca els centres que t'interessen i troba'ls al teu perfil.</span></li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span data-i18n="modal.gate.b3">Desa els teus graus i cursos preferits.</span></li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span data-i18n="modal.gate.b4">Rep un avís quan hi hagi canvis o nous centres per als graus que segueixes.</span></li>

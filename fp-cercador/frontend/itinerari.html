@@ -1292,7 +1292,8 @@
         openFicha(n) {
           const href = fichaHref(n);
           if (!href) return;
-          this.loggedIn ? window.open(href, '_blank', 'noopener') : this.showCentresModal();
+          (this.loggedIn || window.GFP_OPEN_ACCESS === true)
+            ? window.open(href, '_blank', 'noopener') : this.showCentresModal();
         },
 
         fichaLink(n, asButton) {
@@ -2124,7 +2125,7 @@
             stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         <h2 class="gate-modal-title" id="gate-modal-title" data-i18n="modal.gate.title">Registra't gratis i treu-li tot el suc</h2>
         <ul class="gate-modal-list">
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span data-i18n="modal.gate.b1">Obre la fitxa oficial de cada grau.</span></li>
+          <li x-show="window.GFP_OPEN_ACCESS !== true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span data-i18n="modal.gate.b1">Obre la fitxa oficial de cada grau.</span></li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span data-i18n="modal.gate.b2">Marca els centres que t'interessen i troba'ls al teu perfil.</span></li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span data-i18n="modal.gate.b3">Desa els teus graus i cursos preferits.</span></li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span data-i18n="modal.gate.b4">Rep un avís quan hi hagi canvis o nous centres per als graus que segueixes.</span></li>
