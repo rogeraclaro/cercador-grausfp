@@ -447,6 +447,13 @@
   }
 }
 
+/* Below 900px the bar menu carries "Suggeriments" (feedback.js): no floating tab over the text. */
+@media (max-width: 900px) {
+  .fb-tab--in-menu {
+    display: none;
+  }
+}
+
 @media print {
   .fb-tab {
     display: none;

@@ -217,6 +217,23 @@
   }
 
   tab.addEventListener('click', function () { open(); });
+
+  /* Mobile review 2026-12-06: the floating tab covered text on narrow screens. Where the shared bar
+     has its menu (topbar.js, below 900px), the same action goes in the menu and site.css hides the tab. */
+  var navPanel = document.querySelector('.bar-menu--nav .bar-menu-panel');
+  var menuItem = null;
+  if (navPanel) {
+    menuItem = document.createElement('button');
+    menuItem.type = 'button';
+    menuItem.textContent = tr('fb.tab');
+    menuItem.addEventListener('click', function () {
+      var menu = menuItem.closest('details');
+      if (menu) menu.open = false;
+      open();
+    });
+    navPanel.appendChild(menuItem);
+    tab.classList.add('fb-tab--in-menu');
+  }
   removeBtn.addEventListener('click', function () { setAbout(null); text.focus(); });
   form.addEventListener('submit', send);
   dialog.addEventListener('click', function (event) {
@@ -229,6 +246,7 @@
   document.addEventListener('langchange', function () {
     tab.textContent = tr('fb.tab');
     tab.setAttribute('aria-label', tr('fb.tab.aria'));
+    if (menuItem) menuItem.textContent = tr('fb.tab');
     dialog.setAttribute('aria-label', tr('fb.dialog.aria'));
     form.querySelector('.fb-title').textContent = tr('fb.title');
     form.querySelector('p.fb-label').textContent = tr('fb.note');
