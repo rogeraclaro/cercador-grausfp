@@ -2629,7 +2629,7 @@
     }
   </style>
 
-  <script src="i18n.js?v=20261221"></script>
+  <script src="i18n.js?v=20261222"></script>
   <script src="auth.js?v=20261205"></script>
   <script src="held.js?v=1"></script>
   <script src="retirats.js?v=1"></script>
@@ -6034,8 +6034,6 @@
         <p class="results-count" role="alert" x-show="sepeState === 'error'" x-text="t('sepe.error')"></p>
         <p class="results-count" x-show="sepeState === 'ready' && filterGrado === 'SEPE'"
           x-text="filteredSepe.length === 1 ? t('index.results.one') : t('index.results.many', {n: filteredSepe.length})"></p>
-        <p class="results-count" x-show="sepeState === 'ready' && filterGrado !== 'SEPE' && filteredSepe.length === 0"
-          x-text="t('sepe.empty')"></p>
 
         <div class="table-wrap" x-show="sepeState === 'ready' && filteredSepe.length > 0">
           <table class="results-table results-table--sepe">
