@@ -68,4 +68,6 @@ segon pas.
   l'estructura i «Hi ha un error…» darrere «⋯ Més».
 - 7 fet (2026-12-06): per sota de 769 px, «Entra» i l'idioma (Català / Castellano) són al menú ☰; a la barra
   queden «Registra't gratis» i ☰. Amb sessió no canvia.
-- Pendents: 8, 9, 11 i 13.
+- 8 fet (2026-12-06): targetes d'ocupació (i les SEPE del mode ocupació) a amplada completa (16 px de marge),
+  tota la targeta obre el cercador, «Fitxa ↗» enllaç a part de 44 px.
+- Pendents: 9, 11 i 13.

@@ -803,6 +803,42 @@
       text-decoration: underline;
     }
 
+    /* Mobile review 2026-12-05, point 8: full-width cards, the whole card opens the search
+       (the «Veure al cercador» button stretches over it) and «Fitxa ↗» stays a separate link. */
+    @media (max-width: 768px) {
+      .ocup-results { padding: 16px; }
+      .ocup-card { position: relative; padding: 14px 16px; }
+      .ocup-card:has(.ocup-btn:hover),
+      .ocup-card:has(.ocup-btn:active) { background: var(--warm2); }
+      .ocup-card .ocup-actions { justify-content: space-between; }
+      .ocup-card .ocup-btn {
+        position: static;
+        min-height: 44px;
+        padding: 0;
+        border: none;
+        background: none;
+        color: var(--dark);
+        font-weight: 600;
+      }
+      .ocup-card .ocup-btn:hover { background: none; color: var(--dark); }
+      .ocup-card .ocup-btn::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: 8px;
+      }
+      .ocup-card .ocup-btn:focus-visible { outline: none; }
+      .ocup-card .ocup-btn:focus-visible::after { outline: 2px solid var(--warm); outline-offset: 2px; }
+      .ocup-card .ocup-link {
+        position: relative;
+        z-index: 1;
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 0 4px;
+      }
+    }
+
     .ocup-wall {
       margin-top: 8px;
       padding: 20px;
