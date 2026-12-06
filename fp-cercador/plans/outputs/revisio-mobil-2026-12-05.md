@@ -60,4 +60,8 @@ segon pas.
   pesos tipogràfics no funciona (meta en negreta/caixa, família, títol 500, requadre amb capçalera 600). Cal
   replantejar-ne la jerarquia abans de tocar res més de la targeta.
 - 6 fet (2026-12-06).
-- Pendents: 3–5, 7–11 i 13.
+- 10 fet (`ab7c5c8`, `d225d28`): amb 0 coincidències el bloc SEPE no surt.
+- 5 fet (`77214e5`): per sota de 900 px, «Suggeriments» és al menú de la barra.
+- 3 fet (2026-12-06): a mòbil, «Ja el tinc» i «Compartir» a la vista; Compara, + Llista, «Hi ha un error…» i
+  Fonts de dades darrere «⋯ Més»; tots a 44 px. Escriptori sense canvis.
+- Pendents: 4, 7–9, 11 i 13.

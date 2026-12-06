@@ -1509,6 +1509,10 @@
       text-align: left;
     }
 
+    /* Row actions wrapper: transparent on desktop; «Més» only on mobile (see the ≤768 block). */
+    .row-actions { display: contents; }
+    .row-more { display: none; }
+
     .row-held-btn[aria-pressed="true"] {
       background: var(--ok-bg);
       border-color: var(--ok-ink);
@@ -2550,6 +2554,37 @@
       .filter-bar.filter-bar--main:not(.is-open) > :not(.filters-toggle) { display: none; }
       .filter-bar.filter-bar--main .filter-bar-label { display: none; }
 
+      /* Fila desplegada (punt 3): accions en una fila pròpia, 44 px, secundàries darrere «Més». */
+      #results-table .row-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        margin-top: 10px;
+      }
+      #results-table .row-actions > span { margin-left: 0; }
+      #results-table .row-actions .row-more { display: inline-block; }
+      #results-table .row-actions:not(.is-more-open) .row-act-more { display: none; }
+      #results-table .row-actions .row-share-btn {
+        min-height: 44px;
+        padding: 0 14px;
+        border-radius: 22px;
+        font-size: var(--fs-small);
+      }
+      #results-table .row-actions .row-share-btn svg { width: 14px; height: 14px; }
+      #results-table .row-actions .row-share-btn span { align-self: center; }
+      #results-table .row-actions .row-act-links {
+        flex: 1 1 100%;
+        align-items: center;
+        gap: 0 16px;
+      }
+      #results-table .row-actions .row-act-links .fb-report-link {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+      }
+      #results-table .row-actions .row-act-sep { display: none; }
+
       .filter-bar--fpo select,
       .filter-bar--fpo input[type="search"] {
         width: 100%;
@@ -2629,7 +2664,7 @@
     }
   </style>
 
-  <script src="i18n.js?v=20261222"></script>
+  <script src="i18n.js?v=20261223"></script>
   <script src="auth.js?v=20261205"></script>
   <script src="held.js?v=1"></script>
   <script src="retirats.js?v=1"></script>
@@ -2740,6 +2775,7 @@
         sortDir: 0,
         expandedRows: {},
         shareRowId: null,       // fila amb el menú de compartir obert
+        moreRowId: null,        // fila amb «Més» obert (accions secundàries a mòbil)
         shareCopied: false,
         compareRefs: [],        // ref dels graus triats per comparar (Pla 085), màxim 3
         listRowId: null,        // fila amb el menú «+ Llista» obert (Pla 084)
@@ -5471,6 +5507,9 @@
                         x-text="'→ ' + ((parentBOf(row)||{}).codigo || '') + (parentsBOf(row).length > 1 ? ' +' + (parentsBOf(row).length - 1) : '')"></span>
                     </span>
                   </template>
+                  <!-- Row actions. Below 769 px only «Ja el tinc» and «Compartir» show; the rest
+                       open with «Més» (mobile review 2026-12-05, point 3). Desktop: display: contents. -->
+                  <span class="row-actions" :class="{ 'is-more-open': moreRowId === row.id }">
                   <template x-if="row.ref && ['B', 'C', 'D'].includes(row.grado) && (expandedRows[row.id] || childrenCLoeVisible[row.id])">
                     <span class="row-held" @click.stop @keydown.stop>
                       <button type="button" class="row-share-btn row-held-btn" @click="toggleHeld(row)"
@@ -5496,7 +5535,13 @@
                     </span>
                   </template>
                   <template x-if="row.ref && (expandedRows[row.id] || childrenCLoeVisible[row.id])">
-                    <span class="row-held" @click.stop @keydown.stop>
+                    <span class="row-more" @click.stop @keydown.stop>
+                      <button type="button" class="row-share-btn row-more-btn" @click="moreRowId = moreRowId === row.id ? null : row.id"
+                        :aria-expanded="moreRowId === row.id ? 'true' : 'false'"><span aria-hidden="true">⋯</span> <span x-text="t('index.row.more')"></span></button>
+                    </span>
+                  </template>
+                  <template x-if="row.ref && (expandedRows[row.id] || childrenCLoeVisible[row.id])">
+                    <span class="row-held row-act-more" @click.stop @keydown.stop>
                       <button type="button" class="row-share-btn row-compare-btn" @click="toggleCompare(row)"
                         :aria-pressed="compareRefs.includes(row.ref) ? 'true' : 'false'" :disabled="compareFull(row)"
                         :title="compareFull(row) ? t('cmp.pick.full') : t('cmp.pick.title')"
@@ -5504,7 +5549,7 @@
                     </span>
                   </template>
                   <template x-if="row.ref && (expandedRows[row.id] || childrenCLoeVisible[row.id])">
-                    <span class="row-share" @click.stop @keydown.stop
+                    <span class="row-share row-act-more" @click.stop @keydown.stop
                       @click.outside="if (listRowId === row.id) listRowId = null" @keydown.escape="listRowId = null">
                       <button type="button" class="row-share-btn" @click="openListMenu(row, $event.currentTarget)" :title="t('lists.add.title')"
                         :aria-label="t('lists.add.title')" :aria-expanded="listRowId === row.id ? 'true' : 'false'"
@@ -5533,12 +5578,13 @@
                     </span>
                   </template>
                   <template x-if="row.ref && hasFeedback() && (expandedRows[row.id] || childrenCLoeVisible[row.id])">
-                    <span class="row-held" @click.stop @keydown.stop>
+                    <span class="row-held row-act-more row-act-links" @click.stop @keydown.stop>
                       <button type="button" class="fb-report-link" @click="reportRow(row)"
                         x-text="t('index.report')"></button>
-                      · <a class="fb-report-link" href="fonts.html" x-text="t('footer.fonts')"></a>
+                      <span class="row-act-sep" aria-hidden="true">·</span> <a class="fb-report-link" href="fonts.html" x-text="t('footer.fonts')"></a>
                     </span>
                   </template>
+                  </span>
                   <!-- Why the row matched (UC code, plan 106; repealed certificate, plan 113): below the actions. -->
                   <span class="uc-match" x-show="ucNote(row)" x-text="ucNote(row)"></span>
                   <template x-if="equivNote(row)">
