@@ -201,6 +201,20 @@
       outline-offset: -2px;
     }
 
+    /* «Més» only on mobile; secondary header actions hide behind it (point 4). */
+    .hero-more-btn { display: none; }
+
+    @media (max-width: 768px) {
+      .hero-actions { justify-content: flex-start; margin-bottom: 12px; }
+      .hero-actions .share-btn { min-height: 44px; }
+      .hero-actions .held { order: 1; }
+      .hero-actions .share { order: 2; margin-bottom: 0; }
+      .hero-actions .hero-more-btn { display: inline-flex; order: 3; }
+      .hero-actions .act-more { order: 4; }
+      .hero-actions .fb-report-link.act-more { flex-basis: 100%; min-height: 44px; text-align: left; }
+      .hero-actions:not(.is-more-open) .act-more { display: none !important; }
+    }
+
     @media (max-width: 600px) {
       .hero-head { flex-direction: column; }
       .hero-head h1 { margin-bottom: 0; }
@@ -1251,6 +1265,7 @@
         loggedIn: false,           // com a index.html: les fitxes oficials només per a usuaris registrats
         centresModalVisible: false,
         shareOpen: false,
+        moreOpen: false,        // «Més» a la capçalera (mòbil)
         copied: false,
         heldRefs: [],   // graus marcats «Ja el tinc» (held.js, Pla 083)
         graphState: 'idle',        // idle | loading | ready | error
@@ -1843,7 +1858,7 @@
         <div>
           <div class="hero-head">
           <h1 x-text="focus.denominacion"></h1>
-          <div class="hero-actions">
+          <div class="hero-actions" :class="{ 'is-more-open': moreOpen }">
           <template x-if="focus.ref && ['B', 'C', 'D'].includes(focus.grado)">
             <span class="held">
               <button type="button" class="share-btn held-btn" @click="toggleHeld(focus.ref)"
@@ -1853,12 +1868,16 @@
                 x-text="t('gap.have.link')"></a>
             </span>
           </template>
-          <a class="share-btn" style="text-decoration:none" x-show="focus.ref"
+          <!-- Below 769 px only «Ja el tinc» and «Compartir» show; the rest open with «Més»
+               (mobile review 2026-12-05, point 4). -->
+          <button type="button" class="share-btn hero-more-btn" x-show="focus.ref" @click="moreOpen = !moreOpen"
+            :aria-expanded="moreOpen ? 'true' : 'false'"><span aria-hidden="true">⋯</span> <span x-text="t('index.row.more')"></span></button>
+          <a class="share-btn act-more" style="text-decoration:none" x-show="focus.ref"
             :href="'index.html?compara=' + encodeURIComponent(focus.ref || '')" x-text="t('cmp.with_other')"></a>
-          <button type="button" class="share-btn" x-show="focus.ref && ['C', 'D'].includes(focus.grado)"
+          <button type="button" class="share-btn act-more" x-show="focus.ref && ['C', 'D'].includes(focus.grado)"
             @click="exportEstructura()" :title="t('export.structure.title')" x-text="t('export.structure')"></button>
           <span role="status" style="font-size:var(--fs-small);color:var(--alert-ink)" x-show="exportFailed" x-text="t('export.structure.error')"></span>
-          <button type="button" class="fb-report-link" x-show="focus.ref && !!window.grausfpFeedback"
+          <button type="button" class="fb-report-link act-more" x-show="focus.ref && !!window.grausfpFeedback"
             @click="window.grausfpFeedback.open({ ref: focus.ref, label: focus.denominacion })"
             x-text="t('index.report')"></button>
           <div class="share" @click.outside="shareOpen = false" @keydown.escape="shareOpen = false">

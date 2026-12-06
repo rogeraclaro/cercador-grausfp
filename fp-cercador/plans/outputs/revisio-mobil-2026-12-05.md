@@ -64,4 +64,6 @@ segon pas.
 - 5 fet (`77214e5`): per sota de 900 px, «Suggeriments» és al menú de la barra.
 - 3 fet (2026-12-06): a mòbil, «Ja el tinc» i «Compartir» a la vista; Compara, + Llista, «Hi ha un error…» i
   Fonts de dades darrere «⋯ Més»; tots a 44 px. Escriptori sense canvis.
-- Pendents: 4, 7–9, 11 i 13.
+- 4 fet (2026-12-06): mateix patró a l'itinerari: «Ja el tinc» i «Compartir» a la vista; Compara, Exporta
+  l'estructura i «Hi ha un error…» darrere «⋯ Més».
+- Pendents: 7–9, 11 i 13.
