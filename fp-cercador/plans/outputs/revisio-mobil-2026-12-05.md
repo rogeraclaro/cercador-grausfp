@@ -70,4 +70,6 @@ segon pas.
   queden «Registra't gratis» i ☰. Amb sessió no canvia.
 - 8 fet (2026-12-06): targetes d'ocupació (i les SEPE del mode ocupació) a amplada completa (16 px de marge),
   tota la targeta obre el cercador, «Fitxa ↗» enllaç a part de 44 px.
-- Pendents: 9, 11 i 13.
+- 9 fet (2026-12-06): Fitxa, itinerari i pàgina del grau en una sola fila sota el panell (també a escriptori);
+  a mòbil sense el sagnat de 28 px, com a enllaços de 44 px i «Itinerari complet» com a etiqueta curta.
+- Pendents: 11 i 13.

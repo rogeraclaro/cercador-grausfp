@@ -1915,6 +1915,13 @@
       max-width: 75ch;
     }
 
+    .detall-page-link {
+      font-size: var(--fs-small);
+      color: var(--warm);
+    }
+
+    .detall-page-link:hover { color: var(--dark); }
+
     .centres-panel td {
       padding: 0 !important;
     }
@@ -2488,12 +2495,35 @@
         display: block;
       }
 
+      /* Point 9: no 28 px td indent on phones; the link row gets 44 px targets. */
+      .results-table td.detall-certificat {
+        padding: 0;
+      }
+
+      .results-table .detall-links {
+        gap: 0 12px;
+      }
+
+      .results-table .detall-links .btn-doc,
+      .results-table .detall-links .detall-page-link {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 0;
+        border: none;
+        background: none;
+        color: var(--dark);
+        font-size: var(--fs-small);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+
       .results-table .detall-inner {
         padding: 16px;
       }
 
       .centres-container {
-        padding: 24px 44px 16px;
+        padding: 24px 16px 16px; /* aligned with .detall-inner (16 px, no td indent) */
       }
 
       /* FPO: code is the first meta cell, no separator */
@@ -2700,7 +2730,7 @@
     }
   </style>
 
-  <script src="i18n.js?v=20261223"></script>
+  <script src="i18n.js?v=20261224"></script>
   <script src="auth.js?v=20261206"></script>
   <script src="held.js?v=1"></script>
   <script src="retirats.js?v=1"></script>
@@ -4381,6 +4411,22 @@
           if (url) window.open(url, '_blank', 'noopener');
         },
 
+        // Official ficha of a row, as the old per-grade panels opened it: A/B/C through
+        // /api/ficha-redirect (B only with ficha_id, C only from the new plan), D/E its official URL.
+        fichaHref(row) {
+          if (row.grado === 'D' || row.grado === 'E') return safeHttpUrl(row.ficha_url) || null;
+          if (row.grado === 'B' && !row.ficha_id) return null;
+          if (row.grado === 'C' && row.plan_antiguo) return null;
+          if (!['A', 'B', 'C'].includes(row.grado)) return null;
+          return API_BASE + '/api/ficha-redirect?grado=' + row.grado + '&codigo=' + encodeURIComponent(row.codigo);
+        },
+
+        openFicha(row) {
+          if (!this.canBrowse) return this.showCentresModal();
+          const url = this.fichaHref(row);
+          if (url) window.open(url, '_blank', 'noopener');
+        },
+
         itinPanelOpen(row) {
           return (['A', 'C', 'D', 'E'].includes(row.grado) && !!this.expandedRows[row.id])
             || (row.grado === 'B' && !!this.childrenCLoeVisible[row.id]);
@@ -5801,11 +5847,6 @@
                         </ul>
                       </div>
                     </template>
-                    <div class="detall-btns">
-                      <a class="btn-doc" href="#"
-                        @click.prevent="canBrowse ? window.open(API_BASE + '/api/ficha-redirect?grado=C&codigo=' + encodeURIComponent(row.codigo), '_blank') : showCentresModal()"
-                        x-text="t('index.detall.ficha_todofp')"></a>
-                    </div>
                   </div>
                 </td>
               </tr>
@@ -5855,11 +5896,6 @@
                         </template>
                       </div>
                     </template>
-                    <div class="detall-btns">
-                      <a class="btn-doc" href="#"
-                        @click.prevent="canBrowse ? window.open(API_BASE + '/api/ficha-redirect?grado=A&codigo=' + encodeURIComponent(row.codigo), '_blank') : showCentresModal()"
-                        x-text="t('index.detall.ficha_todofp')"></a>
-                    </div>
                   </div>
                 </td>
               </tr>
@@ -5889,11 +5925,6 @@
                         </ul>
                       </div>
                     </template>
-                    <div class="detall-btns" x-show="row.ficha_id">
-                      <a class="btn-doc" href="#"
-                        @click.prevent="canBrowse ? window.open(API_BASE + '/api/ficha-redirect?grado=B&codigo=' + encodeURIComponent(row.codigo), '_blank') : showCentresModal()"
-                        x-text="t('index.detall.ficha_todofp')"></a>
-                    </div>
                   </div>
                 </td>
               </tr>
@@ -5923,32 +5954,25 @@
                     <!-- Accés sense el títol requerit (RD 659/2023, art. 120.3 GM / art. 121.2 i 122.4 GS) -->
                     <p class="detall-ciclos-d detall-nota" x-show="row.grado === 'E' && /\(Acceso G[MS]\)/.test(row.denominacion)"
                       x-text="t(/\(Acceso GM\)/.test(row.denominacion) ? 'index.e.alt_gm' : 'index.e.alt_gs')"></p>
-                    <div class="detall-btns" x-show="safeHttpUrl(row.ficha_url)">
-                      <a class="btn-doc" href="#"
-                        @click.prevent="canBrowse ? window.open(safeHttpUrl(row.ficha_url), '_blank', 'noopener') : showCentresModal()"
-                        x-text="t('index.detall.ficha_todofp')"></a>
-                    </div>
                   </div>
                 </td>
               </tr>
-              <!-- Pla 072: botó a l'itinerari complet (A–E) -->
-              <tr x-show="itinPanelOpen(row) && itinSummary[itinQuery(row)] && itinSummary[itinQuery(row)] !== 'error' && itinSummary[itinQuery(row)].n !== 1">
-                <td colspan="5" class="detall-certificat">
-                  <div class="detall-inner">
-                    <div class="detall-btns" :aria-label="t('itin.summary.aria')" role="group">
-                      <span class="itin-line" x-show="itinSummary[itinQuery(row)] === 'loading'"
-                        x-text="t('itin.summary.loading')"></span>
-                      <a class="btn-doc" :href="itinUrl(row)" @click.stop="saveListState()" x-show="itinSummary[itinQuery(row)] !== 'loading'"
-                        x-text="t('itin.cta')"></a>
-                    </div>
-                  </div>
-                </td>
-              </tr>
-              <!-- Pla 077: enllaç discret a la pàgina pública del grau -->
+              <!-- One row of links under every panel (mobile review 2026-12-05, point 9): official
+                   ficha (A/B/C via /api/ficha-redirect, D/E official URL), full itinerary (plan 072)
+                   and the public grau page (plan 077). -->
               <tr x-show="itinPanelOpen(row)">
                 <td colspan="5" class="detall-certificat">
                   <div class="detall-inner">
-                    <p class="detall-nota"><a :href="grauUrl(row)" @click.stop x-text="t('grau.page_link')"></a></p>
+                    <div class="detall-btns detall-links">
+                      <a class="btn-doc" href="#" x-show="fichaHref(row)" @click.prevent="openFicha(row)"
+                        x-text="t('index.detall.ficha_todofp')"></a>
+                      <span class="itin-line" x-show="itinSummary[itinQuery(row)] === 'loading'"
+                        x-text="t('itin.summary.loading')"></span>
+                      <a class="btn-doc" :href="itinUrl(row)" @click.stop="saveListState()"
+                        x-show="itinSummary[itinQuery(row)] && itinSummary[itinQuery(row)] !== 'loading' && itinSummary[itinQuery(row)] !== 'error' && itinSummary[itinQuery(row)].n !== 1"
+><span class="lbl-long" x-text="t('itin.cta')"></span><span class="lbl-short" x-text="t('itin.cta.short')"></span></a>
+                      <a class="detall-page-link" :href="grauUrl(row)" @click.stop x-text="t('grau.page_link')"></a>
+                    </div>
                   </div>
                 </td>
               </tr>
