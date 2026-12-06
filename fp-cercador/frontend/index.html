@@ -6021,7 +6021,8 @@
 
       <!-- Pla 082 — Especialitats formatives del SEPE (formació en el treball) -->
       <section class="sepe-block" :class="{ 'sepe-block--tab': filterGrado === 'SEPE' }"
-        x-show="sepeVisible" x-effect="sepeVisible && ensureSepe()" aria-labelledby="sepe-h">
+        x-show="sepeVisible && (filterGrado === 'SEPE' || (sepeState === 'ready' && filteredSepe.length > 0))"
+        x-effect="sepeVisible && ensureSepe()" aria-labelledby="sepe-h">
         <h2 id="sepe-h" class="sepe-h"
           x-text="filterGrado === 'SEPE' ? t('sepe.h.tab') : t('sepe.h.preview', {n: filteredSepe.length})"></h2>
         <p class="sepe-note">
