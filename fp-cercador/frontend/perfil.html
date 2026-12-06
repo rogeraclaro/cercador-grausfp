@@ -1324,10 +1324,11 @@
       document.addEventListener('DOMContentLoaded', async function () {
         var user = await checkAuth();
         if (!user) {
-          ['favorits', 'alertes', 'seguiment', 'fpo'].forEach(function (s) {
-            document.getElementById('section-' + s).innerHTML =
-              '<p class="empty-state">' + t('perfil.login.required') + '</p>';
-            document.getElementById('section-' + s).removeAttribute('hidden');
+          /* One message, in the first section: the tabs are hidden, so the others stay hidden too. */
+          document.getElementById('section-favorits').innerHTML =
+            '<p class="empty-state">' + t('perfil.login.required') + '</p>';
+          ['alertes', 'seguiment', 'fpo', 'compte'].forEach(function (s) {
+            document.getElementById('section-' + s).setAttribute('hidden', '');
           });
           document.querySelectorAll('.section-nav-link').forEach(function (l) { l.style.display = 'none'; });
           return;

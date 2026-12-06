@@ -59,4 +59,5 @@ segon pas.
 - **12: reobert.** El redisseny de la targeta (`4158fd7`, desplegat) no convenç el propietari: la relació de
   pesos tipogràfics no funciona (meta en negreta/caixa, família, títol 500, requadre amb capçalera 600). Cal
   replantejar-ne la jerarquia abans de tocar res més de la targeta.
-- Pendents: 3–11 i 13.
+- 6 fet (2026-12-06).
+- Pendents: 3–5, 7–11 i 13.
