@@ -2441,16 +2441,17 @@
 
       /* Top bar */
 
-      /* Mode toggle */
+      /* Mode toggle: una sola fila amb etiquetes curtes (revisió mòbil 2026-12-05) */
       .mode-toggle {
-        flex-direction: column;
-        gap: 8px;
+        flex-direction: row;
+        gap: 6px;
       }
 
       .mode-toggle button {
-        width: 100%;
+        flex: 1 1 0;
+        min-width: 0;
         min-height: 44px;
-        padding: 8px 12px;
+        padding: 8px 6px;
       }
     }
 
@@ -2468,7 +2469,61 @@
     .ico { width: 14px; height: 14px; vertical-align: -2px; margin-right: 6px; flex-shrink: 0; }
     .ico--sm { width: 12px; height: 12px; margin-right: 4px; vertical-align: -1px; }
 
+    /* Revisió mòbil 2026-12-05: «Per on començo?» plegat en una línia i filtres darrere d'un botó. */
+    .lbl-short,
+    .start-mobile-toggle,
+    .filters-toggle { display: none; }
+
     @media (max-width: 768px) {
+      .lbl-long { display: none; }
+      .lbl-short { display: inline; }
+
+      .start-mobile-toggle {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        min-height: 44px;
+        margin: 0 0 12px;
+        padding: 0;
+        border: none;
+        border-top: 1px solid var(--dark);
+        border-bottom: 1px solid var(--border);
+        background: none;
+        font-family: 'DM Serif Display', serif;
+        font-size: var(--fs-title);
+        font-weight: 400;
+        letter-spacing: -0.3px;
+        color: var(--dark);
+        cursor: pointer;
+        text-align: left;
+      }
+      .start-mobile-toggle svg { transition: transform 0.15s; flex-shrink: 0; }
+      .start-mobile-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+      .start.start--closed { display: none; }
+      /* La línia plegable ja fa de títol; plegat, no cal la ✕ per amagar-lo per sempre. */
+      .start .start-head { display: none; }
+      .start { border-top: none; padding-top: 0; }
+
+      .filters-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 44px;
+        padding: 0 14px;
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        background: var(--white);
+        font: inherit;
+        font-size: var(--fs-small);
+        color: var(--dark);
+        cursor: pointer;
+      }
+      .filters-toggle svg { transition: transform 0.15s; }
+      .filters-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+      .filter-bar.filter-bar--main:not(.is-open) > :not(.filters-toggle) { display: none; }
+      .filter-bar.filter-bar--main .filter-bar-label { display: none; }
+
       .filter-bar--fpo select,
       .filter-bar--fpo input[type="search"] {
         width: 100%;
@@ -2548,7 +2603,7 @@
     }
   </style>
 
-  <script src="i18n.js?v=20261219"></script>
+  <script src="i18n.js?v=20261220"></script>
   <script src="auth.js?v=20261205"></script>
   <script src="held.js?v=1"></script>
   <script src="retirats.js?v=1"></script>
@@ -2725,6 +2780,8 @@
         // Per on començo?: la franja es pot amagar i el navegador ho recorda.
         startHidden: (() => { try { return localStorage.getItem('startHidden') === '1'; } catch (e) { return false; } })(),
         gradesOpen: false,
+        startOpen: false,        // mòbil: «Per on començo?» plegat fins que es toca
+        filtersOpen: false,      // mòbil: barra de filtres plegada darrere del botó «Filtres»
         startHint: false,
         fpoDetall: {},           // { codi: {…} } cache de /api/fpo/especialitat/<codi>
         fpoExpanded: {},         // { codi: bool }
@@ -3025,6 +3082,12 @@
         // té 4 lletres o més i no hi ha cap altre filtre (si n'hi ha, ja es proposa treure'ls).
         // Consulta oberta: fitxes oficials, cerca per ocupació sencera i la seva vista de taula. Sense
         // sessió, només si auth.js obre l'accés (GFP_OPEN_ACCESS); desar coses sempre demana compte.
+        // Filtres actius de la barra (el text i la pestanya de grau ja es veuen fora del botó).
+        get activeFilterCount() {
+          return [this.filterFamilia, this.filterNivel, this.filterOld !== 'all', this.filterFavs,
+                  this.filterSepeMod, this.filterSepeHores, this.filterSepeFu].filter(Boolean).length;
+        },
+
         get canBrowse() { return this.loggedIn || window.GFP_OPEN_ACCESS === true; },
 
         get didYouMean() {
@@ -4833,7 +4896,13 @@
       <h1><span data-i18n="index.hero.h1.line1">Formació</span><br><em data-i18n="index.hero.h1.line2">Professional</em>
       </h1>
       <p class="hero-sub" data-i18n="index.hero.sub">Explora els graus de FP i la formació per a l'ocupació</p>
-      <section class="start" x-show="!startHidden" x-cloak aria-labelledby="start-title">
+      <button type="button" class="start-mobile-toggle" x-show="!startHidden" x-cloak @click="startOpen = !startOpen"
+        :aria-expanded="String(startOpen)" aria-controls="start-section">
+        <span x-text="t('start.title')"></span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <section class="start" id="start-section" x-show="!startHidden" x-cloak :class="{ 'start--closed': !startOpen }"
+        aria-labelledby="start-title">
         <div class="start-head">
           <h2 id="start-title" x-text="t('start.title')"></h2>
           <button type="button" class="start-close" @click="hideStart()" :aria-label="t('start.close')" :title="t('start.close')">
@@ -4882,11 +4951,11 @@
       <!-- No són pestanyes ARIA (no hi ha tabpanel): grup de botons amb estat premut. -->
       <div class="mode-toggle" role="group" :aria-label="t('index.mode.aria')">
         <button :class="{ active: searchMode === 'nom' }" @click="setSearchMode('nom')"
-          :aria-pressed="String(searchMode === 'nom')" x-text="t('index.mode.nom')"></button>
+          :aria-pressed="String(searchMode === 'nom')"><span class="lbl-long" x-text="t('index.mode.nom')"></span><span class="lbl-short" x-text="t('index.mode.nom.short')"></span></button>
         <button :class="{ active: searchMode === 'ocupacio' }" @click="setSearchMode('ocupacio')"
-          :aria-pressed="String(searchMode === 'ocupacio')" x-text="t('index.mode.ocupacio')"></button>
+          :aria-pressed="String(searchMode === 'ocupacio')"><span class="lbl-long" x-text="t('index.mode.ocupacio')"></span><span class="lbl-short" x-text="t('index.mode.ocupacio.short')"></span></button>
         <button :class="{ active: searchMode === 'fpo' }" @click="setSearchMode('fpo')"
-          :aria-pressed="String(searchMode === 'fpo')" x-text="t('index.mode.fpo')"></button>
+          :aria-pressed="String(searchMode === 'fpo')"><span class="lbl-long" x-text="t('index.mode.fpo')"></span><span class="lbl-short" x-text="t('index.mode.fpo.short')"></span></button>
       </div>
       <p class="fpo-note" x-show="searchMode === 'fpo'" x-text="t('fpo.note')"></p>
       <div class="mode-toggle vista-toggle" role="group" :aria-label="t('fpo.agenda.vista.aria')"
@@ -4940,7 +5009,12 @@
     </div>
 
     <!-- Secondary filter bar (only in nom mode) -->
-    <div class="filter-bar" x-show="searchMode === 'nom'">
+    <div class="filter-bar filter-bar--main" x-show="searchMode === 'nom'" :class="{ 'is-open': filtersOpen }">
+      <button type="button" class="filters-toggle" @click="filtersOpen = !filtersOpen"
+        :aria-expanded="String(filtersOpen)">
+        <span x-text="activeFilterCount ? t('index.filters.toggle_n', {n: activeFilterCount}) : t('index.filters.toggle')"></span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
       <span class="filter-bar-label" data-i18n="index.filter.label">Filtrar per:</span>
 
       <label for="filter-familia" class="sr-only" data-i18n="fpo.filter.familia">Família professional</label>
