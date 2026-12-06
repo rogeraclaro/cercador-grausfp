@@ -80,6 +80,25 @@
       panel.appendChild(anchor);
     });
 
+    /* Below 769px the language picker lives in this menu, not in the bar (mobile review 2026-12-05,
+       point 7). i18n.js marks the active one (.lang-btn--active). */
+    var langGroup = document.createElement('div');
+    langGroup.className = 'bar-menu-mobile bar-menu-lang';
+    LANGS.forEach(function (lang) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'lang-btn';
+      btn.setAttribute('data-lang', lang.code);
+      btn.lang = lang.code;
+      btn.textContent = lang.name;
+      btn.addEventListener('click', function () {
+        burger.open = false;
+        if (typeof window.setLang === 'function') window.setLang(lang.code);
+      });
+      langGroup.appendChild(btn);
+    });
+    panel.appendChild(langGroup);
+
     nav.appendChild(inline);
     nav.appendChild(burger);
     window.initBarMenu(burger);

@@ -61,8 +61,18 @@ window.GFP_OPEN_ACCESS = true;
 
   function showGuestButtons(widget) {
     widget.innerHTML =
-      '<a class="auth-btn" href="login.html">' + t('nav.login') + '</a>' +
+      '<a class="auth-btn auth-btn--login" href="login.html">' + t('nav.login') + '</a>' +
       '<a class="auth-btn auth-btn--primary" href="register.html">' + t('nav.register') + '</a>';
+    /* Below 769px «Entra» moves into the bar menu (topbar.js); site.css hides the bar button. */
+    var navPanel = document.querySelector('.bar-menu--nav .bar-menu-panel');
+    if (navPanel && !navPanel.querySelector('.bar-menu-login')) {
+      var login = document.createElement('a');
+      login.href = 'login.html';
+      login.className = 'bar-menu-mobile bar-menu-login';
+      login.setAttribute('data-i18n', 'nav.login');
+      login.textContent = t('nav.login');
+      navPanel.appendChild(login);
+    }
   }
 
   async function logout() {

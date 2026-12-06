@@ -299,7 +299,41 @@
   }
 }
 
+/* Mobile review 2026-12-05, point 7: below 769px «Entra» and the language live in the bar menu. */
+.bar-menu-mobile {
+  display: none;
+}
+
 @media (max-width: 768px) {
+  .bar-menu-panel .bar-menu-mobile {
+    display: flex;
+  }
+
+  .bar-menu-panel .bar-menu-login {
+    order: 1;
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 0 0 3px 3px;
+  }
+
+  .bar-menu-panel .bar-menu-lang {
+    order: 2;
+    flex-direction: row;
+    gap: 4px;
+    margin-top: 4px;
+    padding-top: 4px;
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+  }
+
+  .bar-menu-lang .lang-btn {
+    flex: 1 1 0;
+    justify-content: center;
+  }
+
+  .auth-btn--login,
+  .lang-menu {
+    display: none !important;
+  }
+
   .topbar {
     padding: 0 16px;
   }

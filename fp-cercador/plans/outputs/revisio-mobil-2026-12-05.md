@@ -66,4 +66,6 @@ segon pas.
   Fonts de dades darrere «⋯ Més»; tots a 44 px. Escriptori sense canvis.
 - 4 fet (2026-12-06): mateix patró a l'itinerari: «Ja el tinc» i «Compartir» a la vista; Compara, Exporta
   l'estructura i «Hi ha un error…» darrere «⋯ Més».
-- Pendents: 7–9, 11 i 13.
+- 7 fet (2026-12-06): per sota de 769 px, «Entra» i l'idioma (Català / Castellano) són al menú ☰; a la barra
+  queden «Registra't gratis» i ☰. Amb sessió no canvia.
+- Pendents: 8, 9, 11 i 13.
