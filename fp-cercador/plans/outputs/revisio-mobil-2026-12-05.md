@@ -72,4 +72,6 @@ segon pas.
   tota la targeta obre el cercador, «Fitxa ↗» enllaç a part de 44 px.
 - 9 fet (2026-12-06): Fitxa, itinerari i pàgina del grau en una sola fila sota el panell (també a escriptori);
   a mòbil sense el sagnat de 28 px, com a enllaços de 44 px i «Itinerari complet» com a etiqueta curta.
-- Pendents: 11 i 13.
+- 11 fet (2026-12-07): degradat a la vora on queden pestanyes amagades (esquerra, dreta o totes dues) i la
+  pestanya activa (tocada o de `?grado=`) sempre sencera a la vista; etiquetes sense canvis.
+- Pendents: 13.
