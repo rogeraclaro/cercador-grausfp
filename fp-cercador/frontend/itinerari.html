@@ -423,6 +423,15 @@
     .cd-legend-note { flex-basis: 100%; color: var(--warm); }
     .cd-legend ul { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 18px; }
     .cd-legend li { display: flex; align-items: center; gap: 8px; }
+    /* Mobile review 2026-12-05, point 13: on phones each entry flows as one paragraph (the swatch or
+       pill inline, the text wrapping under it) instead of two narrow flex columns. */
+    @media (max-width: 768px) {
+      .cd-legend li { display: block; }
+      .cd-legend li > svg,
+      .cd-legend li > .pill,
+      .cd-legend li > .derog-tag,
+      .cd-legend li > .badge-old { margin-right: 6px; vertical-align: middle; }
+    }
     .cd-swatch { flex: none; width: 36px; height: 8px; }
     .cd-swatch path { fill: none; stroke: var(--warm); stroke-width: 2; }
 

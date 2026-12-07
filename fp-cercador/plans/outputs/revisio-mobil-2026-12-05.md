@@ -74,4 +74,5 @@ segon pas.
   a mòbil sense el sagnat de 28 px, com a enllaços de 44 px i «Itinerari complet» com a etiqueta curta.
 - 11 fet (2026-12-07): degradat a la vora on queden pestanyes amagades (esquerra, dreta o totes dues) i la
   pestanya activa (tocada o de `?grado=`) sempre sencera a la vista; etiquetes sense canvis.
-- Pendents: 13.
+- 13 fet (2026-12-08): a mòbil cada entrada de la llegenda és un paràgraf (etiqueta en línia i text a sota).
+- Pendent: només el 12 (reobert).
