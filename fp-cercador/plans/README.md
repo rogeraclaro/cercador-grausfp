@@ -124,6 +124,7 @@ amb quins prerequisits i quins passos manuals calen al servidor.
 | 113 | Cercar per codis antics: equivalències oficials dels certificats derogats (cerca, nota amb la norma, pàgina del grau nou) | P1 | M | 106, 108, 109 | DONE i desplegat el 2026-12-05 (prod `759ecc4`) |
 | 114 | Reinici sense tall (`reload`), pàgina de manteniment per a 502/503/504 i mode manteniment manual | P1 | M | — | DONE i desplegat el 2026-12-05 |
 | 115 | Equivalències automàtiques per a cada baixa de C (cerca als sumaris del BOE, avís a l'admin) | P2 | M | 108, 113 | TODO |
+| 116 | Tipografies des de l'admin (variables CSS, `/api/fonts.css`, URL de Google Fonts, previsualització i publica) | P3 | M | — | TODO |
 
 Valors de Status: `TODO` | `IN PROGRESS` | `DONE` | `BLOCKED (motiu en una línia)` | `REJECTED (motiu en una línia)`
 
