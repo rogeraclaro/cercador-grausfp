@@ -179,7 +179,7 @@ def dispatch_centres_watch(base_url: str = "https://grausfp.es") -> int:
             "SELECT cw.id, cw.user_id, cw.oferta_key, cw.oferta_denom, cw.provincia_filter, "
             "cw.last_sent_at, cw.snapshot_json, u.email "
             "FROM centres_watch cw JOIN users u ON u.id = cw.user_id "
-            "WHERE cw.active = 1 AND u.verified = 1 AND u.deleted_at IS NULL AND u.email_notifications = 1",
+            "WHERE cw.active = 1 AND u.verified = 1 AND u.is_active = 1 AND u.deleted_at IS NULL AND u.email_notifications = 1",
         )
         for watch in watches:
             if watch["last_sent_at"] and watch["last_sent_at"][:10] == today:

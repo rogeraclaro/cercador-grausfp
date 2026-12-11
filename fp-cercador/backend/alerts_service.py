@@ -196,7 +196,7 @@ def dispatch_alerts(result: dict, base_url: str = "https://grausfp.es") -> int:
             conn,
             "SELECT a.id, a.user_id, a.filter_json, a.last_sent_at, u.email "
             "FROM alerts a JOIN users u ON u.id = a.user_id "
-            "WHERE a.active = 1 AND u.verified = 1 AND u.deleted_at IS NULL AND u.email_notifications = 1",
+            "WHERE a.active = 1 AND u.verified = 1 AND u.is_active = 1 AND u.deleted_at IS NULL AND u.email_notifications = 1",
         )
         for alert in alerts:
             # Idempotència: no enviar si ja s'ha enviat avui

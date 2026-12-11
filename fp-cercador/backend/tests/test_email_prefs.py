@@ -71,3 +71,11 @@ def test_tots_els_avisos_automatics_respecten_la_preferencia(service):
     # Un servei nou que enviï avisos a usuaris ha de filtrar igual (vegeu el pla 053).
     src = open(os.path.join(os.path.dirname(__file__), '..', service), encoding='utf-8').read()
     assert 'u.email_notifications = 1' in src
+
+
+@pytest.mark.parametrize('service', ['alerts_service.py', 'centres_watch_service.py',
+                                     'fpo_alerts_service.py', 'sepe_entity_alerts_service.py'])
+def test_cap_avis_automatic_a_comptes_desactivats(service):
+    # Pla 117: an account an admin has deactivated receives no automatic email.
+    src = open(os.path.join(os.path.dirname(__file__), '..', service), encoding='utf-8').read()
+    assert 'u.is_active = 1' in src

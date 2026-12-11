@@ -353,3 +353,15 @@ def test_un_grau_retirat_del_cataleg_porta_les_dades_que_tenia(client, data, tmp
     assert (item['disponible'], item['retirat'], item['denominacion'], item['grado']) == \
         (False, True, 'Grau ADG_B_3001', 'B')
     assert item['n_centres'] == 0
+
+
+def test_la_llista_d_un_compte_desactivat_no_es_pot_obrir(client, monkeypatch):
+    # Pla 117: deactivating the owner hides the shared list; reactivating brings it back.
+    token = _comparteix(client, _crea(client))
+    user_id = _sql("SELECT id FROM users WHERE email = 'orientador@example.com'")[0][0]
+    monkeypatch.setattr(app_module, '_check_admin', lambda req: True)
+    public = flask_app.test_client()
+    assert client.patch(f'/api/admin/users/{user_id}', json={'is_active': 0}).status_code == 200
+    assert public.get(f'/api/llista/{token}').status_code == 404
+    assert client.patch(f'/api/admin/users/{user_id}', json={'is_active': 1}).status_code == 200
+    assert public.get(f'/api/llista/{token}').status_code == 200

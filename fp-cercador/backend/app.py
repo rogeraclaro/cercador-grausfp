@@ -4967,7 +4967,9 @@ def shared_list_public(token):
     conn = _db.get_db()
     try:
         row = _db.query_one(
-            conn, "SELECT id, name, message FROM lists WHERE share_token = ? AND kind = 'shared'", (token,))
+            conn, "SELECT l.id, l.name, l.message FROM lists l JOIN users u ON u.id = l.user_id "
+                  "WHERE l.share_token = ? AND l.kind = 'shared' "
+                  "AND u.is_active = 1 AND u.deleted_at IS NULL", (token,))   # Pla 117
         if not row:
             _auth_rate_ok("shared_list", ip)
             return _reply({"error": "Llista no trobada"}, 404)
