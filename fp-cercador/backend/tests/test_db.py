@@ -77,11 +77,14 @@ def test_purge_expired_esborra_nomes_els_caducats(mem_db):
         mem_db.execute(f"INSERT INTO sessions (user_id, token, expires_at, ip) VALUES (1, ?, {exp}, '1.2.3.4')", (token,))
     for token, exp in (('t-old', "datetime('now', '-1 day')"), ('t-new', "datetime('now', '+365 days')")):
         mem_db.execute(f"INSERT INTO tokens (user_id, token, type, expires_at) VALUES (1, ?, 'email_verify', {exp})", (token,))
+    mem_db.execute("INSERT INTO verify_sends (user_id, sent_at) VALUES (1, datetime('now', '-3 days'))")
+    mem_db.execute("INSERT INTO verify_sends (user_id) VALUES (1)")
     mem_db.commit()
-    assert db.purge_expired(mem_db) == {'sessions': 1, 'tokens': 1}
+    assert db.purge_expired(mem_db) == {'sessions': 1, 'tokens': 1, 'verify_sends': 1}
     assert [r[0] for r in mem_db.execute("SELECT token FROM sessions")] == ['s-new']
     assert [r[0] for r in mem_db.execute("SELECT token FROM tokens")] == ['t-new']
-    assert db.purge_expired(mem_db) == {'sessions': 0, 'tokens': 0}
+    assert mem_db.execute("SELECT count(*) FROM verify_sends").fetchone()[0] == 1
+    assert db.purge_expired(mem_db) == {'sessions': 0, 'tokens': 0, 'verify_sends': 0}
 
 
 def test_job_diari_de_purga(tmp_path, monkeypatch):

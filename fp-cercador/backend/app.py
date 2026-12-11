@@ -3550,18 +3550,25 @@ _REGISTER_OK_MESSAGE = "Revisa el teu correu: t'hem enviat un missatge per conti
 _REGISTER_EXISTING_WINDOW = 3600   # un correu «ja tens compte» per email i hora (Pla 070)
 
 
+_AUTH_VERIFY_DAILY_LIMIT = 3  # Pla 117: verification emails per account in 24 h (register + resend)
+
+
 def _issue_verification_token(conn, user_id: int):
-    """Nou token de verificació si no se n'ha creat cap fa poc (cooldown); None si n'hi ha un de recent."""
+    """Nou token de verificació, o None si el límit d'enviaments no ho permet.
+
+    Pla 117: the limit counts emails sent (verify_sends), not stored tokens, so deleting old
+    tokens (a re-register) does not reset it. One every 2 minutes, at most 3 in 24 hours.
+    """
     import secrets as _secrets
     import db as _db
     from datetime import datetime, timezone, timedelta
-    recent = _db.query_one(
+    recent, today = _db.query_one(
         conn,
-        "SELECT 1 FROM tokens WHERE user_id = ? AND type = 'email_verify' "
-        "AND created_at > datetime('now', ?)",
-        (user_id, f"-{_AUTH_VERIFY_RESEND_COOLDOWN_MINUTES} minutes"),
+        "SELECT COALESCE(SUM(sent_at > datetime('now', ?)), 0), COUNT(*) FROM verify_sends "
+        "WHERE user_id = ? AND sent_at > datetime('now', '-24 hours')",
+        (f"-{_AUTH_VERIFY_RESEND_COOLDOWN_MINUTES} minutes", user_id),
     )
-    if recent:
+    if recent or today >= _AUTH_VERIFY_DAILY_LIMIT:
         return None
     token = _secrets.token_hex(32)
     expires = (datetime.now(timezone.utc) + timedelta(hours=24)).strftime("%Y-%m-%d %H:%M:%S")
@@ -3570,16 +3577,15 @@ def _issue_verification_token(conn, user_id: int):
         "INSERT INTO tokens (user_id, token, type, expires_at) VALUES (?, ?, 'email_verify', ?)",
         (user_id, token, expires),
     )
+    conn.execute("INSERT INTO verify_sends (user_id) VALUES (?)", (user_id,))
     conn.commit()
     return token
 
 
 @app.route("/api/auth/register", methods=["POST"])
 def auth_register():
-    import secrets as _secrets
     import db as _db
     from werkzeug.security import generate_password_hash
-    from datetime import datetime, timezone, timedelta
     data = request.get_json(silent=True) or {}
     email = (data.get("email") or "").strip().lower()
     password = data.get("password") or ""
@@ -3597,6 +3603,12 @@ def auth_register():
         if existing:
             verify_token = None
             if existing["deleted_at"] is None and existing["is_active"] and not existing["verified"]:
+                # Pla 117: the last registration sets the password and earlier links stop working,
+                # so an unverified sign-up by someone else cannot be activated with their password.
+                conn.execute("UPDATE users SET password_hash = ? WHERE id = ?", (pw_hash, existing["id"]))
+                conn.execute("DELETE FROM tokens WHERE user_id = ? AND type = 'email_verify'",
+                             (existing["id"],))
+                conn.commit()
                 verify_token = _issue_verification_token(conn, existing["id"])
         else:
             conn.execute(
@@ -3604,13 +3616,7 @@ def auth_register():
             )
             conn.commit()
             user_id = conn.execute("SELECT last_insert_rowid()").fetchone()[0]
-            token = _secrets.token_hex(32)
-            expires = (datetime.now(timezone.utc) + timedelta(hours=24)).strftime("%Y-%m-%d %H:%M:%S")
-            conn.execute(
-                "INSERT INTO tokens (user_id, token, type, expires_at) VALUES (?, ?, 'email_verify', ?)",
-                (user_id, token, expires),
-            )
-            conn.commit()
+            token = _issue_verification_token(conn, user_id)
     finally:
         conn.close()
     try:
@@ -3682,8 +3688,14 @@ def auth_verify():
         )
         if not row:
             return jsonify({"error": "Token invàlid o caducat"}), 400
-        conn.execute("UPDATE users SET verified = 1 WHERE id = ?", (row["user_id"],))
-        conn.execute("DELETE FROM tokens WHERE token = ?", (token,))
+        updated = conn.execute("UPDATE users SET verified = 1 WHERE id = ? AND verified = 0",
+                               (row["user_id"],)).rowcount
+        if updated:
+            # Pla 117: as in google_callback, nothing from before verification survives it.
+            conn.execute("DELETE FROM sessions WHERE user_id = ?", (row["user_id"],))
+            conn.execute("DELETE FROM tokens WHERE user_id = ?", (row["user_id"],))
+        else:
+            conn.execute("DELETE FROM tokens WHERE token = ?", (token,))
         conn.commit()
     finally:
         conn.close()

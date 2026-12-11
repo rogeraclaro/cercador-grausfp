@@ -456,9 +456,11 @@ def _resend(client, email="user@test.com"):
 
 
 def _expire_verify_tokens():
+    # Simulates the passing of time: the tokens expire and the earlier sends leave the limit windows.
     conn = db.get_db()
     conn.execute("UPDATE tokens SET created_at = '2000-01-01 00:00:00', expires_at = '2000-01-02 00:00:00' "
                  "WHERE type = 'email_verify'")
+    conn.execute("UPDATE verify_sends SET sent_at = '2000-01-01 00:00:00'")
     conn.commit()
     conn.close()
 
@@ -492,3 +494,59 @@ def test_reenviament_no_revela_res_ni_envia_si_no_toca(client):
     assert send.call_count == 0
     assert {r.status_code for r in responses} == {200}
     assert len({json.dumps(r.get_json(), sort_keys=True) for r in responses}) == 1
+
+
+# ---------------------------------------------------------------------------
+# Pla 117: pre-registration and verification email limit
+# ---------------------------------------------------------------------------
+
+def _age_verify_sends(minutes):
+    conn = db.get_db()
+    conn.execute("UPDATE verify_sends SET sent_at = datetime(sent_at, ?)", (f"-{minutes} minutes",))
+    conn.commit()
+    conn.close()
+
+
+def test_registre_previ_no_fixa_la_contrasenya_en_verificar(client):
+    _, first, _ = _register_mails(client, password="atacant123")
+    first_token = first.call_args[0][1]
+    _age_verify_sends(3)
+    _, second, _ = _register_mails(client, password="victima123")
+    second_token = second.call_args[0][1]
+    assert client.get(f"/api/auth/verify?token={first_token}").status_code == 400
+    assert client.get(f"/api/auth/verify?token={second_token}").status_code == 302
+    assert _login(client, password="atacant123").status_code == 401
+    assert _login(client, password="victima123").status_code == 200
+
+
+def test_verificar_tanca_les_sessions_i_tokens_anteriors(client):
+    _, verify, _ = _register_mails(client)
+    token = verify.call_args[0][1]
+    conn = db.get_db()
+    uid = conn.execute("SELECT id FROM users WHERE email = 'user@test.com'").fetchone()[0]
+    conn.execute("INSERT INTO sessions (user_id, token, expires_at, ip) "
+                 "VALUES (?, 'old-session', datetime('now', '+1 day'), '1.2.3.4')", (uid,))
+    conn.execute("INSERT INTO tokens (user_id, token, type, expires_at) "
+                 "VALUES (?, 'old-reset', 'password_reset', datetime('now', '+1 day'))", (uid,))
+    conn.commit()
+    conn.close()
+    assert client.get(f"/api/auth/verify?token={token}").status_code == 302
+    conn = db.get_db()
+    left = (conn.execute("SELECT count(*) FROM sessions WHERE user_id = ?", (uid,)).fetchone()[0],
+            conn.execute("SELECT count(*) FROM tokens WHERE user_id = ?", (uid,)).fetchone()[0])
+    conn.close()
+    assert left == (0, 0)
+
+
+def test_maxim_tres_correus_de_verificacio_al_dia(client):
+    sent = 0
+    for i in range(30):
+        if i % 2:
+            _, verify, _ = _register_mails(client)
+            sent += verify.call_count
+        else:
+            with patch("email_service.send_verification_email") as verify:
+                _resend(client)
+            sent += verify.call_count
+        _age_verify_sends(3)          # past the 2-minute cooldown, still inside the 24 h window
+    assert sent == 3

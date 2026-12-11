@@ -202,8 +202,12 @@ def purge_expired(conn) -> dict:
     """
     sessions = conn.execute("DELETE FROM sessions WHERE expires_at < datetime('now')").rowcount
     tokens = conn.execute("DELETE FROM tokens WHERE expires_at < datetime('now')").rowcount
+    # Pla 117: the verification email limit only looks back 24 h; keep 2 days.
+    verify_sends = conn.execute(
+        "DELETE FROM verify_sends WHERE sent_at < datetime('now', '-2 days')").rowcount
     conn.commit()
-    if sessions or tokens:
-        logging.getLogger(__name__).info("purge_expired: %d sessions i %d tokens caducats esborrats",
-                                         sessions, tokens)
-    return {'sessions': sessions, 'tokens': tokens}
+    if sessions or tokens or verify_sends:
+        logging.getLogger(__name__).info(
+            "purge_expired: %d sessions, %d tokens i %d enviaments de verificació esborrats",
+            sessions, tokens, verify_sends)
+    return {'sessions': sessions, 'tokens': tokens, 'verify_sends': verify_sends}
