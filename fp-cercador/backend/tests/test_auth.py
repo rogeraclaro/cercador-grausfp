@@ -550,3 +550,18 @@ def test_maxim_tres_correus_de_verificacio_al_dia(client):
             sent += verify.call_count
         _age_verify_sends(3)          # past the 2-minute cooldown, still inside the 24 h window
     assert sent == 3
+
+
+def test_login_fallit_sempre_comprova_un_hash(client):
+    _register(client)
+    _verify_user()
+    conn = db.get_db()
+    conn.execute("INSERT INTO users (email, password_hash, verified) VALUES ('g@test.com', 'google', 1)")
+    conn.commit()
+    conn.close()
+    import werkzeug.security as ws
+    for email, password in (("ningu@test.com", "x" * 10), ("g@test.com", "google"),
+                            ("user@test.com", "incorrecta1")):
+        with patch.object(ws, "check_password_hash", wraps=ws.check_password_hash) as check:
+            assert _login(client, email=email, password=password).status_code == 401
+        assert check.call_count == 1, email

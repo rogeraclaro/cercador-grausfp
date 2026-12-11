@@ -50,6 +50,7 @@ from datetime import date, datetime, timezone
 from urllib.parse import urlsplit
 
 import requests
+import werkzeug.security as _werkzeug_security
 from bs4 import BeautifulSoup
 from dotenv import load_dotenv
 from flask import Flask, Response, jsonify, redirect, request
@@ -3552,6 +3553,10 @@ _REGISTER_EXISTING_WINDOW = 3600   # un correu «ja tens compte» per email i ho
 
 _AUTH_VERIFY_DAILY_LIMIT = 3  # Pla 117: verification emails per account in 24 h (register + resend)
 
+# Pla 117: a failed login always checks one password hash, so the response time does not reveal
+# whether the email has an account (or a Google-only one, whose password_hash is 'google').
+_DUMMY_PW_HASH = _werkzeug_security.generate_password_hash(os.urandom(16).hex())
+
 
 def _issue_verification_token(conn, user_id: int):
     """Nou token de verificació, o None si el límit d'enviaments no ho permet.
@@ -3727,7 +3732,10 @@ def auth_login():
             "SELECT id, password_hash, verified, is_admin FROM users WHERE email = ? AND deleted_at IS NULL AND is_active = 1",
             (email,),
         )
-        ok = bool(user and check_password_hash(user["password_hash"], password))
+        stored = (user["password_hash"] or "") if user else ""
+        is_pw_hash = stored.startswith(("scrypt:", "pbkdf2:"))
+        pw_ok = check_password_hash(stored if is_pw_hash else _DUMMY_PW_HASH, password)
+        ok = bool(user) and is_pw_hash and pw_ok
         conn.execute(
             "INSERT INTO login_attempts (ip, email, success) VALUES (?, ?, ?)",
             (ip, email, 1 if ok else 0),
