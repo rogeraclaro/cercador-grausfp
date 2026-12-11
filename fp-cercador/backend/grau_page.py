@@ -18,12 +18,13 @@ import json
 from urllib.parse import quote
 
 # Versions dels recursos compartits: les mateixes que a les subpàgines (fonts.html).
-I18N_VERSION = '20261219'
+I18N_VERSION = '20261225'   # same ?v= as the static pages
 AUTH_VERSION = '20261211'   # same ?v= as the static pages' auth.js
 SITE_CSS_VERSION = '7'
 FOOTER_VERSION = '4'
 TOPBAR_VERSION = '1'
 FEEDBACK_VERSION = '8'
+SHARE_VERSION = '1'
 
 # Sister site with the accredited-centres search (same host as the topbar link).
 CENTRES_URL = 'https://centres.grausfp.es'
@@ -161,6 +162,27 @@ _CSS = """
       line-height: 1.05; margin-bottom: 14px; overflow-wrap: anywhere; max-width: 28ch; }
     .hero .hero-sub { font-size: var(--fs-lead); color: var(--warm); }
     .tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    /* Pla 118: Compartir (same look as the share button of itinerari.html) */
+    .share { position: relative; display: inline-block; margin-top: 14px; }
+    .share[hidden], .share-menu[hidden] { display: none; }
+    .share-btn { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; background: var(--white);
+      color: var(--dark); border: 1px solid var(--dark); border-radius: 14px; padding: 4px 12px; font: inherit;
+      font-size: var(--fs-small); font-weight: 500; min-height: 32px; }
+    .share-btn:hover, .share-btn[aria-expanded="true"] { background: var(--dark); color: var(--white); }
+    .share-btn svg { width: 13px; height: 13px; }
+    .share-menu { position: absolute; top: calc(100% + 6px); left: 0; z-index: 50; min-width: 210px; padding: 4px 0;
+      background: var(--white); border: 1px solid var(--border); border-top: 2px solid var(--dark); border-radius: 4px;
+      box-shadow: 0 8px 24px rgba(28, 20, 16, 0.14); }
+    .share-menu a, .share-menu button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px;
+      padding: 0 14px; background: none; border: none; font: inherit; font-size: var(--fs-body); color: var(--dark);
+      text-align: left; text-decoration: none; cursor: pointer; }
+    .share-menu svg { width: 16px; height: 16px; flex-shrink: 0; }
+    .share-menu a:hover, .share-menu button:hover { background: var(--warm2); }
+    .share-menu .share-copied { color: var(--ok-ink); font-weight: 600; }
+    .share-btn:focus-visible, .share-menu a:focus-visible, .share-menu button:focus-visible {
+      outline: 2px solid var(--warm); outline-offset: 2px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+      clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
     .tag { display: inline-block; font-size: var(--fs-small); padding: 2px 8px; border: 1px solid var(--border);
       border-radius: 3px; background: var(--white); color: var(--dark); text-decoration: none; }
     a.tag:hover { background: var(--warm2); }
@@ -466,6 +488,38 @@ def _equivalencies_html(entries: list) -> str:
     return h + '</section>\n'
 
 
+_SHARE_ICON = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" '
+               'stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/>'
+               '<circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>')
+_LINK_ICON = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" '
+              'stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/>'
+              '<path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>')
+_WA_ICON = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" '
+            'stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.6A8.4 8.4 0 1 1 '
+            '21 11.5z"/></svg>')
+_MAIL_ICON = ('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" '
+              'stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/>'
+              '<path d="M3 7l9 6 9-6"/></svg>')
+
+
+def share_html(canonical: str, name: str) -> str:
+    """Pla 118: «Compartir» button for the hero, wired by /share.js. It shares the canonical URL
+    (never location.href, which may carry tracking parameters). Hidden until the script runs."""
+    return (f'    <div class="share" data-share-url="{_e(canonical)}" data-share-name="{_e(name)}" hidden>\n'
+            f'      <button type="button" class="share-btn" aria-expanded="false">{_SHARE_ICON}'
+            '<span data-i18n="itin.share">Compartir</span></button>\n'
+            '      <div class="share-menu" role="menu" hidden>\n'
+            f'        <button type="button" role="menuitem" data-share-copy>{_LINK_ICON}'
+            '<span data-i18n="itin.share.copy">Copiar enlace</span></button>\n'
+            f'        <a role="menuitem" data-share-wa href="https://wa.me/" target="_blank" rel="noopener">{_WA_ICON}'
+            'WhatsApp</a>\n'
+            f'        <a role="menuitem" data-share-mail href="mailto:">{_MAIL_ICON}'
+            '<span data-i18n="itin.share.email">Correo</span></a>\n'
+            '      </div>\n'
+            '      <span class="sr-only" aria-live="polite"></span>\n'
+            f'    </div>\n    <script src="/share.js?v={SHARE_VERSION}" defer></script>\n')
+
+
 def render_grau(rec: dict, ctx: dict, site_url: str) -> str:
     """
     HTML de la pàgina d'un grau.
@@ -501,7 +555,8 @@ def render_grau(rec: dict, ctx: dict, site_url: str) -> str:
 
     body = _crumbs(crumbs)
     body += (f'  <div class="hero">\n    <p class="eyebrow">Grado {_e(grado)} · {_e(GRADO_NOM.get(grado, ""))}</p>\n'
-             f'    <h1>{_e(den)}</h1>\n    <div class="tags">{"".join(tags)}</div>\n  </div>\n\n')
+             f'    <h1>{_e(den)}</h1>\n    <div class="tags">{"".join(tags)}</div>\n'
+             + share_html(canonical, den) + '  </div>\n\n')
     # Pla 089: feedback.js hi afegeix «¿Hay un error en esta ficha?» (sense JavaScript, no surt).
     body += (f'  <main class="content" lang="es" data-report-ref="{_e(rec["ref"])}" '
              f'data-report-label="{_e(den)}">\n')

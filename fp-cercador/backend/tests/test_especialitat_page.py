@@ -182,3 +182,10 @@ def test_el_refresc_registra_les_retirades(tmp_path):
     reg = sepe_retirades.load(str(tmp_path / sepe_retirades.REGISTRY_FILE))
     assert list(reg) == ['B2'] and reg['B2']['absent_des_de'] == date.today().isoformat()
     assert reg['B2']['vist_per_ultim_cop'] == date.fromtimestamp(1793577600.0).isoformat()
+
+
+def test_boto_compartir_nomes_si_hi_ha_url_canonica():
+    # Pla 118: a live speciality can be shared; a retired one (no canonical URL) cannot.
+    assert f'data-share-url="{SITE}/especialitat/SSCE22"' in _render()
+    retirada = _render(retirada={'vist_per_ultim_cop': '2026-11-01', 'absent_des_de': '2026-11-08'}, indexable=False)
+    assert 'data-share-url' not in retirada and 'share.js' not in retirada

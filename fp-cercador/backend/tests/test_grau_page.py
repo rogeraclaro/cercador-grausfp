@@ -363,7 +363,7 @@ def test_topbar_es_la_compartida(client):
     assert '<script src="/topbar.js?v=1"></script>' in body
     assert 'lang-selector' not in body
     assert '/site.css?v=7"' in body
-    assert '/i18n.js?v=20261219"' in body
+    assert '/i18n.js?v=20261225"' in body
 
 
 CENTRES_SEARCH = 'centres.grausfp.es/es/search'
@@ -645,3 +645,11 @@ def test_correspondencia_del_cicle_amb_enllac_al_boe_i_als_certificats():
     assert 'UC0089_2 + UC0092_2' in html
     assert '<a href="/grau/FMEH0109">FMEH0109 Mecanizado &amp; viruta</a>' in html
     assert html.count('Certificados del plan antiguo') == 1
+
+
+def test_boto_compartir_amb_l_url_canonica(client):
+    # Pla 118: the share button shares the canonical URL and loads share.js.
+    body = _page(client, 'UF0620~IMA')
+    assert f'data-share-url="{SITE}/grau/UF0620~IMA" data-share-name="Replanteo de redes"' in body
+    assert '<script src="/share.js?v=' in body
+    assert body.count('data-share-url=') == 1

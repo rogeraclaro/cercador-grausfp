@@ -12,7 +12,7 @@ a request to the SEPE, which must not happen on every crawler visit).
 from datetime import date
 from urllib.parse import quote
 
-from grau_page import _crumbs, _e, _fmt_date, _q, _shell
+from grau_page import _crumbs, _e, _fmt_date, _q, _shell, share_html
 
 SEPE_SEARCH_URL = 'https://sede.sepe.gob.es/FOET_CATALOGO_EEFF_SEDE/flows/main'
 VIGENCIA_AVIS_DIES = 183   # same rule as fpoVigenciaAviat in index.html
@@ -242,7 +242,10 @@ def render_especialitat(esp: dict, ctx: dict, site_url: str, today: date | None 
              f'    <h1>{_e(tm)}</h1>\n')
     if esp.get('tca') and esp['tca'] != tm:
         body += f'    <p class="hero-sub">En catalán: <span lang="ca">{_e(esp["tca"])}</span></p>\n'
-    body += f'    <div class="tags">{"".join(tags)}</div>\n  </div>\n\n'
+    body += f'    <div class="tags">{"".join(tags)}</div>\n'
+    if canonical:   # Pla 118: no share button on a retired speciality (it has no canonical URL)
+        body += share_html(canonical, tm)
+    body += '  </div>\n\n'
     body += (f'  <main class="content" lang="es" data-report-espec="{_e(codi)}" data-report-label="{_e(tm)}">\n'
              if not retirada else '  <main class="content" lang="es">\n')
     if retirada:
