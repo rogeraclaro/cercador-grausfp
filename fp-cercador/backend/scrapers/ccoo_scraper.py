@@ -12,9 +12,12 @@ import time
 import requests
 from bs4 import BeautifulSoup
 
+from scrapers.own_url import get_own
+
 logger = logging.getLogger(__name__)
 
 API = 'https://fundaciopacopuerto.cat/wp-json/wp/v2'
+HOST = 'fundaciopacopuerto.cat'   # Pla 117: product pages are fetched only from here
 PAUSA_S = 0.2
 _UA = ('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
        '(KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36')
@@ -140,7 +143,7 @@ def build_ccoo_cursos(session=None) -> list[dict]:
         if not es_fpo(p, root_of):
             continue
         try:
-            r = session.get(p['link'], headers={'User-Agent': _UA}, timeout=30)
+            r = get_own(session, p.get('link'), HOST, headers={'User-Agent': _UA}, timeout=30)
             r.raise_for_status()
             out.append(normalize(p, parse_page(r.text), root_of, cats_by_id, locs))
         except requests.RequestException as exc:

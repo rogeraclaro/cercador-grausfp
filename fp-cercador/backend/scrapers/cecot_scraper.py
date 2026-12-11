@@ -11,6 +11,8 @@ import time
 import requests
 from bs4 import BeautifulSoup
 
+from scrapers.own_url import clean_url
+
 logger = logging.getLogger(__name__)
 
 LIST_URL = 'https://formacio.cecot.org/courses/list?public=1'
@@ -95,7 +97,7 @@ def normalize(item: dict, detail: dict | None) -> dict:
             'horari': {}, 'lat': None, 'lon': None,
         },
         'horariText': horari,
-        'fitxaUrl': DETAIL_URL.format(codi=codi),
+        'fitxaUrl': clean_url(DETAIL_URL.format(codi=codi)),   # Pla 117
     }
 
 

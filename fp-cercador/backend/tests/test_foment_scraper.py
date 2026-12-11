@@ -71,6 +71,8 @@ def test_list_course_urls_castella_sense_fragment_ni_repetits():
 
 
 class _Resp:
+    is_redirect = False
+
     def __init__(self, text='', exc=None):
         self.text, self._exc = text, exc
 
@@ -82,8 +84,10 @@ class _Resp:
 class _Sess:
     def __init__(self, pages):
         self.pages = pages
+        self.calls = []
 
-    def get(self, url, timeout=30):
+    def get(self, url, timeout=30, **kw):
+        self.calls.append(url)
         r = self.pages[url]
         return r if isinstance(r, _Resp) else _Resp(r)
 
@@ -100,3 +104,25 @@ def test_build_salta_les_fitxes_que_fallen(monkeypatch):
     })
     out = fo.build_foment_cursos(session=sess)     # 'ok#edicion...' no es torna a baixar
     assert len(out) == 2 and all(c['idCurs'].startswith('FOMENT:ok:') for c in out)
+
+
+def test_una_url_d_un_altre_host_no_es_demana(monkeypatch):
+    # Pla 117: the sitemap is third-party data; 127.0.0.1 or plain http must not be fetched.
+    monkeypatch.setattr(fo, 'PAUSA_S', 0)
+    sitemap = ('<loc>http://127.0.0.1:3001/formacion/x</loc>'
+               '<loc>http://www.fomentformacio.com/formacion/http</loc>'
+               '<loc>https://www.fomentformacio.com.mal.example/formacion/y</loc>'
+               '<loc>https://www.fomentformacio.com/formacion/ok</loc>')
+    sess = _Sess({fo.SITEMAP_URL: sitemap, 'https://www.fomentformacio.com/formacion/ok': HTML})
+    fo.build_foment_cursos(session=sess)
+    assert sess.calls == [fo.SITEMAP_URL, 'https://www.fomentformacio.com/formacion/ok']
+
+
+def test_una_redireccio_fora_del_host_no_se_segueix(monkeypatch):
+    monkeypatch.setattr(fo, 'PAUSA_S', 0)
+    redirect = _Resp()
+    redirect.is_redirect, redirect.headers = True, {'Location': 'http://127.0.0.1:3001/admin'}
+    sess = _Sess({fo.SITEMAP_URL: '<loc>https://www.fomentformacio.com/formacion/r</loc>',
+                  'https://www.fomentformacio.com/formacion/r': redirect})
+    assert fo.build_foment_cursos(session=sess) == []
+    assert '127.0.0.1' not in ' '.join(sess.calls)

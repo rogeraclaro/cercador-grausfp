@@ -14,9 +14,12 @@ import time
 import requests
 from bs4 import BeautifulSoup
 
+from scrapers.own_url import get_own, own_url
+
 logger = logging.getLogger(__name__)
 
 SITEMAP_URL = 'https://www.fomentformacio.com/curso_foment-sitemap.xml'
+HOST = 'www.fomentformacio.com'   # Pla 117: course pages are fetched only from here
 PAUSA_S = 0.2
 
 _UA = ('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
@@ -45,7 +48,7 @@ def _hores(text) -> float:
 def list_course_urls(sitemap_xml: str) -> list[str]:
     """Fitxes en castellà, sense fragment (`#edicion-...`, permalinks d'edició) ni repetits."""
     urls = (u.split('#')[0] for u in re.findall(r'<loc>([^<]+)</loc>', sitemap_xml or ''))
-    return list(dict.fromkeys(u for u in urls if '/formacion/' in u))
+    return list(dict.fromkeys(u for u in urls if '/formacion/' in u and own_url(u, HOST)))
 
 
 def parse_course(html: str, url: str) -> list[dict]:
@@ -112,7 +115,7 @@ def build_foment_cursos(session=None) -> list[dict]:
     out = []
     for url in list_course_urls(resp.text):
         try:
-            r = session.get(url, timeout=30)
+            r = get_own(session, url, HOST, timeout=30)
             r.raise_for_status()
             out.extend(parse_course(r.text, url))
         except requests.RequestException as exc:

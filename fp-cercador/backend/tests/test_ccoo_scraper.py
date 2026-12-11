@@ -70,6 +70,8 @@ def test_es_fpo_exclou_oposicions_i_sindical():
 
 
 class _Resp:
+    is_redirect = False
+
     def __init__(self, data=None, text=''):
         self._data, self.text = data, text
 
@@ -84,7 +86,7 @@ class _Sess:
     def __init__(self):
         self.calls = []
 
-    def get(self, url, params=None, headers=None, timeout=None):
+    def get(self, url, params=None, headers=None, timeout=None, **kw):
         self.calls.append(url)
         if url.endswith('/product_cat'):
             return _Resp(CATS if (params or {}).get('page', 1) == 1 else [])
@@ -92,8 +94,12 @@ class _Sess:
             return _Resp(LOCS if (params or {}).get('page', 1) == 1 else [])
         if url.endswith('/product'):
             if (params or {}).get('page') == 1:
-                return _Resp([{'id': 1, 'link': 'https://x/ok/', 'product_cat': [158], 'localitat': [289]},
-                              {'id': 2, 'link': 'https://x/opo/', 'product_cat': [142], 'localitat': [289]}])
+                return _Resp([{'id': 1, 'link': 'https://fundaciopacopuerto.cat/ok/', 'product_cat': [158],
+                               'localitat': [289]},
+                              {'id': 2, 'link': 'https://fundaciopacopuerto.cat/opo/', 'product_cat': [142],
+                               'localitat': [289]},
+                              {'id': 3, 'link': 'http://127.0.0.1:8080/', 'product_cat': [158],
+                               'localitat': [289]}])
             return _Resp([])
         return _Resp(text=PAGE)
 
@@ -103,4 +109,5 @@ def test_build_filtra_i_no_baixa_les_fitxes_excloses(monkeypatch):
     sess = _Sess()
     out = cc.build_ccoo_cursos(session=sess)
     assert [c['idCurs'] for c in out] == ['CCOO:1']
-    assert 'https://x/opo/' not in sess.calls
+    assert 'https://fundaciopacopuerto.cat/opo/' not in sess.calls
+    assert not any('127.0.0.1' in u for u in sess.calls)     # Pla 117: only the source's own host

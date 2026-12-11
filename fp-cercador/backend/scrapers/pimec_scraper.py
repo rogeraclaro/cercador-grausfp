@@ -15,6 +15,8 @@ import time
 import requests
 from bs4 import BeautifulSoup
 
+from scrapers.own_url import clean_url
+
 logger = logging.getLogger(__name__)
 
 BASE = 'https://pimecformacio.org'
@@ -136,7 +138,7 @@ def normalize_curs(card: dict, area: str = '') -> dict:
             'comarca': '', 'telefon': '', 'email': '', 'web': '', 'idCentre': '',
             'horari': {}, 'lat': None, 'lon': None,
         },
-        'fitxaUrl': card['url'],
+        'fitxaUrl': clean_url(card['url']),   # Pla 117
     }
 
 
