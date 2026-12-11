@@ -3997,11 +3997,15 @@ def auth_forgot_password():
                 (user["id"], token, expires),
             )
             conn.commit()
-            try:
-                import email_service
-                email_service.send_password_reset_email(email, token, BASE_URL)
-            except Exception as exc:
-                logger.error("Error enviant email de reset: %s", exc)
+
+            def send(email=email, token=token):
+                try:
+                    import email_service
+                    email_service.send_password_reset_email(email, token, BASE_URL)
+                except Exception as exc:
+                    logger.error("Error enviant email de reset: %s", exc)
+            # Pla 117: sent after the response, so its time does not reveal that the account exists.
+            _run_in_background(send)
     finally:
         conn.close()
     return jsonify({"message": "Si l'email existeix, rebràs un missatge."}), 200

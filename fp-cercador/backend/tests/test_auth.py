@@ -37,6 +37,14 @@ def client():
         yield c
 
 
+@pytest.fixture(autouse=True)
+def sync_background(request, monkeypatch):
+    """Background emails run inline so the tests can count them (not for the timing test)."""
+    if request.node.name != "test_he_oblidat_la_contrasenya_no_espera_el_correu":
+        import app as app_module
+        monkeypatch.setattr(app_module, "_run_in_background", lambda fn: fn())
+
+
 def _register(client, email="user@test.com", password="password123"):
     with patch("email_service.send_verification_email"):
         return client.post(
@@ -565,3 +573,18 @@ def test_login_fallit_sempre_comprova_un_hash(client):
         with patch.object(ws, "check_password_hash", wraps=ws.check_password_hash) as check:
             assert _login(client, email=email, password=password).status_code == 401
         assert check.call_count == 1, email
+
+
+def test_he_oblidat_la_contrasenya_no_espera_el_correu(client):
+    # Pla 117: an existing account must not answer slower than a missing one.
+    import time
+    _register(client)
+    _verify_user()
+    with patch("email_service.send_password_reset_email", side_effect=lambda *a: time.sleep(0.5)) as send:
+        start = time.monotonic()
+        rv = client.post("/api/auth/forgot-password", data=json.dumps({"email": "user@test.com"}),
+                         content_type="application/json")
+        elapsed = time.monotonic() - start
+        time.sleep(0.6)                      # let the thread finish inside the patch
+    assert rv.status_code == 200 and elapsed < 0.2
+    assert send.call_count == 1
