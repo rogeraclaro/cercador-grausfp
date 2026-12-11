@@ -5495,8 +5495,9 @@ def centres_watch_create():
         provincia_filter = provincia_filter.strip().upper() or None
     if not oferta_key or not oferta_denom:
         return jsonify({"error": "oferta_key i oferta_denom són obligatoris"}), 400
-    # Pla 117: bounded lengths (a ref is at most ~20 characters, a grau name under 300).
-    if len(oferta_key) > 40 or len(oferta_denom) > 300 or len(provincia_filter or "") > 60:
+    # Pla 117: bounded lengths. Refs follow oferta_ref.REF_RE (up to 160; D refs are slugs of ~85
+    # characters today); the longest grau name is ~230.
+    if len(oferta_key) > 160 or len(oferta_denom) > 300 or len(provincia_filter or "") > 60:
         return jsonify({"error": "oferta_key, oferta_denom o provincia_filter massa llargs"}), 400
     if oferta_key.isascii() and oferta_key.isdigit():
         rec = _resolve_oferta(oferta_id=int(oferta_key))

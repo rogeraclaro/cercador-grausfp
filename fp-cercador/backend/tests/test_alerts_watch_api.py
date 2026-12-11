@@ -147,7 +147,7 @@ def test_filter_json_nomes_desa_els_criteris_coneguts():
     assert json.loads(stored) == {"texto": "x"}
 
 
-@pytest.mark.parametrize("body", [{"oferta_key": "K" * 41, "oferta_denom": "D"},
+@pytest.mark.parametrize("body", [{"oferta_key": "K" * 161, "oferta_denom": "D"},
                                   {"oferta_key": "K", "oferta_denom": "D" * 301},
                                   {"oferta_key": 5, "oferta_denom": "D"}])
 def test_seguiment_amb_camps_massa_llargs_o_no_text(body):
