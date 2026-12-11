@@ -1248,8 +1248,11 @@ def _resolve_ficha_id(codigo: str):
     if cached is not None and fresh:
         return cached
 
-    with _ficha_index_lock:
-        # Pot haver-se reconstruït mentre esperàvem el lock.
+    # Pla 117: a rebuild scans todofp for seconds. Only one request waits for it; the others get
+    # the map as it is (or the caller's fallback redirect) instead of queueing on the lock.
+    if not _ficha_index_lock.acquire(blocking=False):
+        return cached
+    try:
         now = time.monotonic()
         needs_rebuild = (now - _ficha_index["built_at"]) >= _FICHA_INDEX_TTL or codigo not in _ficha_index["map"]
         if needs_rebuild and (now - _ficha_index["last_attempt"]) >= _FICHA_MISS_REBUILD_FLOOR:
@@ -1257,6 +1260,8 @@ def _resolve_ficha_id(codigo: str):
             new_map = _build_ficha_index()
             _ficha_index.update(built_at=time.monotonic(), map=new_map)
         return _ficha_index["map"].get(codigo)
+    finally:
+        _ficha_index_lock.release()
 
 
 @app.route('/api/og-page/<page>')

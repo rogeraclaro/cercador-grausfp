@@ -74,3 +74,38 @@ def test_error_de_todofp_no_es_reintenta_a_cada_peticio(env, monkeypatch):
         rv = _get(client, KNOWN)
         assert "/buscador?grado=A" in rv.headers["Location"]
     assert len(calls) == 1
+
+
+def test_una_reconstruccio_lenta_no_bloqueja_les_altres_peticions(monkeypatch):
+    # Pla 117: while one request rebuilds the index, the others answer at once.
+    import threading
+    import time as real_time
+    started = threading.Event()
+
+    def slow_parse_all():
+        started.set()
+        real_time.sleep(2)
+        return {"A": [{"codigo": KNOWN, "ficha_id": 7}]}
+
+    monkeypatch.setattr(app_module.buscador_scraper, "parse_buscador_all", slow_parse_all)
+    monkeypatch.setattr(app_module, "_ficha_index",
+                        {"built_at": 0.0, "map": {}, "last_attempt": float("-inf")})
+    app.config["TESTING"] = True
+    timings = []
+
+    def request():
+        start = real_time.monotonic()
+        with app.test_client() as client:
+            _get(client, KNOWN)
+        timings.append(real_time.monotonic() - start)
+
+    first = threading.Thread(target=request)
+    first.start()
+    started.wait(1)
+    others = [threading.Thread(target=request) for _ in range(3)]
+    for t in others:
+        t.start()
+    for t in others + [first]:
+        t.join(5)
+    assert len([t for t in timings if t < 0.2]) == 3
+    assert max(timings) >= 1.9
