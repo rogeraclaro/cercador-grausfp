@@ -19,6 +19,7 @@ from urllib.parse import quote
 
 # Versions dels recursos compartits: les mateixes que a les subpàgines (fonts.html).
 I18N_VERSION = '20261219'
+AUTH_VERSION = '20261211'   # same ?v= as the static pages' auth.js
 SITE_CSS_VERSION = '7'
 FOOTER_VERSION = '4'
 TOPBAR_VERSION = '1'
@@ -273,7 +274,7 @@ def _shell(*, title: str, description: str, canonical: str | None, body: str,
   <style>{_CSS}  </style>
   {head_extra}
   <script src="/i18n.js?v={I18N_VERSION}"></script>
-  <script src="/auth.js?v={I18N_VERSION}"></script>
+  <script src="/auth.js?v={AUTH_VERSION}"></script>
 </head>
 
 <body>

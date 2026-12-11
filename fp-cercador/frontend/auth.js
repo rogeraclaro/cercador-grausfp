@@ -77,6 +77,8 @@ window.GFP_OPEN_ACCESS = true;
 
   async function logout() {
     await fetch(API_BASE + '/api/auth/logout', { method: 'POST', credentials: 'include' }).catch(function () { });
+    // Pla 117: on a shared computer the next account must not inherit this one's «Ja el tinc».
+    try { localStorage.removeItem('heldRefs'); } catch (e) { }
     window.location.reload();
   }
 

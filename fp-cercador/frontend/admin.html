@@ -480,6 +480,7 @@
 
     async function adminLogout() {
       await fetch(API_BASE + '/api/auth/logout', { method: 'POST', credentials: 'include' });
+      try { localStorage.removeItem('heldRefs'); } catch (e) { }   // Pla 117
       window.location.href = 'login.html';
     }
 
