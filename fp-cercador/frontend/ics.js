@@ -10,7 +10,14 @@
 
   function escapeText(s) {
     return String(s == null ? '' : s)
-      .replace(/\\/g, '\\\\').replace(/;/g, '\;').replace(/,/g, '\\,').replace(/\r\n|\r|\n/g, '\\n');
+      .replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r\n|\r|\n/g, '\\n');
+  }
+
+  /* Pla 117: fitxaUrl comes from other sites. Only http(s), with no spaces or control characters,
+     so it cannot break out of its line and add properties or events. */
+  function safeUri(url) {
+    var s = String(url == null ? '' : url);
+    return /^https?:\/\/[^\s\x00-\x1f\x7f]+$/i.test(s) ? s : '';
   }
 
   function utf8Length(ch) {
@@ -62,11 +69,12 @@
     var where = [curs.centreNom || centre.nom,
       curs.centreAdreca || [centre.carrer, centre.cp, centre.municipi].filter(Boolean).join(', ')]
       .filter(Boolean).join(', ');
+    var fitxaUrl = safeUri(curs.fitxaUrl);
     var details = [];
     if (curs.hores) details.push(L.hores + ': ' + Math.round(curs.hores));
     if (curs.modalitat) details.push(L.modalitat + ': ' + curs.modalitat);
     if (curs.dataFi) details.push(L.fi + ': ' + longDate(curs.dataFi));
-    if (curs.fitxaUrl) details.push(L.fitxa + ': ' + curs.fitxaUrl);
+    if (fitxaUrl) details.push(L.fitxa + ': ' + fitxaUrl);
     var stamp = (now || new Date()).toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
     var lines = [
       'BEGIN:VCALENDAR',
@@ -83,7 +91,7 @@
     ];
     if (where) lines.push('LOCATION:' + escapeText(where));
     if (details.length) lines.push('DESCRIPTION:' + escapeText(details.join('\n')));
-    if (curs.fitxaUrl) lines.push('URL:' + curs.fitxaUrl);
+    if (fitxaUrl) lines.push('URL:' + fitxaUrl);
     lines.push('TRANSP:TRANSPARENT', 'END:VEVENT', 'END:VCALENDAR');
     return lines.map(fold).join('\r\n') + '\r\n';
   }

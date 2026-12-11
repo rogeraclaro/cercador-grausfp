@@ -5,6 +5,7 @@ Crida notify_if_new() després de cada refresh reeixit. Si les variables
 BREVO_API_KEY / BREVO_LIST_ID / BREVO_SENDER_EMAIL no estan configurades,
 no fa res (no trenca el refresh).
 """
+import html
 import json
 import logging
 import os
@@ -39,10 +40,12 @@ def _save_state(state: dict) -> None:
 def _build_html(items: list, base_url: str) -> str:
     rows = []
     for it in items:
-        summary = item_summary(it["changes"]).replace("\n", "<br>")
+        # Pla 117: family names and titles come from other sites; escape before adding markup.
+        summary = html.escape(item_summary(it["changes"])).replace("\n", "<br>")
         rows.append(
             f"<div style='margin-bottom:20px'>"
-            f"<strong>{it['ts'][:10]}</strong> — {it['total']} ensenyaments publicats<br>"
+            f"<strong>{html.escape(str(it['ts'])[:10])}</strong> — "
+            f"{html.escape(str(it['total']))} ensenyaments publicats<br>"
             f"<span style='color:#555'>{summary}</span>"
             f"</div>"
         )
@@ -53,7 +56,7 @@ def _build_html(items: list, base_url: str) -> str:
         f"{body}"
         "<hr style='margin-top:32px'>"
         "<p style='font-size:12px;color:#888'>Consulta tots els ensenyaments a "
-        f"<a href='{base_url}'>{base_url.split('://', 1)[-1]}</a></p>"
+        f"<a href='{html.escape(base_url)}'>{html.escape(base_url.split('://', 1)[-1])}</a></p>"
         "</body></html>"
     )
 

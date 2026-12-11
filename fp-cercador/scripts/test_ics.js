@@ -40,9 +40,9 @@ test('UID estable i sense caràcters estranys', () => {
 
 test('títol amb comes, punt i coma i accents: escapat', () => {
   assert.strictEqual(prop(buildIcs(CURS, 'ca', NOW), 'SUMMARY'),
-    'SUMMARY:Gestió comptable\\, fiscal i laboral\; nivell 2');
+    'SUMMARY:Gestió comptable\\, fiscal i laboral\\; nivell 2');
   assert.strictEqual(prop(buildIcs(CURS, 'es', NOW), 'SUMMARY'),
-    'SUMMARY:Gestión contable\\, fiscal y laboral\; nivel 2');
+    'SUMMARY:Gestión contable\\, fiscal y laboral\\; nivel 2');
   const estrany = buildIcs({ ...CURS, titol: { ca: 'Barra \\ i salt\nde línia' } }, 'ca', NOW);
   assert.strictEqual(prop(estrany, 'SUMMARY'), 'SUMMARY:Barra \\\\ i salt\\nde línia');
 });
@@ -86,4 +86,13 @@ test('sense data d\'inici no hi ha fitxer', () => {
 test('nom del fitxer', () => {
   assert.strictEqual(fileName(CURS, 'ca'), 'curs-gestio-comptable-fiscal-i-laboral-nivell-2.ics');
   assert.strictEqual(fileName({ titol: {} }, 'ca'), 'curs-fpo.ics');
+});
+
+test('una fitxaUrl amb salts de línia no afegeix cap esdeveniment ni propietat (pla 117)', () => {
+  const ics = buildIcs({ ...CURS, fitxaUrl: 'https://x.example/a\r\nBEGIN:VEVENT\r\nSUMMARY:fals' }, 'ca', NOW);
+  assert.strictEqual(ics.split('BEGIN:VEVENT').length - 1, 1);
+  assert.ok(!prop(ics, 'URL'));
+  assert.ok(!prop(ics, 'DESCRIPTION').includes('Fitxa'));
+  assert.ok(!prop(buildIcs({ ...CURS, fitxaUrl: 'javascript:alert(1)' }, 'ca', NOW), 'URL'));
+  assert.strictEqual(prop(buildIcs(CURS, 'ca', NOW), 'URL'), 'URL:' + CURS.fitxaUrl);
 });
