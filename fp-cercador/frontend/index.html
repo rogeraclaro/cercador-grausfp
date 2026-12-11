@@ -1789,6 +1789,21 @@
       outline-offset: -2px;
     }
 
+    /* Pla 118: «Compartir» entre els botons del detall (especialitats i cursos) */
+    .row-share--doc { margin-left: 0; }
+    .share-doc { display: inline-flex; align-items: center; gap: 6px; }
+    .share-doc svg { width: 12px; height: 12px; }
+    .share-doc[aria-expanded="true"] { background: var(--warm2); }
+
+    /* Pla 118: curs obert des d'un enllaç compartit */
+    .fpo-curs--focus {
+      outline: 2px solid var(--warm);
+      outline-offset: 4px;
+      background: var(--warm2);
+    }
+    .fpo-curs:focus { outline: none; }
+    .fpo-curs--focus:focus { outline: 2px solid var(--warm); }
+
     /* Pla 084: «+ Llista» reutilitza el botó i el menú de compartir */
     .row-list-msg,
     .row-list-hint {
@@ -2749,7 +2764,7 @@
     }
   </style>
 
-  <script src="i18n.js?v=20261224"></script>
+  <script src="i18n.js?v=20261225"></script>
   <script src="auth.js?v=20261211"></script>
   <script src="held.js?v=1"></script>
   <script src="retirats.js?v=1"></script>
@@ -2934,6 +2949,9 @@
         fpoExpanded: {},         // { codi: bool }
         fpoByCert: {},           // { codigo: {nCursos,…} } cache de /api/fpo/by-cert (integració C LOE)
         _fpoOpenOnLoad: null,    // codi d'especialitat a obrir en carregar (param ?esp=)
+        _fpoCursOnLoad: null,    // Pla 118: curs a mostrar en carregar (param ?curs=)
+        fpoCursFocus: null,      // Pla 118: idCurs marcat (enllaç compartit)
+        fpoCursGone: null,       // Pla 118: codi d'especialitat amb el curs de l'enllaç ja fora de l'oferta
         fpoFavSet: new Set(),    // Pla 061 — codis d'especialitat FPO desats per l'usuari
         fpoFavCourses: {},       // Pla 061 — { codi: Set(curs_id) } cursos marcats
         fpoFavBusy: false,
@@ -3095,6 +3113,11 @@
               this.searchMode = 'fpo';
               const espParam = _params.get('esp');
               if (espParam) { this.fpoFilters.especialitat = espParam; this._fpoOpenOnLoad = espParam; }
+              // Pla 118: ?curs=<idCurs> (enllaç d'un curs compartit). Mateix format que valida el backend.
+              const cursParam = _params.get('curs');
+              if (espParam && cursParam && /^[A-Za-z0-9][A-Za-z0-9:.\/_-]{0,199}$/.test(cursParam)) {
+                this._fpoCursOnLoad = cursParam;
+              }
               this.fetchFpoEspecs();
               if (_params.get('vista') === 'agenda') this.setFpoVista('agenda');
             }
@@ -4393,10 +4416,49 @@
           } catch (e) { this.listMsg = t('lists.error'); }
         },
         copyRowLink(row) {
-          navigator.clipboard.writeText(this.rowShareUrl(row)).then(() => {
+          this.copyShareLink({ url: this.rowShareUrl(row) });
+        },
+
+        // Pla 118: compartir qualsevol cosa amb el mateix menú que els graus. `target` = {id, url, text};
+        // l'id porta un prefix ('sepe:', 'fpo:', 'curs:') perquè no xoqui amb els ids dels graus.
+        shareOpen(target) {
+          if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+            navigator.share({ title: target.text, url: target.url }).catch(() => {});
+            return;
+          }
+          this.shareCopied = false;
+          this.shareRowId = this.shareRowId === target.id ? null : target.id;
+        },
+        copyShareLink(target) {
+          navigator.clipboard.writeText(target.url).then(() => {
             this.shareCopied = true;
             setTimeout(() => { this.shareCopied = false; this.shareRowId = null; }, 1500);
           }).catch(() => {});
+        },
+        // Pàgina pública d'una especialitat del catàleg SEPE (pla 101); en local, directament a Flask.
+        espPublicUrl(codi) {
+          return new URL((API_BASE ? API_BASE + '/api' : '') + '/especialitat/' + encodeURIComponent(codi),
+            location.href).toString();
+        },
+        fpoEspLink(codi) {
+          return new URL('index.html?mode=fpo&esp=' + encodeURIComponent(codi), location.href).toString();
+        },
+        sepeShare(e) {
+          return { id: 'sepe:' + e.c, url: this.espPublicUrl(e.c), text: t('index.share.text', { name: e.tm || e.t || e.c }) };
+        },
+        fpoEspShare(esp) {
+          const name = (esp.titol || {})[this.fpoLang()] || esp.codi;
+          return { id: 'fpo:' + esp.codi, text: t('index.share.text', { name }),
+            url: esp.vinculacio === 'sepe' ? this.espPublicUrl(esp.codi) : this.fpoEspLink(esp.codi) };
+        },
+        // Un curs concret: l'enllaç obre l'especialitat amb el curs marcat (?curs=). `name` = títol a mostrar.
+        fpoCursShare(espCodi, curs, name) {
+          const centre = curs.centreNom || (curs.centre || {}).nom || '';
+          const vars = { name, centre, inici: this.fpoDataCurta(curs.dataInici), fi: this.fpoDataCurta(curs.dataFi) };
+          const text = !centre ? t('index.share.text', { name })
+            : vars.inici && vars.fi ? t('fpo.curs.share.text', vars) : t('fpo.curs.share.text_nodates', vars);
+          return { id: 'curs:' + curs.idCurs, text,
+            url: this.fpoEspLink(espCodi) + '&curs=' + encodeURIComponent(curs.idCurs) };
         },
 
         // Nivell llegible (sense número: el 1/2/3 dels D és convenció del scraper) per a D (camp nivel) i E (sufix «(Acceso GM|GS)»).
@@ -4713,7 +4775,9 @@
             if (this._fpoOpenOnLoad) {
               const codi = this._fpoOpenOnLoad;
               this._fpoOpenOnLoad = null;
-              if (this.fpoEspecs.some(e => e.codi === codi)) this.toggleFpoDetall(codi);
+              if (this.fpoEspecs.some(e => e.codi === codi)) {
+                this.toggleFpoDetall(codi).then(() => this.focusFpoCursOnLoad(codi));
+              }
             }
           }
         },
@@ -4726,6 +4790,23 @@
               if (r.ok) this.fpoDetall = { ...this.fpoDetall, [codi]: await r.json() };
             } catch (e) { /* silenci — el panell mostra només el que hi ha */ }
           }
+        },
+
+        // Pla 118: obre l'enllaç d'un curs compartit: el marca, hi fa scroll i hi posa el focus.
+        focusFpoCursOnLoad(codi) {
+          const id = this._fpoCursOnLoad;
+          this._fpoCursOnLoad = null;
+          if (!id) return;
+          const cursos = (this.fpoDetall[codi] || {}).cursos || [];
+          if (!cursos.some(c => c.idCurs === id)) { this.fpoCursGone = codi; return; }
+          this.fpoCursFocus = id;
+          this.$nextTick(() => {
+            const el = document.getElementById('curs-' + id);
+            if (!el) return;
+            const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+            el.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
+            el.focus({ preventScroll: true });
+          });
         },
 
         fetchFpoByCert(codigo) {
@@ -6345,6 +6426,18 @@
                       <div class="detall-btns">
                         <!-- Pla 101: pàgina pública de l'especialitat -->
                         <a class="btn-doc" :href="'/especialitat/' + encodeURIComponent(e.c)" x-text="t('sepe.fitxa')"></a>
+                        <!-- Pla 118: compartir (mateix menú que els graus) -->
+                        <span class="row-share row-share--doc" x-data="{ get tg() { return sepeShare(e) } }" @click.stop @keydown.stop
+                          @click.outside="if (shareRowId === tg.id) shareRowId = null" @keydown.escape="shareRowId = null">
+                          <button type="button" class="btn-doc share-doc" @click="shareOpen(tg)"
+                            :aria-expanded="shareRowId === tg.id ? 'true' : 'false'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span x-text="t('itin.share')"></span></button>
+                          <span class="row-share-menu" x-show="shareRowId === tg.id" x-cloak role="menu">
+                            <button type="button" role="menuitem" @click="copyShareLink(tg)" :class="{ 'share-copied': shareCopied }"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg><span x-text="shareCopied ? t('itin.share.copied') : t('itin.share.copy')"></span></button>
+                            <a role="menuitem" :href="'https://wa.me/?text=' + encodeURIComponent(tg.text + ' ' + tg.url)" target="_blank" rel="noopener" @click="shareRowId = null"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.6A8.4 8.4 0 1 1 21 11.5z"/></svg>WhatsApp</a>
+                            <a role="menuitem" :href="'mailto:?subject=' + encodeURIComponent(tg.text) + '&body=' + encodeURIComponent(tg.text + '\n' + tg.url)" @click="shareRowId = null"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span x-text="t('itin.share.email')"></span></a>
+                          </span>
+                          <span class="sr-only" aria-live="polite" x-text="shareRowId === tg.id && shareCopied ? t('itin.share.copied') : ''"></span>
+                        </span>
                         <a class="btn-doc" target="_blank" rel="noopener"
                           :href="sepeProgramaUrl(e.c)" x-text="t('sepe.programa')"></a>
                         <a class="btn-doc" x-show="e.nc > 0" :href="'index.html?mode=fpo&esp=' + encodeURIComponent(e.c)"
@@ -6624,6 +6717,18 @@
                       <!-- Pla 101: pàgina pública de l'especialitat (només les del catàleg SEPE) -->
                       <a class="btn-doc" x-show="esp.vinculacio === 'sepe'"
                         :href="'/especialitat/' + encodeURIComponent(esp.codi)" x-text="t('sepe.fitxa')"></a>
+                      <!-- Pla 118: compartir (mateix menú que els graus) -->
+                      <span class="row-share row-share--doc" x-data="{ get tg() { return fpoEspShare(esp) } }" @click.stop @keydown.stop
+                        @click.outside="if (shareRowId === tg.id) shareRowId = null" @keydown.escape="shareRowId = null">
+                        <button type="button" class="btn-doc share-doc" @click="shareOpen(tg)"
+                          :aria-expanded="shareRowId === tg.id ? 'true' : 'false'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span x-text="t('itin.share')"></span></button>
+                        <span class="row-share-menu" x-show="shareRowId === tg.id" x-cloak role="menu">
+                          <button type="button" role="menuitem" @click="copyShareLink(tg)" :class="{ 'share-copied': shareCopied }"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg><span x-text="shareCopied ? t('itin.share.copied') : t('itin.share.copy')"></span></button>
+                          <a role="menuitem" :href="'https://wa.me/?text=' + encodeURIComponent(tg.text + ' ' + tg.url)" target="_blank" rel="noopener" @click="shareRowId = null"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.6A8.4 8.4 0 1 1 21 11.5z"/></svg>WhatsApp</a>
+                          <a role="menuitem" :href="'mailto:?subject=' + encodeURIComponent(tg.text) + '&body=' + encodeURIComponent(tg.text + '\n' + tg.url)" @click="shareRowId = null"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span x-text="t('itin.share.email')"></span></a>
+                        </span>
+                        <span class="sr-only" aria-live="polite" x-text="shareRowId === tg.id && shareCopied ? t('itin.share.copied') : ''"></span>
+                      </span>
                       <a class="btn-doc" target="_blank" rel="noopener"
                         x-show="fpoDetall[esp.codi] && safeHttpUrl(fpoDetall[esp.codi].programaUrl)"
                         :href="fpoDetall[esp.codi] && safeHttpUrl(fpoDetall[esp.codi].programaUrl)"
@@ -6726,11 +6831,15 @@
                           </div>
                         </template>
 
+                        <!-- Pla 118: l'enllaç compartit apuntava a un curs que ja no és a l'oferta -->
+                        <p class="fpo-avis fpo-curs-gone" role="status" x-show="fpoCursGone === esp.codi"
+                          x-text="t('fpo.curs.gone')"></p>
                         <template x-if="(fpoDetall[esp.codi].cursos || []).length > 0">
                           <div>
                             <span style="font-size:var(--fs-small);font-weight:600;" x-text="t('fpo.detall.cursos') + ':'"></span>
                             <template x-for="curs in fpoDetall[esp.codi].cursos" :key="curs.idCurs">
-                              <div class="fpo-curs">
+                              <div class="fpo-curs" :id="'curs-' + curs.idCurs" tabindex="-1"
+                                :class="{ 'fpo-curs--focus': fpoCursFocus === curs.idCurs }">
                                 <div class="fpo-curs-nom" x-text="(curs.centre || {}).nom || ''"></div>
                                 <div class="fpo-curs-meta"
                                   x-text="[(curs.centre||{}).carrer, ((curs.centre||{}).cp || '') + ' ' + ((curs.centre||{}).municipi || ''), (curs.centre||{}).comarca ? '(' + curs.centre.comarca + ')' : ''].map(s => (s || '').trim()).filter(Boolean).join(', ')"></div>
@@ -6776,6 +6885,18 @@
                                     style="margin-left:8px;"></a>
                                   <button type="button" class="btn-doc" x-show="curs.dataInici" @click="fpoIcs(curs)"
                                     x-text="t('fpo.agenda.ics')" style="margin-left:8px;"></button>
+                                  <!-- Pla 118: compartir (mateix menú que els graus) -->
+                                  <span class="row-share row-share--doc" style="margin-left:8px;" x-data="{ get tg() { return fpoCursShare(esp.codi, curs, (esp.titol || {})[fpoLang()] || esp.codi) } }" @click.stop @keydown.stop
+                                    @click.outside="if (shareRowId === tg.id) shareRowId = null" @keydown.escape="shareRowId = null">
+                                    <button type="button" class="btn-doc share-doc" @click="shareOpen(tg)"
+                                      :aria-expanded="shareRowId === tg.id ? 'true' : 'false'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span x-text="t('itin.share')"></span></button>
+                                    <span class="row-share-menu" x-show="shareRowId === tg.id" x-cloak role="menu">
+                                      <button type="button" role="menuitem" @click="copyShareLink(tg)" :class="{ 'share-copied': shareCopied }"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg><span x-text="shareCopied ? t('itin.share.copied') : t('itin.share.copy')"></span></button>
+                                      <a role="menuitem" :href="'https://wa.me/?text=' + encodeURIComponent(tg.text + ' ' + tg.url)" target="_blank" rel="noopener" @click="shareRowId = null"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.6A8.4 8.4 0 1 1 21 11.5z"/></svg>WhatsApp</a>
+                                      <a role="menuitem" :href="'mailto:?subject=' + encodeURIComponent(tg.text) + '&body=' + encodeURIComponent(tg.text + '\n' + tg.url)" @click="shareRowId = null"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span x-text="t('itin.share.email')"></span></a>
+                                    </span>
+                                    <span class="sr-only" aria-live="polite" x-text="shareRowId === tg.id && shareCopied ? t('itin.share.copied') : ''"></span>
+                                  </span>
                                 </div>
                                 <label class="fpo-curs-meta" style="margin-top:4px;display:block;cursor:pointer;"
                                   x-show="loggedIn && fpoFavSet.has(esp.codi)">
@@ -6879,6 +7000,18 @@
                 </div>
                 <div class="agenda-actions">
                   <button type="button" class="btn-doc" @click="fpoIcs(curs)" x-text="t('fpo.agenda.ics')"></button>
+                  <!-- Pla 118: compartir (mateix menú que els graus) -->
+                  <span class="row-share row-share--doc" x-data="{ get tg() { return fpoCursShare(curs.especialitat.codi, curs, curs.titol[fpoLang()] || curs.titol.ca) } }" @click.stop @keydown.stop
+                    @click.outside="if (shareRowId === tg.id) shareRowId = null" @keydown.escape="shareRowId = null">
+                    <button type="button" class="btn-doc share-doc" @click="shareOpen(tg)"
+                      :aria-expanded="shareRowId === tg.id ? 'true' : 'false'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span x-text="t('itin.share')"></span></button>
+                    <span class="row-share-menu" x-show="shareRowId === tg.id" x-cloak role="menu">
+                      <button type="button" role="menuitem" @click="copyShareLink(tg)" :class="{ 'share-copied': shareCopied }"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg><span x-text="shareCopied ? t('itin.share.copied') : t('itin.share.copy')"></span></button>
+                      <a role="menuitem" :href="'https://wa.me/?text=' + encodeURIComponent(tg.text + ' ' + tg.url)" target="_blank" rel="noopener" @click="shareRowId = null"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.6A8.4 8.4 0 1 1 21 11.5z"/></svg>WhatsApp</a>
+                      <a role="menuitem" :href="'mailto:?subject=' + encodeURIComponent(tg.text) + '&body=' + encodeURIComponent(tg.text + '\n' + tg.url)" @click="shareRowId = null"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span x-text="t('itin.share.email')"></span></a>
+                    </span>
+                    <span class="sr-only" aria-live="polite" x-text="shareRowId === tg.id && shareCopied ? t('itin.share.copied') : ''"></span>
+                  </span>
                   <a class="btn-doc" x-show="safeHttpUrl(curs.fitxaUrl)" :href="safeHttpUrl(curs.fitxaUrl)"
                     target="_blank" rel="noopener"
                     x-text="t(curs.font !== 'soc' ? 'fpo.detall.fitxa_ext' : 'fpo.detall.fitxa_soc')"></a>
