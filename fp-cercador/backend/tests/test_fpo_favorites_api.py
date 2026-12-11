@@ -245,3 +245,36 @@ def test_favorit_soc_no_canvia(auth_client):
     e = auth_client.get("/api/fpo/favorites").get_json()[0]
     assert e["font"] == "soc" and e["cursos"][0]["font"] == "soc"
     assert e["cursos"][0]["fitxaUrl"].startswith("https://serveiocupacio.gencat.cat")
+
+
+# --- Pla 117: format and per-user limits ---
+
+def test_codi_d_especialitat_massa_llarg_o_estrany_dona_400(auth_client):
+    for codi in ("X" * 20_000, "<script>", 7):
+        assert _json(auth_client, "post", "/api/fpo/favorites", {"especialitat_codi": codi}).status_code == 400
+
+
+def test_id_de_curs_del_soc_amb_barres_s_accepta(auth_client):
+    _json(auth_client, "post", "/api/fpo/favorites", {"especialitat_codi": "IFCD0112"})
+    r = _json(auth_client, "post", "/api/fpo/favorites/IFCD0112/courses",
+              {"curs_id": "26/FOAP/781/0194991/021", "centre_id": "97428"})
+    assert r.status_code == 201
+    r = _json(auth_client, "post", "/api/fpo/favorites/IFCD0112/courses", {"curs_id": "C" * 300})
+    assert r.status_code == 400
+
+
+def test_limit_d_especialitats_desades(auth_client, monkeypatch):
+    monkeypatch.setattr(app_module, "_FPO_FAVORITES_MAX", 2)
+    for codi in ("A1", "A2"):
+        assert _json(auth_client, "post", "/api/fpo/favorites", {"especialitat_codi": codi}).status_code == 201
+    assert _json(auth_client, "post", "/api/fpo/favorites", {"especialitat_codi": "A3"}).status_code == 429
+
+
+def test_limit_de_cursos_marcats(auth_client, monkeypatch):
+    monkeypatch.setattr(app_module, "_FPO_FAV_COURSES_MAX", 2)
+    _json(auth_client, "post", "/api/fpo/favorites", {"especialitat_codi": "IFCD0112"})
+    for curs in ("C1", "C2"):
+        r = _json(auth_client, "post", "/api/fpo/favorites/IFCD0112/courses", {"curs_id": curs})
+        assert r.status_code == 201
+    r = _json(auth_client, "post", "/api/fpo/favorites/IFCD0112/courses", {"curs_id": "C3"})
+    assert r.status_code == 429

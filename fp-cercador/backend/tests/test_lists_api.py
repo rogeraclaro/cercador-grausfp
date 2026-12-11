@@ -365,3 +365,14 @@ def test_la_llista_d_un_compte_desactivat_no_es_pot_obrir(client, monkeypatch):
     assert public.get(f'/api/llista/{token}').status_code == 404
     assert client.patch(f'/api/admin/users/{user_id}', json={'is_active': 1}).status_code == 200
     assert public.get(f'/api/llista/{token}').status_code == 200
+
+
+def test_centres_marcats_amb_format_i_limit(client, monkeypatch):
+    # Pla 117: centre ids have a bounded format and a per-user total.
+    monkeypatch.setattr(app_module, '_FAV_CENTRES_MAX', 2)
+    client.post('/api/favorites', json={'ref': 'ADG_B_3001'})
+    url = '/api/favorites/ADG_B_3001/centres'
+    assert client.post(url, json={'centre_id': 'c' * 41}).status_code == 400
+    assert client.post(url, json={'centre_id': 'c1'}).status_code == 201
+    assert client.post(url, json={'centre_id': 'c2'}).status_code == 201
+    assert client.post(url, json={'centre_id': 'c3'}).status_code == 429

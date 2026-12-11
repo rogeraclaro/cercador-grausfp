@@ -288,6 +288,8 @@ def _ref_from_url_key(key: str) -> str | None:
 
 
 app = Flask(__name__)
+# Pla 117: no JSON body is buffered past 64 KiB (the largest legitimate one, que-em-falta, is ~11 KiB).
+app.config['MAX_CONTENT_LENGTH'] = 64 * 1024
 CORS(app)  # wildcard per a l'API pública
 # localhost:8765 és el servidor estàtic de desenvolupament (plans/ESTAT.md).
 _AUTH_ORIGINS = {"https://grausfp.es", "https://cercadorfp.com", "http://localhost:5001",
@@ -4264,6 +4266,18 @@ def _get_favorite_list_item(conn, user_id, key):
     )
 
 
+# Pla 117: ids stored for favourites. SOC course ids carry slashes (26/FOAP/781/0194991/021) and
+# external ones a long slug (FOMENT:<slug>:<edition>, ~130 characters).
+_FAV_ID_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9:./_-]{0,199}")
+_FPO_FAVORITES_MAX = 30        # saved FPO specialities per user
+_FPO_FAV_COURSES_MAX = 100     # tracked FPO courses per user, all specialities together
+_FAV_CENTRES_MAX = 100         # marked centres per user, all favourites together
+
+
+def _fav_id_ok(value, max_len=200) -> bool:
+    return isinstance(value, str) and len(value) <= max_len and bool(_FAV_ID_RE.fullmatch(value))
+
+
 @app.route("/api/favorites/<key>/centres", methods=["POST"])
 def favorites_add_centre(key):
     """Marca un centre dins d'un favorit. Body: {centre_id}."""
@@ -4275,6 +4289,8 @@ def favorites_add_centre(key):
     centre_id = data.get("centre_id")
     if not isinstance(centre_id, str) or not centre_id.strip():
         return jsonify({"error": "centre_id és obligatori i ha de ser una cadena no buida"}), 400
+    if not _fav_id_ok(centre_id, 40):
+        return jsonify({"error": "centre_id no té un format vàlid"}), 400
     conn = _db.get_db()
     try:
         item = _get_favorite_list_item(conn, user_id, key)
@@ -4287,6 +4303,14 @@ def favorites_add_centre(key):
         )
         if existing:
             return jsonify({"status": "already_exists"}), 200
+        marked = _db.query_one(
+            conn,
+            "SELECT COUNT(*) FROM list_item_centres c JOIN list_items i ON i.id = c.list_item_id "
+            "JOIN lists l ON l.id = i.list_id WHERE l.user_id = ?",
+            (user_id,),
+        )[0]
+        if marked >= _FAV_CENTRES_MAX:
+            return jsonify({"error": f"Límit de {_FAV_CENTRES_MAX} centres marcats"}), 429
         conn.execute(
             "INSERT INTO list_item_centres (list_item_id, centre_id) VALUES (?, ?)",
             (item["id"], centre_id),
@@ -5113,10 +5137,13 @@ def fpo_favorites_add():
     user_id = _get_session_user(request)
     if not user_id:
         return jsonify({"error": "No autenticat"}), 401
-    data = request.get_json(silent=True) or {}
-    codi = (data.get("especialitat_codi") or "").strip()
+    data = request.get_json(silent=True)
+    codi = data.get("especialitat_codi") if isinstance(data, dict) else None
+    codi = codi.strip() if isinstance(codi, str) else ""
     if not codi:
         return jsonify({"error": "especialitat_codi és obligatori"}), 400
+    if not _fav_id_ok(codi):
+        return jsonify({"error": "especialitat_codi no té un format vàlid"}), 400
     conn = _db.get_db()
     try:
         existing = _db.query_one(
@@ -5126,6 +5153,9 @@ def fpo_favorites_add():
         )
         if existing:
             return jsonify({"status": "already_exists"}), 200
+        if _db.query_one(conn, "SELECT COUNT(*) FROM fpo_favorites WHERE user_id = ?",
+                         (user_id,))[0] >= _FPO_FAVORITES_MAX:
+            return jsonify({"error": f"Límit de {_FPO_FAVORITES_MAX} especialitats desades"}), 429
         conn.execute(
             "INSERT INTO fpo_favorites (user_id, especialitat_codi) VALUES (?, ?)",
             (user_id, codi),
@@ -5166,11 +5196,16 @@ def fpo_favorites_add_course(codi):
     user_id = _get_session_user(request)
     if not user_id:
         return jsonify({"error": "No autenticat"}), 401
-    data = request.get_json(silent=True) or {}
-    curs_id = (data.get("curs_id") or "").strip()
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        data = {}
+    curs_id = data.get("curs_id")
+    curs_id = curs_id.strip() if isinstance(curs_id, str) else ""
     centre_id = data.get("centre_id") or None
     if not curs_id:
         return jsonify({"error": "curs_id és obligatori"}), 400
+    if not _fav_id_ok(curs_id) or (centre_id is not None and not _fav_id_ok(centre_id, 40)):
+        return jsonify({"error": "curs_id o centre_id no tenen un format vàlid"}), 400
     conn = _db.get_db()
     try:
         fav = _db.query_one(
@@ -5188,6 +5223,9 @@ def fpo_favorites_add_course(codi):
         )
         if existing:
             return jsonify({"status": "already_exists"}), 200
+        if _db.query_one(conn, "SELECT COUNT(*) FROM fpo_favorite_courses WHERE user_id = ?",
+                         (user_id,))[0] >= _FPO_FAV_COURSES_MAX:
+            return jsonify({"error": f"Límit de {_FPO_FAV_COURSES_MAX} cursos marcats"}), 429
         conn.execute(
             "INSERT INTO fpo_favorite_courses (user_id, especialitat_codi, curs_id, centre_id) "
             "VALUES (?, ?, ?, ?)",
@@ -5249,7 +5287,7 @@ def alerts_get():
 
 @app.route("/api/alerts", methods=["POST"])
 def alerts_create():
-    """Crea una nova alerta. Body: {"filter_json": {...}}. Màxim 10 alertes actives/usuari."""
+    """Crea una nova alerta. Body: {"filter_json": {...}}. Màxim 10 alertes per usuari (també les pausades)."""
     import db as _db
     import json as _json
     import secrets as _secrets
@@ -5262,6 +5300,8 @@ def alerts_create():
     if not isinstance(filter_dict, dict):
         return jsonify({"error": "filter_json ha de ser un objecte JSON"}), 400
     criteria_keys = {"grado", "familia", "nivel", "texto"}
+    # Pla 117: only the known criteria are stored.
+    filter_dict = {k: v for k, v in filter_dict.items() if k in criteria_keys}
     if not any(filter_dict.get(k) for k in criteria_keys):
         return jsonify({"error": "L'alerta ha de tenir almenys un criteri (grado, familia, nivel o texto)"}), 400
     if filter_dict.get("grado") and filter_dict["grado"] not in VALID_GRADOS:
@@ -5277,11 +5317,11 @@ def alerts_create():
     try:
         count = _db.query_one(
             conn,
-            "SELECT COUNT(*) FROM alerts WHERE user_id = ? AND active = 1",
+            "SELECT COUNT(*) FROM alerts WHERE user_id = ?",   # Pla 117: paused ones count too
             (user_id,),
         )[0]
         if count >= 10:
-            return jsonify({"error": "Màxim 10 alertes actives per usuari"}), 429
+            return jsonify({"error": "Màxim 10 alertes per usuari"}), 429
         filter_str = _json.dumps(filter_dict, ensure_ascii=False)
         conn.execute(
             "INSERT INTO alerts (user_id, filter_json) VALUES (?, ?)",
@@ -5438,14 +5478,22 @@ def centres_watch_create():
     user_id = _get_session_user(request)
     if not user_id:
         return jsonify({"error": "No autenticat"}), 401
-    data = request.get_json(silent=True) or {}
-    oferta_key = data.get("oferta_key", "").strip()
-    oferta_denom = data.get("oferta_denom", "").strip()
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        data = {}
+    oferta_key, oferta_denom = data.get("oferta_key", ""), data.get("oferta_denom", "")
     provincia_filter = data.get("provincia_filter") or None
+    if not isinstance(oferta_key, str) or not isinstance(oferta_denom, str) or (
+            provincia_filter is not None and not isinstance(provincia_filter, str)):
+        return jsonify({"error": "oferta_key, oferta_denom i provincia_filter han de ser text"}), 400
+    oferta_key, oferta_denom = oferta_key.strip(), oferta_denom.strip()
     if provincia_filter:
         provincia_filter = provincia_filter.strip().upper() or None
     if not oferta_key or not oferta_denom:
         return jsonify({"error": "oferta_key i oferta_denom són obligatoris"}), 400
+    # Pla 117: bounded lengths (a ref is at most ~20 characters, a grau name under 300).
+    if len(oferta_key) > 40 or len(oferta_denom) > 300 or len(provincia_filter or "") > 60:
+        return jsonify({"error": "oferta_key, oferta_denom o provincia_filter massa llargs"}), 400
     if oferta_key.isascii() and oferta_key.isdigit():
         rec = _resolve_oferta(oferta_id=int(oferta_key))
         oferta_key = rec["ref"] if rec else oferta_key
@@ -5461,11 +5509,11 @@ def centres_watch_create():
     try:
         count = _db.query_one(
             conn,
-            "SELECT COUNT(*) FROM centres_watch WHERE user_id = ? AND active = 1",
+            "SELECT COUNT(*) FROM centres_watch WHERE user_id = ?",   # Pla 117: paused ones count too
             (user_id,),
         )[0]
         if count >= CENTRES_WATCH_MAX_PER_USER:
-            return jsonify({"error": "Màxim 10 seguiments actius per usuari"}), 429
+            return jsonify({"error": "Màxim 10 seguiments per usuari"}), 429
         try:
             conn.execute(
                 "INSERT INTO centres_watch (user_id, oferta_key, oferta_denom, provincia_filter, snapshot_json) "

@@ -126,3 +126,38 @@ def test_reactivar_no_supera_el_maxim_d_actius(kind):
     rv = c.patch(f"/api/{kind}/{inactive_id}", data=json.dumps({"active": True}),
                  content_type="application/json")
     assert rv.status_code == 200
+
+
+# --- Pla 117: size and row limits ---
+
+@pytest.mark.parametrize("kind", ["alerts", "centres-watch"])
+def test_les_pausades_compten_per_al_limit(kind):
+    c = _client_for("u@test.com")
+    _insert_inactive("alerts" if kind == "alerts" else "centres_watch", _user_id("u@test.com"), 10)
+    make = _new_alert if kind == "alerts" else _new_watch
+    assert make(c, 99).status_code == 429
+
+
+def test_filter_json_nomes_desa_els_criteris_coneguts():
+    c = _client_for("u@test.com")
+    rv = c.post("/api/alerts", data=json.dumps({"filter_json": {"texto": "x", "brossa": "y" * 1000}}),
+                content_type="application/json")
+    assert rv.status_code == 201
+    stored = c.get("/api/alerts").get_json()[0]["filter_json"]
+    assert json.loads(stored) == {"texto": "x"}
+
+
+@pytest.mark.parametrize("body", [{"oferta_key": "K" * 41, "oferta_denom": "D"},
+                                  {"oferta_key": "K", "oferta_denom": "D" * 301},
+                                  {"oferta_key": 5, "oferta_denom": "D"}])
+def test_seguiment_amb_camps_massa_llargs_o_no_text(body):
+    c = _client_for("u@test.com")
+    rv = c.post("/api/centres-watch", data=json.dumps(body), content_type="application/json")
+    assert rv.status_code == 400
+
+
+def test_un_cos_massa_gran_dona_413():
+    c = _client_for("u@test.com")
+    rv = c.post("/api/alerts", data=json.dumps({"filter_json": {"texto": "x"}, "pad": "y" * 100_000}),
+                content_type="application/json")
+    assert rv.status_code == 413
