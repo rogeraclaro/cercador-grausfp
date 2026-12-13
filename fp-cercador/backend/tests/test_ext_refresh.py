@@ -33,6 +33,16 @@ def test_is_plausible():
     assert ext_cursos.is_plausible([1, 2, 3, 4], [1]) is False
 
 
+def test_is_plausible_no_compta_els_cursos_ja_acabats():
+    # Foment, 2026-12-13: 178 cursos abans, 175 ja acabats; la font en publica 10 de nous.
+    acabats = [dict(_c('foment', i), dataFi='2026-11-30') for i in range(175)]
+    vigents = [dict(_c('foment', f'v{i}'), dataFi='2027-01-15') for i in range(2)] + [_c('foment', 'sense')]
+    nous = [_c('foment', f'n{i}') for i in range(10)]
+    assert ext_cursos.is_plausible(acabats + vigents, nous, today='2026-12-13') is True
+    assert ext_cursos.is_plausible(acabats + vigents, nous[:1], today='2026-12-13') is False
+    assert ext_cursos.is_plausible(acabats, [], today='2026-12-13') is False
+
+
 def test_diff_entry_conserva_font_soc_per_defecte():
     assert pipeline._soc_diff_entry([], [], ok=True)['font'] == 'soc'
     assert pipeline._soc_diff_entry([], [], ok=True, font='pimec')['font'] == 'pimec'

@@ -1,26 +1,25 @@
 """
-cecot_scraper.py — Cursos de Cecot Formació (Pla 066).
+cecot_scraper.py — Cursos de Cecot, ara publicats per IFEP (Pla 066).
 
-Llista: GET https://formacio.cecot.org/courses/list?public=1 → JSON amb tots els cursos (25 el 2026-09-25,
-sense paginació). La data de fi, l'horari i l'adreça només són a la fitxa de cada curs.
+El 2026-12-13 formacio.cecot.org va passar a redirigir a ifep.cat. La web nova pinta el cercador
+de cursos amb GET https://ifep.cat/wp-json/ew-ifep/v1/crm/courses: una llista JSON amb tots els
+cursos (74 el 2026-12-13, sense paginació) i ja hi porta dates, hores, població i sessions, de manera
+que no cal baixar cap fitxa. Els codis són els mateixos del CRM de Cecot: els idCurs no canvien.
 """
-import logging
 import re
-import time
+from urllib.parse import quote
 
 import requests
-from bs4 import BeautifulSoup
 
 from scrapers.own_url import clean_url
 
-logger = logging.getLogger(__name__)
-
-LIST_URL = 'https://formacio.cecot.org/courses/list?public=1'
-DETAIL_URL = 'https://formacio.cecot.org/Cursos/Curs/(code)/{codi}'
-PAUSA_S = 0.2
+LIST_URL = 'https://ifep.cat/wp-json/ew-ifep/v1/crm/courses'
+DETAIL_URL = 'https://ifep.cat/curs/?codi={codi}'
 _UA = ('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
        '(KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36')
 _MODALITATS = {'presencial': 'PRESENCIAL', 'online': 'TELEFORMACIÓ', 'virtual': 'VIDEOCONFERÈNCIA'}
+_DIES = ('dl', 'dm', 'dc', 'dj', 'dv', 'ds', 'dg')
+_SENSE_MUNICIPI = {'online', 'virtual'}
 
 
 def _iso(s):
@@ -36,89 +35,53 @@ def _hores(v) -> float:
         return 0.0
 
 
-def parse_detail(html: str) -> dict:
-    soup = BeautifulSoup(html or '', 'html.parser')
-    ini = soup.select_one('.folder-date-start')
-    fi = soup.select_one('.folder-date-finish')
-    camps, adreca = {}, []
-    for th in soup.select('.course-features-block th'):
-        clau = th.get_text(strip=True)
-        td = th.find_next_sibling('td')
-        if not clau or td is None:
-            continue
-        if clau == 'Adreça':
-            adreca = [s.strip() for s in td.get_text('\n').split('\n') if s.strip()]
-        else:
-            camps[clau] = td.get_text(' ', strip=True)
-    return {
-        'dataInici': _iso(ini.get('data-date')) if ini else None,
-        'dataFi': _iso(fi.get('data-date')) if fi else None,
-        'camps': camps,
-        'adreca': adreca,
-    }
+def _horari(item: dict) -> str:
+    """'DL DM · De 09:30 a 13:30': els dies marcats i, si totes les sessions tenen la mateixa hora, l'hora."""
+    marcats = item.get('dies_setmana') or {}
+    dies = ' '.join(d.upper() for d in _DIES if str(marcats.get(d)) == '1')
+    hores = {(s.get('hora_in'), s.get('hora_fi')) for s in item.get('sessions') or []}
+    franja = ''
+    if len(hores) == 1:
+        ini, fi = next(iter(hores))
+        if ini and fi:
+            franja = f'De {ini} a {fi}'
+    return ' · '.join(v for v in (dies, franja) if v)
 
 
-def normalize(item: dict, detail: dict | None) -> dict:
-    detail = detail or {}
-    camps = detail.get('camps') or {}
-    adreca = detail.get('adreca') or []
-    poblacio = (item.get('Poblacio') or '').strip()
-    municipi = '' if poblacio.lower() == 'virtual' else poblacio
-    cp, carrer, lloc = '', '', ''
-    if adreca:
-        m = re.match(r'^(\d{5})\s*-\s*(.+)$', adreca[-1])
-        if m:
-            cp, municipi = m[1], m[2].strip()
-            adreca = adreca[:-1]
-        if len(adreca) >= 2:
-            lloc, carrer = adreca[0], ', '.join(adreca[1:])
-        elif adreca:
-            carrer = adreca[0]
-    horari = ' · '.join(v for v in (camps.get('Dies', ''), camps.get('Horari laboral', '')) if v)
-    titol = (item.get('Descripcio') or '').strip()
-    codi = item.get('Codi', '')
+def normalize(item: dict) -> dict:
+    poblacio = (item.get('poblacio') or '').strip()
+    municipi = '' if poblacio.lower() in _SENSE_MUNICIPI else poblacio
+    titol = (item.get('nom') or '').strip()
+    codi = item.get('codi', '')
     return {
         'idCurs': f'CECOT:{codi}',
         'font': 'cecot',
-        'tipus': 'Subvencionat' if item.get('Pagament') == 'N' else 'Altres',
+        'tipus': 'Subvencionat' if item.get('es_de_pagament') == 'N' else 'Altres',
         'titol': {'ca': titol, 'es': titol},
         'area': '',
         'certCodi': '',
         'familiaCodi': '',
-        'hores': _hores(item.get('Hores')),
-        'modalitat': _MODALITATS.get((item.get('Modalitat') or '').strip().lower(), ''),
+        'hores': _hores(item.get('durada')),
+        'modalitat': _MODALITATS.get((item.get('modalitat') or '').strip().lower(), ''),
         'estat': '',
-        'dataInici': detail.get('dataInici') or _iso(item.get('Inici')),
-        'dataFi': detail.get('dataFi'),
+        'dataInici': _iso(item.get('data_inici')),
+        'dataFi': _iso(item.get('data_fi')),
         'comarca': '', 'municipi': municipi, 'provincia': '',
         'centre': {
-            'nom': 'Cecot · ' + lloc if lloc else 'Cecot', 'carrer': carrer, 'cp': cp, 'municipi': municipi,
+            'nom': 'Cecot', 'carrer': '', 'cp': '', 'municipi': municipi,
             'comarca': '', 'telefon': '', 'email': '', 'web': '', 'idCentre': '',
             'horari': {}, 'lat': None, 'lon': None,
         },
-        'horariText': horari,
-        'fitxaUrl': clean_url(DETAIL_URL.format(codi=codi)),   # Pla 117
+        'horariText': _horari(item),
+        'fitxaUrl': clean_url(DETAIL_URL.format(codi=quote(codi, safe=''))),   # Pla 117
     }
 
 
 def build_cecot_cursos(session=None) -> list[dict]:
     session = session or requests.Session()
-    headers = {'User-Agent': _UA, 'X-Requested-With': 'XMLHttpRequest'}
-    resp = session.get(LIST_URL, headers=headers, timeout=45)
+    resp = session.get(LIST_URL, headers={'User-Agent': _UA}, timeout=45)
     resp.raise_for_status()
-    data = resp.json() or {}
-    if not data.get('success'):
-        raise ValueError('cecot: resposta inesperada de /courses/list')
-    items = ((data.get('data') or {}).get('items') or {}).get('list') or []
-    out = []
-    for item in items:
-        detail = None
-        try:
-            r = session.get(DETAIL_URL.format(codi=item.get('Codi', '')), headers={'User-Agent': _UA}, timeout=30)
-            r.raise_for_status()
-            detail = parse_detail(r.text)
-        except requests.RequestException as exc:
-            logger.warning('cecot: fitxa %s no disponible: %s', item.get('Codi'), exc)
-        out.append(normalize(item, detail))
-        time.sleep(PAUSA_S)
-    return out
+    items = resp.json()
+    if not isinstance(items, list):
+        raise ValueError('cecot: resposta inesperada de ew-ifep/v1/crm/courses')
+    return [normalize(item) for item in items if isinstance(item, dict) and item.get('codi')]

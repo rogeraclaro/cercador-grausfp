@@ -10,14 +10,19 @@ format que `soc_cursos.json` més:
 import json
 import os
 import tempfile
+from datetime import date
 
 EXT_FILE = 'ext_cursos.json'
 
 
-def is_plausible(prev_font: list, fresh: list) -> bool:
-    """Una font es dóna per bona si retorna algun curs i no menys de la meitat dels anteriors."""
+def is_plausible(prev_font: list, fresh: list, today: str | None = None) -> bool:
+    """Una font es dóna per bona si retorna algun curs i no menys de la meitat dels anteriors
+    que encara no han acabat: un curs amb dataFi passada ja no ha de tornar a sortir a la font."""
     from scrapers.plausibility import is_plausible as _plausible
-    return _plausible(len(prev_font), len(fresh))
+    today = today or date.today().isoformat()
+    vigents = [c for c in prev_font
+               if not (isinstance(c, dict) and c.get('dataFi') and c['dataFi'] < today)]
+    return _plausible(len(vigents), len(fresh))
 
 
 def write_ext(cursos: list, data_dir: str) -> None:

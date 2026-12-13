@@ -1,96 +1,75 @@
-"""test_cecot_scraper.py — Cursos de Cecot Formació (Pla 066). Sense xarxa."""
-import requests
-
+"""test_cecot_scraper.py — Cursos de Cecot, ara IFEP (Pla 066; font canviada el 2026-12-13). Sense xarxa."""
 from scrapers import cecot_scraper as ce
 
-ITEM = {'Codi': 'A2025FOAP0015000015', 'Descripcio': 'Atenció sociosanitària', 'Hores': '480',
-        'Inici': '01/09/2026', 'Poblacio': 'Terrassa', 'Modalitat': 'Presencial', 'Pagament': 'N'}
-
-DETAIL = '''
-<div class="folder-date d-flex">
-  <div class="folder-date-start" data-date="01/09/2026"><div class="folder-date-when">Inici</div></div>
-  <div class="folder-date-finish" data-date="04/01/2027"><div class="folder-date-when">Final</div></div>
-</div>
-<div class="course-features-block"><table class="table"><tbody>
-  <tr><th scope="row">Tipus</th><td>Curs</td><th scope="row">Adreçat a</th><td>Treballadors/es a l'atur</td></tr>
-  <tr><th scope="row">Durada</th><td>480 hores</td><th scope="row">Dies</th><td>DL DM DC DJ DV</td></tr>
-  <tr><th scope="row">Pagament</th><td><img src="x.png"/></td><th scope="row">Horari laboral</th><td>De 09:00 a 14:00</td></tr>
-  <tr><th scope="row">Adreça</th><td>Vapor Universitari<br />Carrer Colon, 114 2a planta<br />08223 - Terrassa</td>
-      <th scope="row"></th><td></td></tr>
-</tbody></table></div>
-'''
+ITEM = {
+    'codi': 'A2026FOAP0005000005', 'nom': 'Activitats administratives', 'durada': '830',
+    'data_inici': '01/02/2027', 'data_fi': '15/12/2027', 'poblacio': 'Terrassa',
+    'modalitat': 'Presencial', 'es_de_pagament': 'N',
+    'dies_setmana': {'dl': '1', 'dm': '1', 'dc': '1', 'dj': '1', 'dv': '1', 'ds': '0', 'dg': '0'},
+    'sessions': [{'num_sess': '1', 'data': '01/02/2027', 'hora_in': '09:30', 'hora_fi': '13:30'},
+                 {'num_sess': '2', 'data': '02/02/2027', 'hora_in': '09:30', 'hora_fi': '13:30'}],
+}
 
 
-def test_parse_detail():
-    d = ce.parse_detail(DETAIL)
-    assert (d['dataInici'], d['dataFi']) == ('2026-09-01', '2027-01-04')
-    assert d['camps']['Dies'] == 'DL DM DC DJ DV' and d['camps']['Horari laboral'] == 'De 09:00 a 14:00'
-    assert d['adreca'] == ['Vapor Universitari', 'Carrer Colon, 114 2a planta', '08223 - Terrassa']
-
-
-def test_parse_detail_buit():
-    assert ce.parse_detail('<html></html>') == {'dataInici': None, 'dataFi': None, 'camps': {}, 'adreca': []}
-
-
-def test_normalize_amb_fitxa():
-    c = ce.normalize(ITEM, ce.parse_detail(DETAIL))
-    assert c['idCurs'] == 'CECOT:A2025FOAP0015000015' and c['font'] == 'cecot'
+def test_normalize():
+    c = ce.normalize(ITEM)
+    assert c['idCurs'] == 'CECOT:A2026FOAP0005000005' and c['font'] == 'cecot'
     assert c['tipus'] == 'Subvencionat' and c['estat'] == '' and c['familiaCodi'] == ''
-    assert c['titol'] == {'ca': 'Atenció sociosanitària', 'es': 'Atenció sociosanitària'}
-    assert (c['dataInici'], c['dataFi'], c['hores']) == ('2026-09-01', '2027-01-04', 480.0)
-    assert (c['modalitat'], c['municipi']) == ('PRESENCIAL', 'Terrassa')
-    assert c['horariText'] == 'DL DM DC DJ DV · De 09:00 a 14:00'
-    assert c['centre']['nom'] == 'Cecot · Vapor Universitari'
-    assert (c['centre']['carrer'], c['centre']['cp'], c['centre']['municipi']) == (
-        'Carrer Colon, 114 2a planta', '08223', 'Terrassa')
-    assert c['fitxaUrl'] == 'https://formacio.cecot.org/Cursos/Curs/(code)/A2025FOAP0015000015'
+    assert c['titol'] == {'ca': 'Activitats administratives', 'es': 'Activitats administratives'}
+    assert (c['dataInici'], c['dataFi'], c['hores']) == ('2027-02-01', '2027-12-15', 830.0)
+    assert (c['modalitat'], c['municipi'], c['centre']['municipi']) == ('PRESENCIAL', 'Terrassa', 'Terrassa')
+    assert c['horariText'] == 'DL DM DC DJ DV · De 09:30 a 13:30'
+    assert c['centre']['nom'] == 'Cecot'
+    assert c['fitxaUrl'] == 'https://ifep.cat/curs/?codi=A2026FOAP0005000005'
 
 
-def test_normalize_sense_fitxa_de_pagament_virtual():
-    item = dict(ITEM, Codi='P1', Poblacio='Virtual', Modalitat='Virtual', Pagament='S', Hores='3')
-    c = ce.normalize(item, None)
-    assert c['tipus'] == 'Altres' and c['modalitat'] == 'VIDEOCONFERÈNCIA' and c['municipi'] == ''
-    assert (c['dataInici'], c['dataFi'], c['hores']) == ('2026-09-01', None, 3.0)
-    assert c['centre']['nom'] == 'Cecot' and c['horariText'] == ''
+def test_normalize_online_de_pagament_sense_dates_ni_sessions():
+    item = dict(ITEM, codi='P1', poblacio='Online', modalitat='Online', es_de_pagament='S',
+                durada='3', data_inici='', data_fi='', sessions=[],
+                dies_setmana={k: '0' for k in ('dl', 'dm', 'dc', 'dj', 'dv', 'ds', 'dg')})
+    c = ce.normalize(item)
+    assert c['tipus'] == 'Altres' and c['modalitat'] == 'TELEFORMACIÓ' and c['municipi'] == ''
+    assert (c['dataInici'], c['dataFi'], c['hores']) == (None, None, 3.0)
+    assert c['horariText'] == ''
+
+
+def test_horari_amb_sessions_d_hores_diferents_nomes_dona_els_dies():
+    item = dict(ITEM, modalitat='Virtual', poblacio='Virtual',
+                sessions=[{'hora_in': '09:00', 'hora_fi': '13:00'}, {'hora_in': '15:00', 'hora_fi': '19:00'}])
+    c = ce.normalize(item)
+    assert c['horariText'] == 'DL DM DC DJ DV' and c['modalitat'] == 'VIDEOCONFERÈNCIA' and c['municipi'] == ''
 
 
 class _Resp:
-    def __init__(self, text='', data=None, exc=None):
-        self.text, self._data, self._exc = text, data, exc
+    def __init__(self, data):
+        self._data = data
 
     def raise_for_status(self):
-        if self._exc:
-            raise self._exc
+        pass
 
     def json(self):
         return self._data
 
 
 class _Sess:
-    def __init__(self, pages):
-        self.pages = pages
+    def __init__(self, data):
+        self.data, self.calls = data, []
 
     def get(self, url, headers=None, timeout=None):
-        return self.pages[url]
+        self.calls.append(url)
+        return _Resp(self.data)
 
 
-def test_build_llista_i_fitxes_i_tolera_una_fitxa_que_falla(monkeypatch):
-    monkeypatch.setattr(ce, 'PAUSA_S', 0)
-    ko = dict(ITEM, Codi='KO')
-    sess = _Sess({
-        ce.LIST_URL: _Resp(data={'success': True, 'data': {'items': {'list': [ITEM, ko]}}}),
-        ce.DETAIL_URL.format(codi=ITEM['Codi']): _Resp(text=DETAIL),
-        ce.DETAIL_URL.format(codi='KO'): _Resp(exc=requests.HTTPError('500')),
-    })
+def test_build_una_sola_crida_a_la_llista():
+    sess = _Sess([ITEM, dict(ITEM, codi='X2')])
     out = ce.build_cecot_cursos(session=sess)
-    assert [c['idCurs'] for c in out] == ['CECOT:A2025FOAP0015000015', 'CECOT:KO']
-    assert out[0]['dataFi'] == '2027-01-04' and out[1]['dataFi'] is None
+    assert [c['idCurs'] for c in out] == ['CECOT:A2026FOAP0005000005', 'CECOT:X2']
+    assert sess.calls == [ce.LIST_URL]
 
 
 def test_build_resposta_inesperada_peta():
-    sess = _Sess({ce.LIST_URL: _Resp(data={'success': False})})
     try:
-        ce.build_cecot_cursos(session=sess)
+        ce.build_cecot_cursos(session=_Sess({'error': 'x'}))
     except ValueError:
         return
     raise AssertionError('havia de fallar')
