@@ -1,6 +1,7 @@
 # Estat del projecte — per reprendre des d'un altre ordinador
 
-Última actualització: 2026-11-14. Producció: https://grausfp.es (VPS `contabo`) a `3f2c303`
+Última actualització: 2026-12-15. Producció: https://grausfp.es (VPS `contabo`) a `9ae855f`
+(fonts FPO externes arreglades el 2026-12-13). Abans: 2026-11-14 a `3f2c303`
 (auditoria en dues passades i pla 081 desplegats el 2026-11-14; `sepe_especs.json` copiat des de local).
 
 ## Com reprendre
@@ -39,6 +40,27 @@ Tornar a fer l'auditoria: `python3 scripts/audit_c_modulos_boe.py [--discover] -
 La primera vegada, `--discover` triga ~20 min; després va de la memòria cau.
 
 ## Pendent
+
+### Fonts FPO externes (2026-12-13) — desplegat, queden 3 punts
+
+Fet (prod `9ae855f`; refresc FPO manual el 2026-12-13 a les 22:52: pimec 289, cecot 74, ccoo 16, foment 10):
+- Cecot ara publica a **ifep.cat**: `cecot_scraper.py` llegeix `https://ifep.cat/wp-json/ew-ifep/v1/crm/courses`
+  (els mateixos codis del CRM, els idCurs no canvien); fitxa `https://ifep.cat/curs/?codi=<codi>`.
+- CCOO (Fundació Paco Puerto): l'API REST de WP dona 401 i la web s'ha migrat (els id de WP han canviat).
+  La llista surt de `/shop/page/N/`, cada fitxa es baixa amb `/?product=<slug>` (les URL amb `%c2%b7`
+  entren en un bucle de redireccions) i l'idCurs és el codi final de l'slug (`CCOO:91533`).
+- Foment: la baixada a 10 cursos era real. `ext_cursos.is_plausible` ara només compta els cursos anteriors
+  que encara no s'han acabat.
+- `fonts.html`, `com-funciona.html` i `i18n.js` posats al dia; `i18n.js?v=20261226`, `I18N_VERSION` igual.
+
+Pendent:
+1. **Nom del centre Cecot → IFEP?** Ara diu «Cecot» (`centre.nom`, `fpo.font.cecot`, `historial.html`,
+   `com-funciona.html`, `fonts.html`). Decisió del propietari.
+2. **Alertes de CCOO**: el refresc del 2026-12-13 va comptar com a nous els 16 cursos de CCOO (els id han
+   canviat), així que pot haver enviat correus d'alerta. Comprovar-ho als logs del servei del VPS
+   (`journalctl -u fp-cercador --since "2026-12-13 22:50"`, cal buscar «cursos FPO nous»).
+3. **Diumenge 2026-12-20**: comprovar que el refresc setmanal no envia cap correu de fallada de
+   Foment/Cecot/CCOO (`data/soc_refresh_history.json`: les entrades `ok: true` de les quatre fonts).
 
 ### Llista numerada (2026-12-02) — el propietari hi dona ordres pel número
 
