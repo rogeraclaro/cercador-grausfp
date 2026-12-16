@@ -23,7 +23,7 @@
     href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Serif+Display:ital@0;1&family=Geist+Mono:wght@400&display=swap"
     rel="stylesheet">
 
-  <link rel="stylesheet" href="site.css?v=9">
+  <link rel="stylesheet" href="site.css?v=10">
   <style>
     *,
     *::before,
@@ -2764,7 +2764,7 @@
     }
   </style>
 
-  <script src="i18n.js?v=20261226"></script>
+  <script src="i18n.js?v=20261227"></script>
   <script src="auth.js?v=20261211"></script>
   <script src="held.js?v=1"></script>
   <script src="retirats.js?v=1"></script>
@@ -4720,6 +4720,9 @@
           const [y, m, d] = iso.split('-').map(Number);
           return new Date(y, m - 1, d).toLocaleDateString(this.fpoLang(), { weekday: 'short', day: 'numeric', month: 'short' });
         },
+
+        // IFEP era Cecot: el nom antic surt com a tooltip (.tip de site.css). null = sense tooltip.
+        fpoFontTip(font) { return font === 'cecot' ? t('fpo.font.cecot.tip') : null; },
 
         fpoAgendaPlace(c) {
           return [c.centreNom, this.tc(c.municipi), c.comarca && this.tc(c.comarca) !== this.tc(c.municipi) ? '(' + this.tc(c.comarca) + ')' : '']
@@ -6686,7 +6689,8 @@
                     :title="t('fpo.tooltip.formacioTreball')" x-text="t('fpo.badge.formacioTreball')"></span>
                   <span x-show="esp.vinculacio === 'propiaSoc'" class="fpo-badge"
                     x-text="t('fpo.badge.propiaSoc')"></span>
-                  <span class="fpo-badge" x-text="t('fpo.font.' + (esp.font || 'soc'))"></span>
+                  <span class="fpo-badge" :class="{ tip: fpoFontTip(esp.font) }" :data-tip="fpoFontTip(esp.font)" :tabindex="fpoFontTip(esp.font) ? 0 : null"
+                    x-text="t('fpo.font.' + (esp.font || 'soc'))"></span>
                   <template x-for="ti in ((esp.font || 'soc') !== 'soc' ? (esp.tipus || []) : [])" :key="ti">
                     <span class="fpo-badge" x-text="t('fpo.tipus.' + fpoTipusKey(ti))"></span>
                   </template>
@@ -6840,7 +6844,8 @@
                             <template x-for="curs in fpoDetall[esp.codi].cursos" :key="curs.idCurs">
                               <div class="fpo-curs" :id="'curs-' + curs.idCurs" tabindex="-1"
                                 :class="{ 'fpo-curs--focus': fpoCursFocus === curs.idCurs }">
-                                <div class="fpo-curs-nom" x-text="(curs.centre || {}).nom || ''"></div>
+                                <div class="fpo-curs-nom"><span :class="{ tip: fpoFontTip(curs.font) }" :data-tip="fpoFontTip(curs.font)" :tabindex="fpoFontTip(curs.font) ? 0 : null"
+                                  x-text="(curs.centre || {}).nom || ''"></span></div>
                                 <div class="fpo-curs-meta"
                                   x-text="[(curs.centre||{}).carrer, ((curs.centre||{}).cp || '') + ' ' + ((curs.centre||{}).municipi || ''), (curs.centre||{}).comarca ? '(' + curs.centre.comarca + ')' : ''].map(s => (s || '').trim()).filter(Boolean).join(', ')"></div>
                                 <div class="fpo-curs-meta">
@@ -6875,7 +6880,7 @@
                                 <div class="fpo-curs-meta" style="margin-top:4px;">
                                   <span class="fpo-estat" x-show="curs.estat" :class="'fpo-estat--' + curs.estat"
                                     x-text="t('fpo.estat.' + curs.estat)"></span>
-                                  <span class="fpo-badge" x-show="curs.font && curs.font !== 'soc'"
+                                  <span class="fpo-badge" x-show="curs.font && curs.font !== 'soc'" :class="{ tip: fpoFontTip(curs.font) }" :data-tip="fpoFontTip(curs.font)" :tabindex="fpoFontTip(curs.font) ? 0 : null"
                                     x-text="t('fpo.font.' + curs.font) + ' · ' + t('fpo.tipus.' + fpoTipusKey(curs.tipus))"></span>
                                   <span x-show="curs.modalitat" x-text="tc(curs.modalitat)" style="margin-left:8px;"></span>
                                   <span x-show="curs.hores && curs.font && curs.font !== 'soc'"
@@ -6991,7 +6996,8 @@
                     <span class="fpo-estat" x-show="curs.estat" :class="'fpo-estat--' + curs.estat"
                       x-text="curs.estat ? t('fpo.estat.' + curs.estat) : ''"></span>
                     <span class="fpo-badge" x-show="curs.enLinia" x-text="t('fpo.agenda.online')"></span>
-                    <span class="fpo-badge" x-text="t('fpo.font.' + curs.font)"></span>
+                    <span class="fpo-badge" :class="{ tip: fpoFontTip(curs.font) }" :data-tip="fpoFontTip(curs.font)" :tabindex="fpoFontTip(curs.font) ? 0 : null"
+                      x-text="t('fpo.font.' + curs.font)"></span>
                     <span class="fpo-badge" x-show="curs.font !== 'soc'"
                       x-text="t('fpo.tipus.' + fpoTipusKey(curs.tipus))"></span>
                     <span class="agenda-meta" style="margin-top:0"

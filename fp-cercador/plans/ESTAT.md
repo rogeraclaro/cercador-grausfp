@@ -54,11 +54,11 @@ Fet (prod `9ae855f`; refresc FPO manual el 2026-12-13 a les 22:52: pimec 289, ce
 - `fonts.html`, `com-funciona.html` i `i18n.js` posats al dia; `i18n.js?v=20261226`, `I18N_VERSION` igual.
 
 Pendent:
-1. **Nom del centre Cecot → IFEP?** Ara diu «Cecot» (`centre.nom`, `fpo.font.cecot`, `historial.html`,
-   `com-funciona.html`, `fonts.html`). Decisió del propietari.
-2. **Alertes de CCOO**: el refresc del 2026-12-13 va comptar com a nous els 16 cursos de CCOO (els id han
-   canviat), així que pot haver enviat correus d'alerta. Comprovar-ho als logs del servei del VPS
-   (`journalctl -u fp-cercador --since "2026-12-13 22:50"`, cal buscar «cursos FPO nous»).
+1. ~~Nom del centre Cecot → IFEP~~: **fet el 2026-12-16, pendent de desplegar**. UI i `centre.nom` diuen «IFEP», amb el
+   tooltip «abans Cecot» (`.tip` a `site.css`). La clau interna `cecot` i els idCurs `CECOT:` no canvien (favorits).
+   A producció, `ext_cursos.json` porta el nom nou a partir del primer refresc FPO després del desplegament.
+2. ~~Alertes de CCOO~~: **comprovat el 2026-12-15, no se'n va enviar cap** (cap de les 10 alertes té `last_sent_at`).
+   Els logs no serveixen per veure-ho: gunicorn escriu a `/var/log/fp-cercador/error.log` i els `logger.info` no hi surten.
 3. **Diumenge 2026-12-20**: comprovar que el refresc setmanal no envia cap correu de fallada de
    Foment/Cecot/CCOO (`data/soc_refresh_history.json`: les entrades `ok: true` de les quatre fonts).
 

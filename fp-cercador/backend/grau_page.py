@@ -18,7 +18,7 @@ import json
 from urllib.parse import quote
 
 # Versions dels recursos compartits: les mateixes que a les subpàgines (fonts.html).
-I18N_VERSION = '20261226'   # same ?v= as the static pages
+I18N_VERSION = '20261227'   # same ?v= as the static pages
 AUTH_VERSION = '20261211'   # same ?v= as the static pages' auth.js
 SITE_CSS_VERSION = '7'
 FOOTER_VERSION = '4'

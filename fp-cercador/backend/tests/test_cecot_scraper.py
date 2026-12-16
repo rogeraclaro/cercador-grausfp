@@ -19,7 +19,7 @@ def test_normalize():
     assert (c['dataInici'], c['dataFi'], c['hores']) == ('2027-02-01', '2027-12-15', 830.0)
     assert (c['modalitat'], c['municipi'], c['centre']['municipi']) == ('PRESENCIAL', 'Terrassa', 'Terrassa')
     assert c['horariText'] == 'DL DM DC DJ DV · De 09:30 a 13:30'
-    assert c['centre']['nom'] == 'Cecot'
+    assert c['centre']['nom'] == 'IFEP'
     assert c['fitxaUrl'] == 'https://ifep.cat/curs/?codi=A2026FOAP0005000005'
 
 

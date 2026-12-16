@@ -68,7 +68,7 @@ def normalize(item: dict) -> dict:
         'dataFi': _iso(item.get('data_fi')),
         'comarca': '', 'municipi': municipi, 'provincia': '',
         'centre': {
-            'nom': 'Cecot', 'carrer': '', 'cp': '', 'municipi': municipi,
+            'nom': 'IFEP', 'carrer': '', 'cp': '', 'municipi': municipi,
             'comarca': '', 'telefon': '', 'email': '', 'web': '', 'idCentre': '',
             'horari': {}, 'lat': None, 'lon': None,
         },

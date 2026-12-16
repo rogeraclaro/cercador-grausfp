@@ -11,7 +11,7 @@
     href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=DM+Serif+Display:ital@0;1&family=Geist+Mono:wght@400;500&display=swap"
     rel="stylesheet">
 
-  <link rel="stylesheet" href="site.css?v=9">
+  <link rel="stylesheet" href="site.css?v=10">
   <style>
     *,
     *::before,
@@ -506,7 +506,7 @@
     .pref-msg.ok { color: var(--ok-ink); }
     .pref-msg.err { color: var(--alert-ink); }
   </style>
-  <script src="i18n.js?v=20261226"></script>
+  <script src="i18n.js?v=20261227"></script>
   <script src="auth.js?v=20261211"></script>
   <script src="retirats.js?v=1"></script>
   <script defer src="https://analytics.masellas.info/script.js" data-exclude-search="true" data-exclude-hash="true" data-website-id="ddb6c664-550b-4e2d-848f-796a676e4036"></script>
@@ -865,7 +865,9 @@
         }
 
         var rows = [];
-        rows.push('<strong>' + esc(centre.nom || '') + '</strong>');
+        rows.push(c.font === 'cecot'
+          ? '<strong class="tip" tabindex="0" data-tip="' + esc(t('fpo.font.cecot.tip')) + '">' + esc(centre.nom || '') + '</strong>'
+          : '<strong>' + esc(centre.nom || '') + '</strong>');
         var addr = [centre.carrer,
           [centre.cp, centre.municipi].filter(Boolean).join(' '),
           centre.comarca ? '(' + centre.comarca + ')' : ''].filter(Boolean).join(', ');
