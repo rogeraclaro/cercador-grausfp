@@ -22,14 +22,34 @@ test('real drafts stay under the length limit and lose no address', () => {
   const list = Array.from({ length: 60 }, (_, i) => `departamento.formacion${i}@academia-de-formacion-larga${i}.com`);
   for (const lang of ['es', 'ca']) {
     const d = M.draft(lang, { code: 'SSCE22', title: 'Tutorización en teleformación', type: 'teleformacio' });
-    const groups = M.buildGroups(list, d.subject, d.body);
-    assert.ok(groups.every(g => g.href.length <= M.MAX_URL));
-    assert.deepStrictEqual(groups.flatMap(g => g.addresses), list);
+    for (const app of Object.keys(M.APPS)) {
+      const groups = M.buildGroups(list, d.subject, d.body, app);
+      assert.ok(groups.every(g => g.href.length <= M.APPS[app].max && g.addresses.length <= 20));
+      assert.deepStrictEqual(groups.flatMap(g => g.addresses), list);
+    }
   }
 });
 
-test('a message too long for a link gives null', () => {
-  assert.strictEqual(M.buildGroups(['a@b.es'], 's', 'x'.repeat(2000)), null);
+test('a message too long for a link keeps the groups, to copy, without links', () => {
+  assert.deepStrictEqual(M.buildGroups(many(21), 's', 'x'.repeat(2000), 'program').map(g => [g.addresses.length, g.href]), [[20, null], [1, null]]);
+  assert.ok(M.buildGroups(many(21), 's', 'x'.repeat(2000), 'gmail').every(g => g.href));
+});
+
+test('Gmail gets the recipients in bcc, never in to', () => {
+  const [g] = M.buildGroups(['a+b@c.es', 'd@e.es'], 'Curs & preu', 'Línia 1\nLínia 2', 'gmail');
+  const u = new URL(g.href);
+  assert.strictEqual(u.origin, 'https://mail.google.com');
+  assert.strictEqual(u.searchParams.get('bcc'), 'a+b@c.es,d@e.es');
+  assert.strictEqual(u.searchParams.get('su'), 'Curs & preu');
+  assert.strictEqual(u.searchParams.get('body'), 'Línia 1\r\nLínia 2');
+  assert.ok(!u.searchParams.has('to'));
+});
+
+test('Outlook on the web: no address in the link', () => {
+  for (const app of ['outlook', 'office']) {
+    const [g] = M.buildGroups(['a@c.es'], 's', 'b', app);
+    assert.ok(!/a(@|%40)c\.es/.test(g.href) && M.APPS[app].bcc === false);
+  }
 });
 
 test('recipients go in bcc only, and text survives the encoding', () => {

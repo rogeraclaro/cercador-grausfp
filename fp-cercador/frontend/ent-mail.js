@@ -1,8 +1,7 @@
-/* Plan 119: message to the SEPE entities, sent from the user's own mail program (mailto: links).
+/* Plan 119: message to the SEPE entities, sent from the user's own account (Gmail, Outlook or mail program).
    Pure functions, shared by index.html and scripts/test_ent_mail.js. GrausFP sends and stores nothing. */
 (function (root) {
   var MAX_RECIPIENTS = 20;
-  var MAX_URL = 1900;   // some mail programs and browsers cut longer mailto: links
 
   /* One plain address. SEPE's field is free text: lists, notes and accented typos are left out. */
   var ADDRESS_RE = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$/;
@@ -19,28 +18,44 @@
     return out;
   }
 
-  function mailto(addresses, subject, body) {
-    var bcc = addresses.map(function (a) { return encodeURIComponent(a).replace(/%40/g, '@'); }).join(',');
-    return 'mailto:?bcc=' + bcc + '&subject=' + encodeURIComponent(String(subject).replace(/[\r\n]+/g, ' ')) +
-      '&body=' + encodeURIComponent(String(body).replace(/\r\n|\r|\n/g, '\r\n'));
+  function crlf(text) { return String(text).replace(/\r\n|\r|\n/g, '\r\n'); }
+  function enc(text) { return encodeURIComponent(text); }
+  function bccList(addresses) {
+    return addresses.map(function (a) { return enc(a).replace(/%40/g, '@'); }).join(',');
   }
 
-  /* [{addresses, href}] with at most 20 recipients and 1,900 characters per link.
-     null when the message alone is too long for a link: the user has to copy it. */
-  function buildGroups(values, subject, body) {
-    var groups = [], current = [];
-    var addresses = uniqueAddresses(values);
-    for (var i = 0; i < addresses.length; i++) {
-      var next = current.concat(addresses[i]);
-      if (current.length && (next.length > MAX_RECIPIENTS || mailto(next, subject, body).length > MAX_URL)) {
+  /* How to open a new message. bcc: the link carries the recipients. Outlook on the web is not known to read
+     bcc from the link, so its user pastes them: never put them in "to", every recipient would see the rest. */
+  var APPS = {
+    gmail: { bcc: true, max: 6000, link: function (a, s, b) {
+      return 'https://mail.google.com/mail/?view=cm&fs=1&tf=cm&bcc=' + bccList(a) + '&su=' + enc(s) + '&body=' + enc(b); } },
+    outlook: { bcc: false, max: 6000, link: function (a, s, b) {
+      return 'https://outlook.live.com/mail/0/deeplink/compose?subject=' + enc(s) + '&body=' + enc(b); } },
+    office: { bcc: false, max: 6000, link: function (a, s, b) {
+      return 'https://outlook.office.com/mail/deeplink/compose?subject=' + enc(s) + '&body=' + enc(b); } },
+    // Some mail programs and browsers cut longer mailto: links.
+    program: { bcc: true, max: 1900, link: function (a, s, b) {
+      return 'mailto:?bcc=' + bccList(a) + '&subject=' + enc(s) + '&body=' + enc(b); } }
+  };
+
+  /* [{addresses, href}] with at most 20 recipients per group, each link within the limit of the app.
+     href is null in every group when the message alone does not fit: the user has to copy it. */
+  function buildGroups(values, subject, body, appName) {
+    var app = APPS[appName] || APPS.program;
+    var addresses = uniqueAddresses(values), groups = [], current = [];
+    var subj = String(subject).replace(/[\r\n]+/g, ' '), text = crlf(body);
+    function link(list) { return app.link(list, subj, text); }
+    var fits = addresses.every(function (a) { return link([a]).length <= app.max; });
+    addresses.forEach(function (address) {
+      var next = current.concat(address);
+      if (current.length && (next.length > MAX_RECIPIENTS || (fits && link(next).length > app.max))) {
         groups.push(current);
-        next = [addresses[i]];
+        next = [address];
       }
-      if (next.length === 1 && mailto(next, subject, body).length > MAX_URL) return null;
       current = next;
-    }
+    });
     if (current.length) groups.push(current);
-    return groups.map(function (g) { return { addresses: g, href: mailto(g, subject, body) }; });
+    return groups.map(function (g) { return { addresses: g, href: fits ? link(g) : null }; });
   }
 
   var TEXT = {
@@ -84,7 +99,7 @@
   }
 
   var api = { isAddress: isAddress, uniqueAddresses: uniqueAddresses, buildGroups: buildGroups, draft: draft, sign: sign,
-    MAX_RECIPIENTS: MAX_RECIPIENTS, MAX_URL: MAX_URL };
+    APPS: APPS, MAX_RECIPIENTS: MAX_RECIPIENTS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.GFPEntMail = api;
 })(typeof window !== 'undefined' ? window : this);

@@ -687,7 +687,9 @@
     .sepe-ent-mail-go:disabled { opacity: 0.5; cursor: not-allowed; }
     .centres-modal.entmail-modal { max-width: 600px; text-align: left; max-height: 90vh; overflow-y: auto; }
     .entmail-body { min-height: 220px; resize: vertical; line-height: 1.45; }
-    .entmail-groups .centres-modal-btn { text-align: center; }
+    .entmail-groups .centres-modal-btn { text-align: center; flex: 1 1 200px; width: auto; }
+    .entmail-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: 100%; }
+    .entmail-clicked { flex-basis: 100%; font-size: var(--fs-small); color: var(--warm); }
     .entmail-groups { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
     #sepe-h:focus-visible { outline: 2px solid var(--dark); outline-offset: 4px; }
     /* Pla 100: programa extret del PDF del SEPE */
@@ -2773,12 +2775,12 @@
     }
   </style>
 
-  <script src="i18n.js?v=20261228"></script>
+  <script src="i18n.js?v=20261229"></script>
   <script src="auth.js?v=20261211"></script>
   <script src="held.js?v=1"></script>
   <script src="retirats.js?v=1"></script>
   <script src="ics.js?v=2"></script>
-  <script src="ent-mail.js?v=1"></script>
+  <script src="ent-mail.js?v=2"></script>
   <script src="search-tools.js?v=7"></script>
   <script>
     const API_BASE = window.location.hostname === 'localhost'
@@ -2912,6 +2914,13 @@
         centresModalVisible: false,
         isAdmin: false,             // Pla 098: només decideix si es veu «Corregeix el títol»; el backend ho torna a comprovar
         // Pla 098: quadre «Corregeix el títol» d'una especialitat (SEPE/FPO)
+        // Plan 119: remembered choice. Default: the phone's mail app, or Gmail on a computer (mailto: often does nothing there).
+        entMailApp: (() => {
+          let saved = null;
+          try { saved = localStorage.getItem('entMailApp'); } catch (e) { /* default */ }
+          if (Object.prototype.hasOwnProperty.call(GFPEntMail.APPS, saved || '')) return saved;
+          return window.matchMedia('(pointer: coarse)').matches ? 'program' : 'gmail';
+        })(),
         entMail: { open: false, codi: '', lang: 'es', name: '', addresses: [], opened: {}, copied: '',   // Plan 119
           drafts: { es: { subject: '', body: '' }, ca: { subject: '', body: '' } } },
         titleFix: { open: false, codi: '', loading: false, saving: false, error: '',
@@ -4012,13 +4021,26 @@
             drafts: { es: draft('es', titleEs || titleCa), ca: draft('ca', titleCa || titleEs) }, opened: {}, copied: '' };
         },
         get entMailBody() { return GFPEntMail.sign(this.entMail.drafts[this.entMail.lang].body, this.entMail.name); },
-        // null: the message does not fit in a mailto: link and has to be copied.
+        // href null: the message does not fit in a link and has to be copied.
         get entMailGroups() {
-          return GFPEntMail.buildGroups(this.entMail.addresses, this.entMail.drafts[this.entMail.lang].subject, this.entMailBody);
+          return GFPEntMail.buildGroups(this.entMail.addresses, this.entMail.drafts[this.entMail.lang].subject, this.entMailBody,
+            this.entMailApp);
         },
-        async copyEntMail(what) {
+        get entMailPaste() { return !GFPEntMail.APPS[this.entMailApp].bcc; },
+        setEntMailApp() {
+          this.entMail.opened = {};
+          this.entMail.copied = '';
+          try { localStorage.setItem('entMailApp', this.entMailApp); } catch (e) { /* not remembered */ }
+        },
+        // The page cannot know whether the mail opened or was sent: only that the link was clicked.
+        clickEntMail(i) {
+          this.entMail.opened[i] = true;
+          this.entMail.copied = '';
+          if (this.entMailPaste) this.copyEntMail('addresses', this.entMailGroups[i].addresses);
+        },
+        async copyEntMail(what, addresses) {
           const subject = this.entMail.drafts[this.entMail.lang].subject;
-          const text = what === 'addresses' ? this.entMail.addresses.join(', ') : subject + '\n\n' + this.entMailBody;
+          const text = what === 'addresses' ? addresses.join(', ') : subject + '\n\n' + this.entMailBody;
           try { await navigator.clipboard.writeText(text); this.entMail.copied = what; }
           catch (e) { this.entMail.copied = 'error'; }
         },
@@ -7231,16 +7253,29 @@
         <input id="entmail-subject" class="tfix-input" type="text" maxlength="250" x-model="entMail.drafts[entMail.lang].subject">
         <label class="tfix-label" for="entmail-body" x-text="t('sepe.mail.body')"></label>
         <textarea id="entmail-body" class="tfix-input entmail-body" maxlength="4000" x-model="entMail.drafts[entMail.lang].body"></textarea>
-        <p class="tfix-error" role="alert" x-show="!entMailGroups" x-text="t('sepe.mail.long')"></p>
+        <label class="tfix-label" for="entmail-app" x-text="t('sepe.mail.app')"></label>
+        <select id="entmail-app" class="tfix-input" x-model="entMailApp" @change="setEntMailApp()">
+          <option value="gmail">Gmail</option>
+          <option value="outlook">Outlook.com / Hotmail</option>
+          <option value="office" x-text="t('sepe.mail.app.office')"></option>
+          <option value="program" x-text="t('sepe.mail.app.program')"></option>
+        </select>
+        <p class="tfix-note" x-text="t(entMailPaste ? 'sepe.mail.howPaste' : 'sepe.mail.how')"></p>
+        <p class="tfix-error" role="alert" x-show="entMailGroups.some(g => !g.href)" x-text="t('sepe.mail.long')"></p>
         <div class="entmail-groups">
-          <template x-for="(g, i) in (entMailGroups || [])" :key="i">
-            <a class="centres-modal-btn centres-modal-btn--primary" :href="g.href" @click="entMail.opened[i] = true"
-              x-text="(entMail.opened[i] ? '✓ ' : '') + (entMailGroups.length === 1 ? t('sepe.mail.open') : t('sepe.mail.openN', { i: i + 1, total: entMailGroups.length }))"></a>
+          <template x-for="(g, i) in entMailGroups" :key="i">
+            <div class="entmail-group">
+              <a class="centres-modal-btn centres-modal-btn--primary" x-show="g.href" :href="g.href" @click="clickEntMail(i)"
+                :target="entMailApp === 'program' ? null : '_blank'" rel="noopener noreferrer"
+                x-text="entMailGroups.length === 1 ? t('sepe.mail.open') : t('sepe.mail.openN', { i: i + 1, total: entMailGroups.length })"></a>
+              <button type="button" class="btn-doc" @click="copyEntMail('addresses', g.addresses)"
+                x-text="t('sepe.mail.copyAddr', { n: g.addresses.length })"></button>
+              <span class="entmail-clicked" x-show="entMail.opened[i]" x-text="t('sepe.mail.clicked')"></span>
+            </div>
           </template>
         </div>
         <p class="tfix-note" style="margin-top:14px;" x-text="t('sepe.mail.webmail')"></p>
         <div class="entmail-groups" style="margin-top:0;">
-          <button type="button" class="btn-doc" @click="copyEntMail('addresses')" x-text="t('sepe.mail.copyAddr')"></button>
           <button type="button" class="btn-doc" @click="copyEntMail('message')" x-text="t('sepe.mail.copyMsg')"></button>
         </div>
         <p class="tfix-note" role="status" x-text="entMail.copied ? t('sepe.mail.copied.' + entMail.copied) : ''"></p>
