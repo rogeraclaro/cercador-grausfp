@@ -19,3 +19,12 @@ Script: `cerca-webs-entitats-porta.py`. 262 webs d'entitats de teleformació, 3.
 - Paranys vistos: FEI diu «arrancará el próximo 9 de octubre» sense any; Smartmind ven el contingut a centres, no a alumnes;
   Alborán conserva fitxes del 2013.
 - DeepSeek no s'ha provat: sense passar el primer criteri, no canvia la decisió.
+
+## Alternativa provada: botó que obre Google limitat a les webs (`site:a OR site:b…`)
+
+SSCE22, grups de 15 webs. **No serveix així**: a les 2 cerques que van respondre, Google va tornar pàgines de fora de les
+webs demanades (cevirtualtenerife.es, Ateneo, Junta de Andalucía), o sigui que no respecta un filtre tan llarg. A la tercera va demanar
+un captcha i la prova es va aturar: no s'ha pogut comptar quants dels 7 centres coneguts surten. Grups més petits, sense
+provar, voldrien dir moltes pestanyes (62 webs de 5 en 5 = 13).
+
+Comptant SSCE22, la cerca pròpia dona resultat útil a 3 de 6 cursos.
