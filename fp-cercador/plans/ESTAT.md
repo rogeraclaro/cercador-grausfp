@@ -41,10 +41,10 @@ La primera vegada, `--discover` triga ~20 min; després va de la memòria cau.
 
 ## Pendent
 
-### Preguntar i buscar a les entitats SEPE (2026-12-17) — 119 fet, sense desplegar
+### Preguntar i buscar a les entitats SEPE (2026-12-17) — 119 desplegat, 120 pendent
 
 - Decisió del propietari: el correu de les entitats s'obre als usuaris registrats; cadascú escriu des del seu compte.
-- Pla 119 (correu): **fet el 2026-12-17**. Per treure l'adreça d'una entitat: llista JSON d'adreces a
+- Pla 119 (correu): **fet i desplegat el 2026-12-17** (prod `d150895`). Per treure l'adreça d'una entitat: llista JSON d'adreces a
   `backend/data/sepe_email_exclosos.json` del VPS (no cal reiniciar).
 - Pla 120 (cerca a les webs, DeepSeek) després i amb porta. Prova feta amb SSCE22:
   `plans/outputs/cerca-webs-entitats-2026-12-17.md` (7 de 62 webs tenen el curs).

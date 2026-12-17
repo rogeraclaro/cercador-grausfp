@@ -126,7 +126,7 @@ amb quins prerequisits i quins passos manuals calen al servidor.
 | 115 | Equivalències automàtiques per a cada baixa de C (cerca als sumaris del BOE, avís a l'admin) | P2 | M | 108, 113 | TODO |
 | 116 | Tipografies des de l'admin (variables CSS, `/api/fonts.css`, URL de Google Fonts, previsualització i publica) | P3 | M | — | TODO |
 | 117 | Correccions de l'auditoria de seguretat run-2 (pre-registre, timing, límits, desactivats, escapat, ICS, held, scrapers) | P1 | M | — | TODO |
-| 119 | Preguntar per correu a les entitats SEPE des del compte de l'usuari | P2 | M | — | FET (sense desplegar) |
+| 119 | Preguntar per correu a les entitats SEPE des del compte de l'usuari | P2 | M | — | DONE (prod d150895) |
 | 120 | Buscar un curs a les webs de les entitats (amb porta: més cursos i model) | P3 | L | 119 | TODO |
 
 Valors de Status: `TODO` | `IN PROGRESS` | `DONE` | `BLOCKED (motiu en una línia)` | `REJECTED (motiu en una línia)`
