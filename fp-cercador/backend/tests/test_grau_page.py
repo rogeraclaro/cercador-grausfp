@@ -363,7 +363,7 @@ def test_topbar_es_la_compartida(client):
     assert '<script src="/topbar.js?v=1"></script>' in body
     assert 'lang-selector' not in body
     assert '/site.css?v=7"' in body
-    assert '/i18n.js?v=20261227"' in body
+    assert '/i18n.js?v=20261228"' in body
 
 
 CENTRES_SEARCH = 'centres.grausfp.es/es/search'

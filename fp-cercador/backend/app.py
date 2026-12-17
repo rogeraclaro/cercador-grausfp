@@ -128,6 +128,8 @@ SOC_CENTRES_PATH = os.path.join(_DATA_DIR, "soc_centres.json")  # Pla 059: centr
 SEPE_ESPECS_PATH = os.path.join(_DATA_DIR, "sepe_especs.json")  # Pla 081: catàleg d'especialitats del SEPE
 SEPE_PROGRAMES_DIR = os.path.join(_DATA_DIR, "sepe_programes")  # Pla 082: cache dels PDF de programa
 SEPE_ENTITATS_DIR = os.path.join(_DATA_DIR, "sepe_entitats")  # Pla 099: cache de les entitats per especialitat
+# Plan 119: JSON list of entity addresses never to show (an entity asked us to remove it). Optional file.
+SEPE_EMAIL_EXCLOSOS_PATH = os.path.join(_DATA_DIR, "sepe_email_exclosos.json")
 SEPE_PROGRAMES_PATH = os.path.join(_DATA_DIR, "sepe_programes.json")  # Pla 100: programes i ocupacions extrets
 SEPE_RETIRADES_PATH = os.path.join(_DATA_DIR, sepe_retirades.REGISTRY_FILE)  # Pla 101: especialitats que surten del catàleg
 FUNDAE_CURSOS_PATH = os.path.join(_DATA_DIR, "fundae_cursos.json")  # Pla 110: cursos subvencionats de tot l'Estat
@@ -317,7 +319,7 @@ def _needs_auth_cors(path):
             or path.startswith("/api/admin/empty-searches")
             or path.startswith("/api/admin/baixes-sense-equivalencia")   # Pla 115
             or path.startswith("/api/held") or path.startswith("/api/lists")
-            or path.startswith("/api/sepe/entitats")    # Pla 099: l'admin hi envia la sessió
+            or path.startswith("/api/sepe/entitats")    # Pla 119: qui té sessió rep el correu
             or path.startswith("/api/sepe/entity-alerts")   # Pla 102
             or path.startswith("/api/admin/sepe-programes"))
 
@@ -2135,6 +2137,9 @@ _SEPE_PDF_RATE_WINDOW = 60
 _SEPE_ENTITATS_TTL = 7 * 86400   # Pla 099: llista d'entitats reaprofitada 7 dies
 _SEPE_ENTITATS_RATE_LIMIT = 10    # consultes no cachejades per IP i minut
 _SEPE_ENTITATS_RATE_WINDOW = 60
+# Plan 119: signed-in users get the entities' email. Cap per user, so one account cannot copy the directory.
+_SEPE_EMAILS_RATE_LIMIT = 30
+_SEPE_EMAILS_RATE_WINDOW = 3600
 # Camps que veu tothom. El correu només l'admin; el NIF i el titular ni es desen.
 _SEPE_ENTITAT_PUBLIC = ('id', 'nom', 'tipus', 'provincia', 'adreca', 'telefon', 'web')
 
@@ -2340,11 +2345,32 @@ def _read_sepe_entitats(path: str):
         return None
 
 
+def _sepe_email_exclosos() -> set:
+    """Plan 119: addresses to hide, lowercase. Raises ValueError if the file is corrupt."""
+    try:
+        with open(SEPE_EMAIL_EXCLOSOS_PATH, encoding='utf-8') as fh:
+            return {str(e).strip().lower() for e in json.load(fh)}
+    except FileNotFoundError:
+        return set()
+
+
+def _sepe_emails_access() -> tuple[bool, bool]:
+    """Plan 119: (can see the emails, over the hourly limit) for the current request."""
+    if _check_admin(request):
+        return True, False
+    user_id = _get_session_user(request)
+    if not user_id:
+        return False, False
+    allowed = _auth_rate_ok('sepe_emails', f'user:{user_id}',
+                            limit=_SEPE_EMAILS_RATE_LIMIT, window=_SEPE_EMAILS_RATE_WINDOW)
+    return allowed, not allowed
+
+
 @app.route('/api/sepe/entitats/<path:codi>')
 def api_sepe_entitats(codi):
     """Pla 099: entitats autoritzades a impartir una especialitat, via el SEPE amb cache en disc.
     Només codis del catàleg: l'id intern del SEPE surt de l'índex, mai de l'usuari.
-    El correu de les entitats només surt cap a un administrador."""
+    Pla 119: el correu de les entitats només surt cap a un usuari amb sessió (o un administrador)."""
     sepe = _sepe_lookup(codi)
     if not sepe or not sepe.get('idSepe'):
         return jsonify({'error': 'no_trobat'}), 404
@@ -2365,11 +2391,21 @@ def api_sepe_entitats(codi):
         else:
             data = {'entitats': entitats, 'actualitzat': datetime.now(timezone.utc).isoformat()}
             _write_atomic(path, json.dumps(data, ensure_ascii=False).encode('utf-8'))
-    camps = _SEPE_ENTITAT_PUBLIC + (('email',) if _check_admin(request) else ())
+    with_email, email_limit = _sepe_emails_access()
+    camps = _SEPE_ENTITAT_PUBLIC + (('email',) if with_email else ())
     entitats = [{k: e.get(k) for k in camps} for e in data['entitats'] if isinstance(e, dict)]
+    if with_email:
+        try:
+            exclosos = _sepe_email_exclosos()
+        except (ValueError, TypeError, OSError) as exc:   # unreadable list: hide them all, never leak one
+            logger.error("api_sepe_entitats: %s: %s", SEPE_EMAIL_EXCLOSOS_PATH, exc)
+            exclosos = {''}
+        for e in entitats:
+            if any(x in (e['email'] or '').lower() for x in exclosos):
+                e['email'] = None
     # Pla 105: si l'especialitat admet aula virtual (per a la nota del panell al mode FPO)
     resp = jsonify({'entitats': entitats, 'actualitzat': data.get('actualitzat'), 'total': len(entitats),
-                    'av': sepe.get('aulaVirtual')})
+                    'av': sepe.get('aulaVirtual'), 'emailLimit': email_limit})
     resp.headers['Cache-Control'] = 'private, no-store'   # la resposta depèn de qui la demana
     return resp
 

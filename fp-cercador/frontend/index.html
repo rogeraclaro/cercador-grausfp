@@ -679,7 +679,16 @@
     .sepe-ent-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; max-height: 420px; overflow-y: auto; }
     .sepe-ent-list li { font-size: var(--fs-small); line-height: 1.45; padding-bottom: 8px; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
     .sepe-ent-list li span { display: block; color: var(--warm); }
-    .sepe-ent-list a { color: var(--dark); }
+    .sepe-ent-list a { color: var(--dark); display: block; width: fit-content; max-width: 100%; }
+    .sepe-ent-pick { display: flex; align-items: flex-start; gap: 8px; }
+    .sepe-ent-pick input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--dark); }
+    .sepe-ent-mail { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .sepe-ent-mail .fpo-avis { flex-basis: 100%; }
+    .sepe-ent-mail-go:disabled { opacity: 0.5; cursor: not-allowed; }
+    .centres-modal.entmail-modal { max-width: 600px; text-align: left; max-height: 90vh; overflow-y: auto; }
+    .entmail-body { min-height: 220px; resize: vertical; line-height: 1.45; }
+    .entmail-groups .centres-modal-btn { text-align: center; }
+    .entmail-groups { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
     #sepe-h:focus-visible { outline: 2px solid var(--dark); outline-offset: 4px; }
     /* Pla 100: programa extret del PDF del SEPE */
     .sepe-prog { display: flex; flex-direction: column; gap: 8px; max-width: 75ch; }
@@ -2764,11 +2773,12 @@
     }
   </style>
 
-  <script src="i18n.js?v=20261227"></script>
+  <script src="i18n.js?v=20261228"></script>
   <script src="auth.js?v=20261211"></script>
   <script src="held.js?v=1"></script>
   <script src="retirats.js?v=1"></script>
   <script src="ics.js?v=2"></script>
+  <script src="ent-mail.js?v=1"></script>
   <script src="search-tools.js?v=7"></script>
   <script>
     const API_BASE = window.location.hostname === 'localhost'
@@ -2902,6 +2912,8 @@
         centresModalVisible: false,
         isAdmin: false,             // Pla 098: només decideix si es veu «Corregeix el títol»; el backend ho torna a comprovar
         // Pla 098: quadre «Corregeix el títol» d'una especialitat (SEPE/FPO)
+        entMail: { open: false, codi: '', lang: 'es', name: '', addresses: [], opened: {}, copied: '',   // Plan 119
+          drafts: { es: { subject: '', body: '' }, ca: { subject: '', body: '' } } },
         titleFix: { open: false, codi: '', loading: false, saving: false, error: '',
                     originalCa: '', originalEs: '', ca: '', es: '', exists: false },
         alertModalVisible: false,
@@ -3857,19 +3869,20 @@
         sepeProgramaUrl(codi) { return API_BASE + '/api/sepe/programa/' + encodeURIComponent(codi); },
 
         // Pla 099: entitats autoritzades. Es baixen un cop per especialitat i es guarden en memòria;
-        // un error es torna a provar en tornar a obrir. El correu només arriba si qui demana és admin.
+        // un error es torna a provar en tornar a obrir. Pla 119: el correu només arriba amb sessió iniciada.
         async toggleSepeEnt(codi) {
           const cur = this.sepeEnt[codi];
           if (cur && cur.state !== 'error' && cur.state !== 'rate') { cur.open = !cur.open; return; }
-          this.sepeEnt[codi] = { open: true, state: 'loading', entitats: [], prov: '', tipus: '', nom: '', av: false, alertMsg: '' };
+          this.sepeEnt[codi] = { open: true, state: 'loading', entitats: [], prov: '', tipus: '', nom: '', av: false, alertMsg: '',
+            sel: {}, emailLimit: false };
           const ent = this.sepeEnt[codi];
           try {
-            // Només l'admin necessita la sessió (per rebre el correu); la resta, petició sense galetes.
             const res = await fetch(API_BASE + '/api/sepe/entitats/' + encodeURIComponent(codi),
-              { credentials: this.isAdmin ? 'include' : 'same-origin' });
+              { credentials: this.loggedIn ? 'include' : 'same-origin' });
             if (!res.ok) { ent.state = res.status === 429 ? 'rate' : 'error'; return; }
             const data = await res.json();
             ent.entitats = (data.entitats || []).map(en => ({ ...en, web: safeHttpUrl(en.web), _normNom: this.sepeNorm(en.nom) }));
+            ent.emailLimit = data.emailLimit === true;
             ent.av = data.av === true;   // Pla 105: l'especialitat admet aula virtual
             ent.state = 'ready';
           } catch (e) {
@@ -3976,6 +3989,38 @@
           const nom = this.sepeNorm(ent.nom).trim();   // Pla 105: cerca per nom, sense accents ni majúscules
           return ent.entitats.filter(en => (!ent.prov || en.provincia === ent.prov) && (!ent.tipus || en.tipus === ent.tipus)
             && (!nom || en._normNom.includes(nom)));
+        },
+
+        // Plan 119: entities picked in the panel, and the message the user sends from their own account.
+        sepeEntMailable(en) { return GFPEntMail.isAddress(en.email); },
+        sepeEntPickable(codi) { return this.sepeEntFiltered(codi).filter(en => this.sepeEntMailable(en)); },
+        sepeEntPickVisible(codi) {
+          const sel = { ...this.sepeEnt[codi].sel };
+          this.sepeEntPickable(codi).forEach(en => { sel[en.id] = true; });
+          this.sepeEnt[codi].sel = sel;
+        },
+        sepeEntAddresses(codi) {
+          const ent = this.sepeEnt[codi];
+          return ent ? GFPEntMail.uniqueAddresses(ent.entitats.filter(en => ent.sel[en.id]).map(en => en.email)) : [];
+        },
+        // The SOC writes many titles in capitals; mixed-case ones keep their acronyms.
+        entMailTitle(title) { return title && title === title.toUpperCase() ? this.sc(title) : title; },
+        openEntMail(codi, titleEs, titleCa) {
+          const type = this.sepeEnt[codi].tipus;
+          const draft = (lang, title) => GFPEntMail.draft(lang, { code: codi, title: title || codi, type });
+          this.entMail = { open: true, codi, lang: 'es', name: this.entMail.name, addresses: this.sepeEntAddresses(codi),
+            drafts: { es: draft('es', titleEs || titleCa), ca: draft('ca', titleCa || titleEs) }, opened: {}, copied: '' };
+        },
+        get entMailBody() { return GFPEntMail.sign(this.entMail.drafts[this.entMail.lang].body, this.entMail.name); },
+        // null: the message does not fit in a mailto: link and has to be copied.
+        get entMailGroups() {
+          return GFPEntMail.buildGroups(this.entMail.addresses, this.entMail.drafts[this.entMail.lang].subject, this.entMailBody);
+        },
+        async copyEntMail(what) {
+          const subject = this.entMail.drafts[this.entMail.lang].subject;
+          const text = what === 'addresses' ? this.entMail.addresses.join(', ') : subject + '\n\n' + this.entMailBody;
+          try { await navigator.clipboard.writeText(text); this.entMail.copied = what; }
+          catch (e) { this.entMail.copied = 'error'; }
         },
 
         sepeNorm(text) { return String(text || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); },
@@ -6499,15 +6544,32 @@
                               </select>
                             </label>
                           </div>
+                          <!-- Plan 119: ask the entities by email, from the user's own account -->
+                          <div class="sepe-ent-mail" x-show="sepeEnt[e.c].state === 'ready' && sepeEnt[e.c].entitats.length">
+                            <p class="fpo-avis" x-show="!loggedIn" x-text="t('sepe.mail.login')"></p>
+                            <button type="button" class="btn-doc" x-show="!loggedIn" @click.stop="showCentresModal()" x-text="t('sepe.mail.loginBtn')"></button>
+                            <p class="fpo-avis" role="status" x-show="sepeEnt[e.c].emailLimit" x-text="t('sepe.mail.limit')"></p>
+                            <button type="button" class="btn-doc" x-show="sepeEntPickable(e.c).length" @click.stop="sepeEntPickVisible(e.c)"
+                              x-text="t('sepe.mail.pick', { n: sepeEntPickable(e.c).length })"></button>
+                            <button type="button" class="btn-doc" x-show="sepeEntAddresses(e.c).length" @click.stop="sepeEnt[e.c].sel = {}"
+                              x-text="t('sepe.mail.unpick')"></button>
+                            <button type="button" class="btn-doc sepe-ent-mail-go" x-show="sepeEntPickable(e.c).length || sepeEntAddresses(e.c).length"
+                              :disabled="!sepeEntAddresses(e.c).length" @click.stop="openEntMail(e.c, e.tm || sc(e.t), e.tca)"
+                              x-text="t('sepe.mail.btn', { n: sepeEntAddresses(e.c).length })"></button>
+                          </div>
                           <ul class="sepe-ent-list" x-show="sepeEnt[e.c].state === 'ready' && sepeEnt[e.c].entitats.length">
                             <template x-for="en in sepeEntFiltered(e.c)" :key="en.id">
                               <li>
-                                <strong x-text="en.nom"></strong>
+                                <label class="sepe-ent-pick">
+                                  <input type="checkbox" x-show="sepeEntMailable(en)" x-model="sepeEnt[e.c].sel[en.id]">
+                                  <strong x-text="en.nom"></strong>
+                                </label>
                                 <span x-text="[sepeEntTipusLabel(en.tipus), en.provincia].filter(Boolean).join(' · ')"></span>
                                 <span x-show="en.adreca" x-text="en.adreca"></span>
                                 <span x-show="en.telefon" x-text="en.telefon ? t('sepe.ent.tel', {n: en.telefon}) : ''"></span>
                                 <a x-show="safeHttpUrl(en.web)" :href="safeHttpUrl(en.web)" target="_blank" rel="noopener" x-text="en.web"></a>
-                                <span x-show="en.email" x-text="en.email ? t('sepe.ent.email', {email: en.email}) : ''"></span>
+                                <a x-show="sepeEntMailable(en)" :href="sepeEntMailable(en) ? 'mailto:' + en.email : null" x-text="en.email"></a>
+                              <span x-show="en.email && !sepeEntMailable(en)" x-text="en.email"></span>
                               </li>
                             </template>
                           </ul>
@@ -6788,15 +6850,32 @@
                             </select>
                           </label>
                         </div>
+                        <!-- Plan 119: ask the entities by email, from the user's own account -->
+                        <div class="sepe-ent-mail" x-show="sepeEnt[esp.codi].state === 'ready' && sepeEnt[esp.codi].entitats.length">
+                          <p class="fpo-avis" x-show="!loggedIn" x-text="t('sepe.mail.login')"></p>
+                          <button type="button" class="btn-doc" x-show="!loggedIn" @click.stop="showCentresModal()" x-text="t('sepe.mail.loginBtn')"></button>
+                          <p class="fpo-avis" role="status" x-show="sepeEnt[esp.codi].emailLimit" x-text="t('sepe.mail.limit')"></p>
+                          <button type="button" class="btn-doc" x-show="sepeEntPickable(esp.codi).length" @click.stop="sepeEntPickVisible(esp.codi)"
+                            x-text="t('sepe.mail.pick', { n: sepeEntPickable(esp.codi).length })"></button>
+                          <button type="button" class="btn-doc" x-show="sepeEntAddresses(esp.codi).length" @click.stop="sepeEnt[esp.codi].sel = {}"
+                            x-text="t('sepe.mail.unpick')"></button>
+                          <button type="button" class="btn-doc sepe-ent-mail-go" x-show="sepeEntPickable(esp.codi).length || sepeEntAddresses(esp.codi).length"
+                            :disabled="!sepeEntAddresses(esp.codi).length" @click.stop="openEntMail(esp.codi, entMailTitle((esp.titol || {}).es), entMailTitle((esp.titol || {}).ca))"
+                            x-text="t('sepe.mail.btn', { n: sepeEntAddresses(esp.codi).length })"></button>
+                        </div>
                         <ul class="sepe-ent-list" x-show="sepeEnt[esp.codi].state === 'ready' && sepeEnt[esp.codi].entitats.length">
                           <template x-for="en in sepeEntFiltered(esp.codi)" :key="en.id">
                             <li>
-                              <strong x-text="en.nom"></strong>
+                              <label class="sepe-ent-pick">
+                                <input type="checkbox" x-show="sepeEntMailable(en)" x-model="sepeEnt[esp.codi].sel[en.id]">
+                                <strong x-text="en.nom"></strong>
+                              </label>
                               <span x-text="[sepeEntTipusLabel(en.tipus), en.provincia].filter(Boolean).join(' · ')"></span>
                               <span x-show="en.adreca" x-text="en.adreca"></span>
                               <span x-show="en.telefon" x-text="en.telefon ? t('sepe.ent.tel', {n: en.telefon}) : ''"></span>
                               <a x-show="safeHttpUrl(en.web)" :href="safeHttpUrl(en.web)" target="_blank" rel="noopener" x-text="en.web"></a>
-                              <span x-show="en.email" x-text="en.email ? t('sepe.ent.email', {email: en.email}) : ''"></span>
+                              <a x-show="sepeEntMailable(en)" :href="sepeEntMailable(en) ? 'mailto:' + en.email : null" x-text="en.email"></a>
+                              <span x-show="en.email && !sepeEntMailable(en)" x-text="en.email"></span>
                             </li>
                           </template>
                         </ul>
@@ -7127,6 +7206,44 @@
               x-text="t('tfix.cancel')"></button>
           </div>
         </form>
+      </div>
+    </div>
+
+    <!-- Plan 119: message to the SEPE entities. GrausFP sends nothing: each button opens the user's mail program -->
+    <div x-show="entMail.open" @click="entMail.open = false"
+      @keydown.escape.window="entMail.open && (entMail.open = false)"
+      x-effect="if (entMail.open) { $data._prevFocusEntMail = document.activeElement; $nextTick(() => $refs.entMailClose && $refs.entMailClose.focus()); } else if ($data._prevFocusEntMail) { $data._prevFocusEntMail.focus(); $data._prevFocusEntMail = null; }"
+      class="centres-modal-overlay" x-cloak role="dialog" aria-modal="true" aria-labelledby="entmail-title"
+      x-transition:enter.opacity.duration.150ms x-transition:leave.opacity.duration.100ms>
+      <div class="centres-modal entmail-modal" @click.stop @keydown.tab="trapTab($event, $el)">
+        <button class="centres-modal-close" x-ref="entMailClose" @click="entMail.open = false"
+          data-i18n-aria="modal.close.aria" aria-label="Tanca"><span aria-hidden="true">✕</span></button>
+        <h2 class="gate-modal-title" id="entmail-title" x-text="t('sepe.mail.title')"></h2>
+        <p class="tfix-note" x-text="t('sepe.mail.note', { n: entMail.addresses.length })"></p>
+        <label class="tfix-label" for="entmail-lang" x-text="t('sepe.mail.lang')"></label>
+        <select id="entmail-lang" class="tfix-input" x-model="entMail.lang" @change="entMail.opened = {}; entMail.copied = ''">
+          <option value="es">Castellano</option>
+          <option value="ca">Català</option>
+        </select>
+        <label class="tfix-label" for="entmail-name" x-text="t('sepe.mail.name')"></label>
+        <input id="entmail-name" class="tfix-input" type="text" maxlength="80" autocomplete="name" x-model="entMail.name">
+        <label class="tfix-label" for="entmail-subject" x-text="t('sepe.mail.subject')"></label>
+        <input id="entmail-subject" class="tfix-input" type="text" maxlength="250" x-model="entMail.drafts[entMail.lang].subject">
+        <label class="tfix-label" for="entmail-body" x-text="t('sepe.mail.body')"></label>
+        <textarea id="entmail-body" class="tfix-input entmail-body" maxlength="4000" x-model="entMail.drafts[entMail.lang].body"></textarea>
+        <p class="tfix-error" role="alert" x-show="!entMailGroups" x-text="t('sepe.mail.long')"></p>
+        <div class="entmail-groups">
+          <template x-for="(g, i) in (entMailGroups || [])" :key="i">
+            <a class="centres-modal-btn centres-modal-btn--primary" :href="g.href" @click="entMail.opened[i] = true"
+              x-text="(entMail.opened[i] ? '✓ ' : '') + (entMailGroups.length === 1 ? t('sepe.mail.open') : t('sepe.mail.openN', { i: i + 1, total: entMailGroups.length }))"></a>
+          </template>
+        </div>
+        <p class="tfix-note" style="margin-top:14px;" x-text="t('sepe.mail.webmail')"></p>
+        <div class="entmail-groups" style="margin-top:0;">
+          <button type="button" class="btn-doc" @click="copyEntMail('addresses')" x-text="t('sepe.mail.copyAddr')"></button>
+          <button type="button" class="btn-doc" @click="copyEntMail('message')" x-text="t('sepe.mail.copyMsg')"></button>
+        </div>
+        <p class="tfix-note" role="status" x-text="entMail.copied ? t('sepe.mail.copied.' + entMail.copied) : ''"></p>
       </div>
     </div>
 
