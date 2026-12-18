@@ -13,7 +13,7 @@ import re
 
 FRONTEND_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "frontend")
 
-OG_IMAGE_ES_PATH = "/og-image-es.png"  # sota SITE_URL; og:image ha de ser una URL absoluta
+OG_IMAGE_ES_PATH = "/og-image-es-v2.png"  # sota SITE_URL; og:image ha de ser una URL absoluta
 OG_IMAGE_ALT_ES = "GrausFP: toda la Formación Profesional, en un solo buscador"
 
 # Pàgina → (og:title, descripció). La descripció va a og:description i a meta description.

@@ -23,8 +23,8 @@ def test_pagina_publica_porta_la_imatge_en_castella(client, page):
     assert resp.status_code == 200
     assert resp.mimetype == "text/html"
     html = resp.get_data(as_text=True)
-    assert 'content="https://grausfp.es/og-image-es.png"' in html
-    assert "og-image.png" not in html
+    assert 'content="https://grausfp.es/og-image-es-v2.png"' in html
+    assert "og-image-v2.png" not in html
     assert '<html lang="es">' in html
 
 
@@ -44,4 +44,4 @@ def test_la_imatge_segueix_site_url(client, monkeypatch):
     import app as app_module
     monkeypatch.setattr(app_module, "SITE_URL", "https://grausfp.example")
     html = client.get("/api/og-page/index").get_data(as_text=True)
-    assert 'content="https://grausfp.example/og-image-es.png"' in html
+    assert 'content="https://grausfp.example/og-image-es-v2.png"' in html

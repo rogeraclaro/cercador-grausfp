@@ -276,9 +276,9 @@ def _shell(*, title: str, description: str, canonical: str | None, body: str,
         '<meta property="og:locale" content="es_ES">',
         f'<meta property="og:title" content="{_e(title)}">',
         f'<meta property="og:description" content="{_e(description)}">',
-        f'<meta property="og:image" content="{_e(site_url)}/og-image-es.png">',
+        f'<meta property="og:image" content="{_e(site_url)}/og-image-es-v2.png">',
         '<meta property="og:image:width" content="1200">',
-        '<meta property="og:image:height" content="630">',
+        '<meta property="og:image:height" content="330">',
         '<meta name="twitter:card" content="summary_large_image">',
     ]
     head = '\n  '.join(meta)
