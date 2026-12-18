@@ -47,6 +47,12 @@ def test_amb_programa_es_indexable_i_ho_mostra_tot():
     assert 'data-report-espec="SSCE22"' in body
 
 
+def test_share_image_is_the_spanish_one():
+    body = _render()
+    assert f'<meta property="og:image" content="{SITE}/og-image-es-v2.png">' in body
+    assert '<meta property="og:image:height" content="330">' in body
+
+
 def test_sense_programa_noindex():
     body = _render(programa=None, ocupacions=[], indexable=False)
     assert '<meta name="robots" content="noindex">' in body
